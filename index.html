@@ -2272,6 +2272,7 @@
         this.canvas = canvas;
         this.ctx = canvas.getContext('2d');
         this.mode = mode; // 'training' | 'party'
+        this.GRID = 8;
         this.W = 720;
         this.H = 410;
         this.TW = 38;
@@ -2281,26 +2282,75 @@
 
         this.items = [];
         this.selectedIds = new Set();
+        this.pickedItemId = null;
         this.showPaidBadge = false;
         this.checkoutReady = false;
         this.onPickItem = null;
         this.onReachCheckout = null;
 
+        // Every shelf and slot is snapped 100% to integer tiles (col, row) on the 8x8 floor!
+        // Each product at (col, row) has its OWN exact standing tile directly in front at (col, row + 1).
         this.shelves = [
-          { id: 0, x0: 1.0, y0: 1.0, x1: 3.0, y1: 2.0, stand: { x: 2.0, y: 2.55 }, colorTop: '#fda4af', colorLeft: '#f43f5e', colorRight: '#e11d48', slots: [{ x: 1.5, y: 1.5 }, { x: 2.5, y: 1.5 }] },
-          { id: 1, x0: 4.5, y0: 1.0, x1: 6.5, y1: 2.0, stand: { x: 5.5, y: 2.55 }, colorTop: '#fde68a', colorLeft: '#f59e0b', colorRight: '#d97706', slots: [{ x: 5.0, y: 1.5 }, { x: 6.0, y: 1.5 }] },
-          { id: 2, x0: 1.0, y0: 4.0, x1: 3.0, y1: 5.0, stand: { x: 2.0, y: 5.55 }, colorTop: '#6ee7b7', colorLeft: '#10b981', colorRight: '#059669', slots: [{ x: 1.5, y: 4.5 }, { x: 2.5, y: 4.5 }] },
+          {
+            id: 0, col0: 1, row0: 1, col1: 3, row1: 2,
+            colorTop: '#fda4af', colorLeft: '#f43f5e', colorRight: '#e11d48',
+            slots: [
+              { col: 1, row: 1, stand: { col: 1, row: 2 } },
+              { col: 2, row: 1, stand: { col: 2, row: 2 } },
+            ],
+          },
+          {
+            id: 1, col0: 4, row0: 1, col1: 6, row1: 2,
+            colorTop: '#fde68a', colorLeft: '#f59e0b', colorRight: '#d97706',
+            slots: [
+              { col: 4, row: 1, stand: { col: 4, row: 2 } },
+              { col: 5, row: 1, stand: { col: 5, row: 2 } },
+            ],
+          },
+          {
+            id: 2, col0: 1, row0: 4, col1: 3, row1: 5,
+            colorTop: '#6ee7b7', colorLeft: '#10b981', colorRight: '#059669',
+            slots: [
+              { col: 1, row: 4, stand: { col: 1, row: 5 } },
+              { col: 2, row: 4, stand: { col: 2, row: 5 } },
+            ],
+          },
         ];
-        this.counter = { x0: 5.0, y0: 4.8, x1: 7.0, y1: 6.1, stand: { x: 4.3, y: 5.5 } };
 
-        this.avatar = { x: 3.8, y: 7.1, walkPhase: 0, carrying: null, facing: 1 };
-        this.path = [];
+        // Cash counter occupies integer tiles cols 5..6, rows 4..5; customer stands directly at (4, 5)
+        this.counter = { col0: 5, row0: 4, col1: 7, row1: 6, stand: { col: 4, row: 5 } };
+        this.entranceTile = { col: 3, row: 7 };
+
+        // Precompute blocked integer tiles for exact BFS tile pathfinding
+        this.blocked = new Set();
+        this.shelves.forEach(s => {
+          for (let c = s.col0; c < s.col1; c++) {
+            for (let r = s.row0; r < s.row1; r++) this.blocked.add(`${c},${r}`);
+          }
+        });
+        for (let c = this.counter.col0; c < this.counter.col1; c++) {
+          for (let r = this.counter.row0; r < this.counter.row1; r++) this.blocked.add(`${c},${r}`);
+        }
+
+        // Avatar state anchored to tile centers (col + 0.5, row + 0.5)
+        this.avatar = {
+          col: this.entranceTile.col,
+          row: this.entranceTile.row,
+          x: this.entranceTile.col + 0.5,
+          y: this.entranceTile.row + 0.5,
+          stepFrom: null,
+          stepTo: null,
+          stepProgress: 1,
+          carrying: null,
+          facing: 1,
+        };
+        this.tilePath = []; // queue of { col, row } tiles
         this.onArrival = null;
         this.busy = false;
         this.hoverIndex = -1;
         this.hoverCheckout = false;
+        this.hoverTile = null;
         this.particles = [];
-        this.keys = new Set();
         this.time = 0;
 
         this.setupHiDPI();
@@ -2323,11 +2373,93 @@
         };
       }
 
+      screenToTile(mx, my) {
+        const dx = (mx - this.OX) / this.TW;
+        const dy = (my - this.OY) / this.TH;
+        const col = Math.floor((dx + dy) / 2);
+        const row = Math.floor((dy - dx) / 2);
+        if (col < 0 || col >= this.GRID || row < 0 || row >= this.GRID) return null;
+        return { col, row };
+      }
+
+      isTileWalkable(col, row) {
+        if (col < 0 || col >= this.GRID || row < 0 || row >= this.GRID) return false;
+        return !this.blocked.has(`${col},${row}`);
+      }
+
+      findTilePath(startCol, startRow, goalCol, goalRow) {
+        if (startCol === goalCol && startRow === goalRow) return [];
+        if (!this.isTileWalkable(goalCol, goalRow)) return [];
+
+        const queue = [{ col: startCol, row: startRow }];
+        const visited = new Set([`${startCol},${startRow}`]);
+        const parent = new Map();
+        const dirs = [
+          { dc: 1, dr: 0 },
+          { dc: -1, dr: 0 },
+          { dc: 0, dr: 1 },
+          { dc: 0, dr: -1 },
+        ];
+
+        while (queue.length > 0) {
+          const cur = queue.shift();
+          for (const d of dirs) {
+            const nc = cur.col + d.dc;
+            const nr = cur.row + d.dr;
+            const key = `${nc},${nr}`;
+            if (!this.isTileWalkable(nc, nr) || visited.has(key)) continue;
+            visited.add(key);
+            parent.set(key, cur);
+            if (nc === goalCol && nr === goalRow) {
+              const path = [];
+              let p = { col: nc, row: nr };
+              while (p && !(p.col === startCol && p.row === startRow)) {
+                path.unshift(p);
+                p = parent.get(`${p.col},${p.row}`);
+              }
+              return path;
+            }
+            queue.push({ col: nc, row: nr });
+          }
+        }
+        return [];
+      }
+
+      walkToTile(goalTile, callback) {
+        const startCol = this.avatar.stepTo ? this.avatar.stepTo.col : this.avatar.col;
+        const startRow = this.avatar.stepTo ? this.avatar.stepTo.row : this.avatar.row;
+        const path = this.findTilePath(startCol, startRow, goalTile.col, goalTile.row);
+        this.tilePath = path;
+        this.onArrival = callback;
+        if (path.length === 0 && !this.avatar.stepTo && callback) {
+          const cb = this.onArrival;
+          this.onArrival = null;
+          cb();
+        }
+      }
+
+      stepByKey(dc, dr) {
+        if (this.busy) return;
+        const baseCol = this.avatar.stepTo ? this.avatar.stepTo.col : this.avatar.col;
+        const baseRow = this.avatar.stepTo ? this.avatar.stepTo.row : this.avatar.row;
+        const nc = baseCol + dc;
+        const nr = baseRow + dr;
+        if (!this.isTileWalkable(nc, nr)) return;
+        this.tilePath = [{ col: nc, row: nr }];
+        this.onArrival = null;
+      }
+
       resetAvatar() {
-        this.avatar.x = 3.8;
-        this.avatar.y = 7.1;
+        this.avatar.col = this.entranceTile.col;
+        this.avatar.row = this.entranceTile.row;
+        this.avatar.x = this.entranceTile.col + 0.5;
+        this.avatar.y = this.entranceTile.row + 0.5;
+        this.avatar.stepFrom = null;
+        this.avatar.stepTo = null;
+        this.avatar.stepProgress = 1;
         this.avatar.carrying = null;
-        this.path = [];
+        this.pickedItemId = null;
+        this.tilePath = [];
         this.onArrival = null;
         this.busy = false;
       }
@@ -2345,53 +2477,14 @@
         this.items.slice(0, 6).forEach((item, idx) => {
           const shelf = this.shelves[Math.floor(idx / 2)];
           const slot = shelf.slots[idx % 2];
-          const p = this.iso(slot.x, slot.y, 44);
+          const p = this.iso(slot.col + 0.5, slot.row + 0.5, 44);
           list.push({ idx, item, shelf, slot, x: p.x, y: p.y });
         });
         return list;
       }
 
       getCheckoutHitPos() {
-        return this.iso(6.0, 5.45, 34);
-      }
-
-      buildAislePath(target) {
-        const pts = [];
-        const ax = this.avatar.x;
-        const ay = this.avatar.y;
-        const midX = 3.8;
-        const midY = 3.2;
-
-        // If already in same aisle band, go directly
-        if (Math.abs(ay - target.y) < 0.7 && Math.abs(ax - target.x) < 2.6) {
-          pts.push({ x: target.x, y: target.y });
-          return pts;
-        }
-        // Step out to horizontal cross aisle if needed
-        if (ay < 3.0) {
-          pts.push({ x: ax, y: midY });
-          pts.push({ x: midX, y: midY });
-        } else if (ay > 3.6 && Math.abs(ax - midX) > 0.4) {
-          pts.push({ x: midX, y: ay });
-          pts.push({ x: midX, y: midY });
-        } else {
-          pts.push({ x: midX, y: midY });
-        }
-
-        // Route from central hub to destination
-        if (target.y < 3.0) {
-          pts.push({ x: target.x, y: midY });
-          pts.push({ x: target.x, y: target.y });
-        } else {
-          pts.push({ x: midX, y: target.y });
-          pts.push({ x: target.x, y: target.y });
-        }
-        return pts;
-      }
-
-      walkTo(target, callback) {
-        this.path = this.buildAislePath(target);
-        this.onArrival = callback;
+        return this.iso(6.0, 5.0, 34);
       }
 
       spawnStars(sx, sy) {
@@ -2421,6 +2514,7 @@
       }
 
       hitTest(mx, my) {
+        // 1. Check floating product badges on shelves
         const positions = this.getItemScreenPositions();
         for (const pos of positions) {
           const dx = mx - pos.x;
@@ -2429,9 +2523,18 @@
             return { type: 'item', pos };
           }
         }
+        // 2. Check cash register counter
         const cp = this.getCheckoutHitPos();
-        if (Math.hypot(mx - cp.x, my - cp.y) <= 52) {
+        const tile = this.screenToTile(mx, my);
+        if (Math.hypot(mx - cp.x, my - cp.y) <= 50 ||
+            (tile && tile.col >= this.counter.col0 && tile.col < this.counter.col1 && tile.row >= this.counter.row0 && tile.row < this.counter.row1)) {
           return { type: 'checkout' };
+        }
+        // 3. Check if clicked directly on a shelf tile -> select that slot's item!
+        if (tile) {
+          const onSlot = positions.find(p => p.slot.col === tile.col && p.slot.row === tile.row);
+          if (onSlot) return { type: 'item', pos: onSlot };
+          if (this.isTileWalkable(tile.col, tile.row)) return { type: 'tile', tile };
         }
         return null;
       }
@@ -2442,18 +2545,24 @@
 
         if (this.mode === 'training') {
           this.busy = true;
-          this.walkTo(pos.shelf.stand, () => {
+          // Walk tile-by-tile to the EXACT tile right in front of this specific product!
+          this.walkToTile(pos.slot.stand, () => {
+            this.pickedItemId = pos.item.id;
             this.avatar.carrying = pos.item.emoji;
+            this.avatar.facing = 1;
             this.spawnStars(pos.x, pos.y);
             playCoinSound();
-            this.walkTo(this.counter.stand, () => {
-              this.busy = false;
-              if (this.onPickItem) this.onPickItem(pos.item);
-            });
+            // Short pause so the child sees the item lifted off that exact slot, then walk tile-by-tile to Cash!
+            setTimeout(() => {
+              this.walkToTile(this.counter.stand, () => {
+                this.busy = false;
+                if (this.onPickItem) this.onPickItem(pos.item);
+              });
+            }, 220);
           });
         } else {
-          // Party mode: walk to shelf, toggle item in basket!
-          this.walkTo(pos.shelf.stand, () => {
+          // Party mode: walk tile-by-tile to that exact item's tile, then toggle it!
+          this.walkToTile(pos.slot.stand, () => {
             this.spawnStars(pos.x, pos.y);
             if (this.onPickItem) this.onPickItem(pos.item);
           });
@@ -2467,7 +2576,7 @@
           return;
         }
         playCoinSound();
-        this.walkTo(this.counter.stand, () => {
+        this.walkToTile(this.counter.stand, () => {
           if (this.onReachCheckout) this.onReachCheckout();
         });
       }
@@ -2478,11 +2587,13 @@
           const hit = this.hitTest(x, y);
           this.hoverIndex = hit && hit.type === 'item' ? hit.pos.idx : -1;
           this.hoverCheckout = !!(hit && hit.type === 'checkout' && this.mode === 'party' && this.checkoutReady);
-          this.canvas.style.cursor = (this.hoverIndex !== -1 || this.hoverCheckout) ? 'pointer' : 'default';
+          this.hoverTile = hit && hit.type === 'tile' ? hit.tile : null;
+          this.canvas.style.cursor = (this.hoverIndex !== -1 || this.hoverCheckout || this.hoverTile) ? 'pointer' : 'default';
         });
         this.canvas.addEventListener('mouseleave', () => {
           this.hoverIndex = -1;
           this.hoverCheckout = false;
+          this.hoverTile = null;
         });
         this.canvas.addEventListener('click', (e) => {
           const { x, y } = this.getCanvasCoords(e);
@@ -2490,83 +2601,59 @@
           if (!hit) return;
           if (hit.type === 'item') this.handleSelectItem(hit.pos);
           else if (hit.type === 'checkout') this.handleSelectCheckout();
+          else if (hit.type === 'tile' && !this.busy) {
+            this.walkToTile(hit.tile, null);
+          }
         });
       }
 
-      isWalkable(nx, ny) {
-        if (nx < 0.45 || nx > 7.55 || ny < 0.45 || ny > 7.55) return false;
-        const pad = 0.28;
-        for (const s of this.shelves) {
-          if (nx > s.x0 - pad && nx < s.x1 + pad && ny > s.y0 - pad && ny < s.y1 + pad) return false;
-        }
-        const c = this.counter;
-        if (nx > c.x0 - pad && nx < c.x1 + pad && ny > c.y0 - pad && ny < c.y1 + pad) return false;
-        return true;
-      }
-
-      interactNearest() {
+      interactAtCurrentTile() {
+        if (this.busy) return;
         const positions = this.getItemScreenPositions();
-        let best = null;
-        let bestDist = 2.0;
-        for (const pos of positions) {
-          const d = Math.hypot(this.avatar.x - pos.shelf.stand.x, this.avatar.y - pos.shelf.stand.y);
-          if (d < bestDist) { bestDist = d; best = pos; }
-        }
-        if (best) {
-          this.handleSelectItem(best);
+        // Check if standing right on a product's exact front tile!
+        const exact = positions.find(p => p.slot.stand.col === this.avatar.col && p.slot.stand.row === this.avatar.row);
+        if (exact) {
+          this.handleSelectItem(exact);
           return;
         }
-        const dc = Math.hypot(this.avatar.x - this.counter.stand.x, this.avatar.y - this.counter.stand.y);
-        if (dc < 2.0 && this.mode === 'party' && this.checkoutReady) {
-          this.handleSelectCheckout();
+        // Check if standing on the customer checkout tile (4, 5)
+        if (this.avatar.col === this.counter.stand.col && this.avatar.row === this.counter.stand.row) {
+          if (this.mode === 'party' && this.checkoutReady) this.handleSelectCheckout();
         }
       }
 
       update() {
         this.time += 0.05;
 
-        // Keyboard walking (optional)
-        if (!this.busy && this.keys.size > 0) {
-          let dx = 0, dy = 0;
-          if (this.keys.has('ArrowUp') || this.keys.has('w') || this.keys.has('W')) { dx -= 1; dy -= 1; }
-          if (this.keys.has('ArrowDown') || this.keys.has('s') || this.keys.has('S')) { dx += 1; dy += 1; }
-          if (this.keys.has('ArrowLeft') || this.keys.has('a') || this.keys.has('A')) { dx -= 1; dy += 1; }
-          if (this.keys.has('ArrowRight') || this.keys.has('d') || this.keys.has('D')) { dx += 1; dy -= 1; }
-          if (dx !== 0 || dy !== 0) {
-            this.path = [];
-            this.onArrival = null;
-            const len = Math.hypot(dx, dy);
-            const speed = 0.075;
-            const nx = this.avatar.x + (dx / len) * speed;
-            const ny = this.avatar.y + (dy / len) * speed;
-            if (this.isWalkable(nx, this.avatar.y)) this.avatar.x = nx;
-            if (this.isWalkable(this.avatar.x, ny)) this.avatar.y = ny;
-            this.avatar.walkPhase += 0.35;
-            this.avatar.facing = (dx - dy) >= 0 ? 1 : -1;
-          }
+        // Tile-by-tile smooth step interpolation
+        if (!this.avatar.stepTo && this.tilePath.length > 0) {
+          this.avatar.stepFrom = { col: this.avatar.col, row: this.avatar.row };
+          this.avatar.stepTo = this.tilePath.shift();
+          this.avatar.stepProgress = 0;
+          const dc = this.avatar.stepTo.col - this.avatar.stepFrom.col;
+          const dr = this.avatar.stepTo.row - this.avatar.stepFrom.row;
+          this.avatar.facing = (dc - dr) >= 0 ? 1 : -1;
         }
 
-        // Waypoint path following
-        if (this.path.length > 0) {
-          const target = this.path[0];
-          const dx = target.x - this.avatar.x;
-          const dy = target.y - this.avatar.y;
-          const dist = Math.hypot(dx, dy);
-          const speed = 0.115;
-          if (dist <= speed) {
-            this.avatar.x = target.x;
-            this.avatar.y = target.y;
-            this.path.shift();
-            if (this.path.length === 0 && this.onArrival) {
+        if (this.avatar.stepTo) {
+          this.avatar.stepProgress += 0.14;
+          if (this.avatar.stepProgress >= 1) {
+            this.avatar.col = this.avatar.stepTo.col;
+            this.avatar.row = this.avatar.stepTo.row;
+            this.avatar.x = this.avatar.col + 0.5;
+            this.avatar.y = this.avatar.row + 0.5;
+            this.avatar.stepFrom = null;
+            this.avatar.stepTo = null;
+            this.avatar.stepProgress = 1;
+            if (this.tilePath.length === 0 && this.onArrival) {
               const cb = this.onArrival;
               this.onArrival = null;
               cb();
             }
           } else {
-            this.avatar.x += (dx / dist) * speed;
-            this.avatar.y += (dy / dist) * speed;
-            this.avatar.walkPhase += 0.38;
-            this.avatar.facing = (dx - dy) >= 0 ? 1 : -1;
+            const t = this.avatar.stepProgress;
+            this.avatar.x = (this.avatar.stepFrom.col + (this.avatar.stepTo.col - this.avatar.stepFrom.col) * t) + 0.5;
+            this.avatar.y = (this.avatar.stepFrom.row + (this.avatar.stepTo.row - this.avatar.stepFrom.row) * t) + 0.5;
           }
         }
 
@@ -2591,38 +2678,37 @@
         if (stroke) { c.strokeStyle = stroke; c.lineWidth = lineWidth; c.stroke(); }
       }
 
+      drawTileHighlight(col, row, fill, stroke = null) {
+        this.drawPoly([
+          this.iso(col + 0.06, row + 0.06, 0.5),
+          this.iso(col + 0.94, row + 0.06, 0.5),
+          this.iso(col + 0.94, row + 0.94, 0.5),
+          this.iso(col + 0.06, row + 0.94, 0.5),
+        ], fill, stroke, 1.5);
+      }
+
       drawIsoBox(x0, y0, x1, y1, h, colTop, colLeft, colRight, stroke = '#334155') {
-        // Cast ground shadow
         const sh = [
-          this.iso(x0 + 0.12, y0 + 0.12, 0),
-          this.iso(x1 + 0.16, y0 + 0.12, 0),
-          this.iso(x1 + 0.16, y1 + 0.16, 0),
-          this.iso(x0 + 0.12, y1 + 0.16, 0),
+          this.iso(x0 + 0.1, y0 + 0.1, 0),
+          this.iso(x1 + 0.14, y0 + 0.1, 0),
+          this.iso(x1 + 0.14, y1 + 0.14, 0),
+          this.iso(x0 + 0.1, y1 + 0.14, 0),
         ];
         this.drawPoly(sh, 'rgba(15, 23, 42, 0.16)');
 
-        // Left-front face (y = y1)
         this.drawPoly([
-          this.iso(x0, y1, 0),
-          this.iso(x1, y1, 0),
-          this.iso(x1, y1, h),
-          this.iso(x0, y1, h),
+          this.iso(x0, y1, 0), this.iso(x1, y1, 0),
+          this.iso(x1, y1, h), this.iso(x0, y1, h),
         ], colLeft, stroke, 1.5);
 
-        // Right-front face (x = x1)
         this.drawPoly([
-          this.iso(x1, y0, 0),
-          this.iso(x1, y1, 0),
-          this.iso(x1, y1, h),
-          this.iso(x1, y0, h),
+          this.iso(x1, y0, 0), this.iso(x1, y1, 0),
+          this.iso(x1, y1, h), this.iso(x1, y0, h),
         ], colRight, stroke, 1.5);
 
-        // Top face
         this.drawPoly([
-          this.iso(x0, y0, h),
-          this.iso(x1, y0, h),
-          this.iso(x1, y1, h),
-          this.iso(x0, y1, h),
+          this.iso(x0, y0, h), this.iso(x1, y0, h),
+          this.iso(x1, y1, h), this.iso(x0, y1, h),
         ], colTop, stroke, 1.5);
       }
 
@@ -2640,7 +2726,6 @@
         const isDark = !document.documentElement.classList.contains('light') &&
           getComputedStyle(document.body).backgroundColor.match(/\d+/g)?.slice(0, 3).reduce((a, b) => a + Number(b), 0) < 380;
 
-        // Soft backdrop
         const bgGrad = c.createLinearGradient(0, 0, 0, this.H);
         if (isDark) {
           bgGrad.addColorStop(0, '#1e293b');
@@ -2652,30 +2737,29 @@
         c.fillStyle = bgGrad;
         c.fillRect(0, 0, this.W, this.H);
 
-        // Back-left wall (x = 0, y: 0..8)
+        // Back walls
         const wallH = 62;
         this.drawPoly([
           this.iso(0, 0, 0), this.iso(0, 8, 0),
           this.iso(0, 8, wallH), this.iso(0, 0, wallH),
         ], '#fef3c7', '#b45309', 1.6);
 
-        // Back-right wall (y = 0, x: 0..8)
         this.drawPoly([
           this.iso(0, 0, 0), this.iso(8, 0, 0),
           this.iso(8, 0, wallH), this.iso(0, 0, wallH),
         ], '#fde68a', '#b45309', 1.6);
 
-        // Cute window on back-left wall
+        // Window on back-left wall
         this.drawPoly([
-          this.iso(0, 2.2, 18), this.iso(0, 5.2, 18),
-          this.iso(0, 5.2, 48), this.iso(0, 2.2, 48),
+          this.iso(0, 2, 18), this.iso(0, 5, 18),
+          this.iso(0, 5, 48), this.iso(0, 2, 48),
         ], '#7dd3fc', '#92400e', 2);
-        const wMid = this.iso(0, 3.7, 33);
+        const wMid = this.iso(0, 3.5, 33);
         c.font = '14px system-ui, sans-serif';
         c.textAlign = 'center';
         c.fillText('☁️', wMid.x, wMid.y + 4);
 
-        // Striped cartoon awning along top of back-right wall
+        // Striped cartoon awning
         for (let i = 0; i < 8; i++) {
           this.drawPoly([
             this.iso(i, 0, wallH - 12), this.iso(i + 1, 0, wallH - 12),
@@ -2683,7 +2767,7 @@
           ], i % 2 === 0 ? '#ef4444' : '#ffffff', '#991b1b', 1);
         }
 
-        // Shop sign on back-right wall
+        // Shop sign
         const signCenter = this.iso(4.0, 0.05, 32);
         this.drawRoundedPill(signCenter.x, signCenter.y, 118, 24, 8, '#ffffff', '#b45309');
         c.fillStyle = '#9a3412';
@@ -2692,39 +2776,88 @@
         c.textBaseline = 'middle';
         c.fillText('🏪 NEGOZIETTO', signCenter.x, signCenter.y + 1);
 
-        // 8x8 Checkered pastel floor tiles
-        for (let gx = 0; gx < 8; gx++) {
-          for (let gy = 0; gy < 8; gy++) {
-            const tileColor = (gx + gy) % 2 === 0 ? '#fffbeb' : '#ffedd5';
+        // 8x8 Integer Tile Floor
+        for (let col = 0; col < this.GRID; col++) {
+          for (let row = 0; row < this.GRID; row++) {
+            const tileColor = (col + row) % 2 === 0 ? '#fffbeb' : '#ffedd5';
             this.drawPoly([
-              this.iso(gx, gy, 0),
-              this.iso(gx + 1, gy, 0),
-              this.iso(gx + 1, gy + 1, 0),
-              this.iso(gx, gy + 1, 0),
-            ], tileColor, 'rgba(180, 83, 9, 0.14)', 1);
+              this.iso(col, row, 0),
+              this.iso(col + 1, row, 0),
+              this.iso(col + 1, row + 1, 0),
+              this.iso(col, row + 1, 0),
+            ], tileColor, 'rgba(180, 83, 9, 0.16)', 1);
           }
         }
 
-        // Welcome mat near entrance
-        this.drawPoly([
-          this.iso(3.1, 6.7, 0.5),
-          this.iso(4.5, 6.7, 0.5),
-          this.iso(4.5, 7.6, 0.5),
-          this.iso(3.1, 7.6, 0.5),
-        ], '#fb7185', '#be123c', 1.4);
+        // Subtle interactive stand markers directly in front of each product tile & cash register
+        const positions = this.getItemScreenPositions();
+        positions.forEach(pos => {
+          const isHoverItem = this.hoverIndex === pos.idx;
+          const isSelected = this.selectedIds.has(pos.item.id);
+          if (isHoverItem || isSelected) {
+            this.drawTileHighlight(
+              pos.slot.stand.col, pos.slot.stand.row,
+              isSelected ? 'rgba(22, 163, 74, 0.22)' : 'rgba(37, 99, 235, 0.22)',
+              isSelected ? '#16a34a' : '#2563eb'
+            );
+          }
+        });
+
+        // Customer checkout tile (4, 5) marker
+        this.drawTileHighlight(
+          this.counter.stand.col, this.counter.stand.row,
+          this.checkoutReady ? 'rgba(22, 163, 74, 0.28)' : 'rgba(234, 88, 12, 0.14)',
+          this.checkoutReady ? '#16a34a' : 'rgba(194, 65, 12, 0.45)'
+        );
+
+        // Entrance welcome mat on exact tile (3, 7)
+        this.drawTileHighlight(this.entranceTile.col, this.entranceTile.row, '#fb7185', '#be123c');
+
+        // Hovered walkable tile highlight
+        if (this.hoverTile) {
+          this.drawTileHighlight(this.hoverTile.col, this.hoverTile.row, 'rgba(59, 130, 246, 0.18)', '#3b82f6');
+        }
+
+        // Active BFS path stepping-stone tiles!
+        const allSteps = this.avatar.stepTo ? [this.avatar.stepTo, ...this.tilePath] : this.tilePath;
+        allSteps.forEach((st, i) => {
+          const isLast = i === allSteps.length - 1;
+          this.drawTileHighlight(
+            st.col, st.row,
+            isLast ? 'rgba(37, 99, 235, 0.30)' : 'rgba(59, 130, 246, 0.16)',
+            isLast ? '#2563eb' : 'rgba(59, 130, 246, 0.45)'
+          );
+          const center = this.iso(st.col + 0.5, st.row + 0.5, 1);
+          c.beginPath();
+          c.arc(center.x, center.y, isLast ? 4.5 : 3, 0, Math.PI * 2);
+          c.fillStyle = isLast ? '#2563eb' : '#60a5fa';
+          c.fill();
+        });
+
+        // Current avatar standing tile subtle ring
+        const curCol = Math.floor(this.avatar.x);
+        const curRow = Math.floor(this.avatar.y);
+        if (this.isTileWalkable(curCol, curRow)) {
+          this.drawTileHighlight(curCol, curRow, 'rgba(250, 204, 21, 0.22)', 'rgba(202, 138, 4, 0.55)');
+        }
       }
 
       drawShelf(shelf) {
-        this.drawIsoBox(shelf.x0, shelf.y0, shelf.x1, shelf.y1, 28, shelf.colorTop, shelf.colorLeft, shelf.colorRight, '#334155');
-        // Decorative shelf wood stripe on front face
+        this.drawIsoBox(shelf.col0, shelf.row0, shelf.col1, shelf.row1, 28, shelf.colorTop, shelf.colorLeft, shelf.colorRight, '#334155');
+        // Divider line between the 2 product tiles on the shelf
         this.drawPoly([
-          this.iso(shelf.x0, shelf.y1, 12),
-          this.iso(shelf.x1, shelf.y1, 12),
-          this.iso(shelf.x1, shelf.y1, 16),
-          this.iso(shelf.x0, shelf.y1, 16),
+          this.iso(shelf.col0 + 1, shelf.row0, 28.5),
+          this.iso(shelf.col0 + 1, shelf.row1, 28.5),
+          this.iso(shelf.col0 + 1, shelf.row1, 28.5),
+        ], null, 'rgba(51, 65, 85, 0.35)', 1.2);
+        // Front wood accent bar
+        this.drawPoly([
+          this.iso(shelf.col0, shelf.row1, 12),
+          this.iso(shelf.col1, shelf.row1, 12),
+          this.iso(shelf.col1, shelf.row1, 16),
+          this.iso(shelf.col0, shelf.row1, 16),
         ], 'rgba(255,255,255,0.45)');
 
-        // Draw the 2 products displayed on this shelf
         const c = this.ctx;
         for (let sIdx = 0; sIdx < 2; sIdx++) {
           const itemIdx = shelf.id * 2 + sIdx;
@@ -2733,10 +2866,21 @@
           const slot = shelf.slots[sIdx];
           const isHover = this.hoverIndex === itemIdx;
           const isSelected = this.selectedIds.has(item.id);
-          const bob = Math.sin(this.time * 1.4 + itemIdx) * 2.2 + (isHover ? -4 : 0);
-          const p = this.iso(slot.x, slot.y, 44 - bob);
+          const isPickedUp = this.pickedItemId === item.id;
+          const bob = isPickedUp ? 0 : (Math.sin(this.time * 1.4 + itemIdx) * 2.2 + (isHover ? -4 : 0));
+          const p = this.iso(slot.col + 0.5, slot.row + 0.5, 44 - bob);
 
-          // Floating pedestal circle
+          if (isPickedUp) {
+            // Coherent empty slot while the avatar is carrying THIS exact item to the register!
+            this.drawRoundedPill(p.x, p.y + 8, 52, 19, 9, '#dcfce7', '#16a34a');
+            c.fillStyle = '#15803d';
+            c.font = '900 11px system-ui, sans-serif';
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText('Preso! ✓', p.x, p.y + 8.5);
+            continue;
+          }
+
           c.beginPath();
           c.arc(p.x, p.y, isHover ? 25 : 22, 0, Math.PI * 2);
           c.fillStyle = isSelected ? '#dcfce7' : '#ffffff';
@@ -2745,13 +2889,11 @@
           c.strokeStyle = isSelected ? '#16a34a' : (isHover ? '#2563eb' : '#cbd5e1');
           c.stroke();
 
-          // Product Emoji
           c.font = '26px system-ui, sans-serif';
           c.textAlign = 'center';
           c.textBaseline = 'middle';
           c.fillText(item.emoji, p.x, p.y + 1);
 
-          // Selected checkmark badge (Party mode)
           if (isSelected) {
             c.beginPath();
             c.arc(p.x + 17, p.y - 16, 9, 0, Math.PI * 2);
@@ -2762,7 +2904,6 @@
             c.fillText('✓', p.x + 17, p.y - 15.5);
           }
 
-          // Price tag pill
           const priceStr = formatEuro(item.price);
           const pillW = Math.max(46, priceStr.length * 8 + 14);
           this.drawRoundedPill(p.x, p.y + 24, pillW, 19, 9, isSelected ? '#16a34a' : '#2563eb', '#ffffff');
@@ -2770,7 +2911,6 @@
           c.font = '900 12px system-ui, sans-serif';
           c.fillText(priceStr, p.x, p.y + 24.5);
 
-          // Level 2 paid-with sub-tag
           if (this.showPaidBadge && item.paid) {
             const paidStr = `→ ${formatEuro(item.paid)}`;
             this.drawRoundedPill(p.x, p.y + 41, 56, 15, 7, '#fef3c7', '#d97706');
@@ -2783,30 +2923,27 @@
 
       drawCounter() {
         const ct = this.counter;
-        this.drawIsoBox(ct.x0, ct.y0, ct.x1, ct.y1, 26, '#fed7aa', '#ea580c', '#c2410c', '#431407');
+        this.drawIsoBox(ct.col0, ct.row0, ct.col1, ct.row1, 26, '#fed7aa', '#ea580c', '#c2410c', '#431407');
+        // Cash register sitting on tile (5, 5) right in front of customer tile (4, 5)
+        this.drawIsoBox(5.15, 5.15, 5.95, 5.85, 42, '#86efac', '#22c55e', '#15803d', '#14532d');
 
-        // Cash register box on top of counter
-        this.drawIsoBox(5.5, 5.1, 6.4, 5.75, 42, '#86efac', '#22c55e', '#15803d', '#14532d');
-
-        // Shopkeeper behind counter
-        const keeper = this.iso(6.2, 4.9, 52);
+        // Shopkeeper behind register on tile (6, 4.5)
+        const keeper = this.iso(6.35, 4.75, 50);
         const c = this.ctx;
         c.font = '26px system-ui, sans-serif';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.fillText('🧑‍💼', keeper.x, keeper.y);
 
-        // Counter label
-        const lbl = this.iso(5.8, 5.9, 10);
+        const lbl = this.iso(6.0, 5.95, 10);
         this.drawRoundedPill(lbl.x, lbl.y + 18, 66, 18, 8, '#ffffff', '#c2410c');
         c.fillStyle = '#9a3412';
         c.font = '900 11px system-ui, sans-serif';
         c.fillText('CASSA 💶', lbl.x, lbl.y + 18.5);
 
-        // Pulsing "PAGA QUI!" bubble when Party cart is ready
         if (this.mode === 'party' && this.checkoutReady) {
           const pulse = Math.sin(this.time * 2.4) * 3;
-          const bPos = this.iso(6.0, 5.4, 82 - pulse);
+          const bPos = this.iso(6.0, 5.0, 82 - pulse);
           this.drawRoundedPill(bPos.x, bPos.y, 92, 24, 12, '#16a34a', '#ffffff');
           c.fillStyle = '#ffffff';
           c.font = '900 12px system-ui, sans-serif';
@@ -2816,22 +2953,22 @@
 
       drawAvatar() {
         const av = AVATARS[selectedAvatar] || AVATARS.sofia;
-        const walking = this.path.length > 0 || this.keys.size > 0;
-        const bounce = walking ? Math.abs(Math.sin(this.avatar.walkPhase)) * 7 : Math.sin(this.time) * 1.5;
+        const stepping = !!this.avatar.stepTo;
+        const hop = stepping ? Math.sin(this.avatar.stepProgress * Math.PI) * 9 : Math.sin(this.time) * 1.4;
         const p = this.iso(this.avatar.x, this.avatar.y, 0);
         const c = this.ctx;
 
-        // Ground shadow
+        // Ground shadow centered on exact tile position
         c.beginPath();
-        c.ellipse(p.x, p.y + 2, 14, 7, 0, 0, Math.PI * 2);
+        c.ellipse(p.x, p.y + 2, 13, 6.5, 0, 0, Math.PI * 2);
         c.fillStyle = 'rgba(15, 23, 42, 0.25)';
         c.fill();
 
         const bx = p.x;
-        const by = p.y - bounce;
+        const by = p.y - hop;
 
-        // Little bouncing shoes
-        const legOff = walking ? Math.sin(this.avatar.walkPhase) * 4 : 0;
+        // Bouncing shoes synced with each tile step
+        const legOff = stepping ? Math.sin(this.avatar.stepProgress * Math.PI * 2) * 3.5 : 0;
         c.fillStyle = av.shoes;
         c.beginPath();
         c.arc(bx - 5, by - 2 + Math.max(0, legOff), 4, 0, Math.PI * 2);
@@ -2847,13 +2984,12 @@
         c.strokeStyle = '#1e293b';
         c.stroke();
 
-        // Chest highlight
         c.beginPath();
         c.roundRect(bx - 6, by - 20, 12, 8, 4);
         c.fillStyle = av.accent;
         c.fill();
 
-        // Shopping basket at side
+        // Shopping basket
         const basketX = bx + (this.avatar.facing >= 0 ? 14 : -14);
         const basketY = by - 12;
         c.beginPath();
@@ -2863,7 +2999,6 @@
         c.strokeStyle = '#78350f';
         c.lineWidth = 1.6;
         c.stroke();
-        // Basket handle
         c.beginPath();
         c.arc(basketX, basketY - 5, 6, Math.PI, 0);
         c.strokeStyle = '#78350f';
@@ -2876,7 +3011,7 @@
         c.textBaseline = 'middle';
         c.fillText(av.emoji, bx, by - 36);
 
-        // Carried item bubble (Training mode) or item count badge (Party mode)
+        // Coherent carried item inside the basket!
         if (this.avatar.carrying) {
           c.font = '20px system-ui, sans-serif';
           c.fillText(this.avatar.carrying, basketX, basketY - 12);
@@ -2907,10 +3042,9 @@
       draw() {
         this.drawRoom();
 
-        // Depth-sort shelves, counter, and avatar by isometric depth (x + y)
         const drawables = [
-          ...this.shelves.map(s => ({ depth: s.x1 + s.y1, fn: () => this.drawShelf(s) })),
-          { depth: this.counter.x1 + this.counter.y1, fn: () => this.drawCounter() },
+          ...this.shelves.map(s => ({ depth: s.col1 + s.row1, fn: () => this.drawShelf(s) })),
+          { depth: this.counter.col1 + this.counter.row1, fn: () => this.drawCounter() },
           { depth: this.avatar.x + this.avatar.y + 0.35, fn: () => this.drawAvatar() },
         ];
         drawables.sort((a, b) => a.depth - b.depth);
@@ -2983,25 +3117,29 @@
       updateIsoViewToggles();
     });
 
-    // Optional Arrow / WASD + Enter keyboard navigation when an iso canvas is active
+    // Tile-by-tile keyboard navigation (Arrow keys / WASD + Enter/Space)
     window.addEventListener('keydown', (e) => {
       const activeShop = trainingIsoShop.canvas.offsetParent !== null
         ? trainingIsoShop
         : (partyIsoShop.canvas.offsetParent !== null ? partyIsoShop : null);
       if (!activeShop) return;
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
         e.preventDefault();
-        activeShop.keys.add(e.key);
-      } else if (['w', 'a', 's', 'd', 'W', 'A', 'S', 'D'].includes(e.key)) {
-        activeShop.keys.add(e.key);
+        activeShop.stepByKey(0, -1);
+      } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        activeShop.stepByKey(0, 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        e.preventDefault();
+        activeShop.stepByKey(-1, 0);
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        activeShop.stepByKey(1, 0);
       } else if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        activeShop.interactNearest();
+        activeShop.interactAtCurrentTile();
       }
-    });
-    window.addEventListener('keyup', (e) => {
-      trainingIsoShop.keys.delete(e.key);
-      partyIsoShop.keys.delete(e.key);
     });
 
     window.addEventListener('themechange', () => {
