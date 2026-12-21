@@ -268,24 +268,48 @@
         </div>
       </section>
 
-      <!-- Interactive Shop Shelf (Vetrina del Negozio) -->
-      <section id="shop-shelf" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+      <!-- Interactive Shop Shelf (Vetrina Isometrica 3D + Griglia Semplice) -->
+      <section id="shop-shelf" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="shelf-title" class="text-lg sm:text-xl font-black flex items-center gap-2">
               <span>🛍️</span> Scegli cosa vuoi comprare!
             </h2>
             <p id="shelf-subtitle" class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-              Tocca il tuo oggetto preferito in vetrina per andare alla cassa.
+              Tocca un prodotto sugli scaffali 3D (o usa le frecce) per farlo prendere al tuo personaggio!
             </p>
           </div>
-          <button id="shuffle-shelf-btn" type="button"
-            class="text-xs font-bold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-85 transition cursor-pointer">
-            🔀 Altri prodotti
-          </button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="shelf-view-toggle" type="button"
+              class="text-xs font-bold px-3 py-1.5 rounded-full border border-[var(--primary)] bg-[var(--background)] hover:opacity-85 transition cursor-pointer">
+              📋 Vista Semplice
+            </button>
+            <button id="shuffle-shelf-btn" type="button"
+              class="text-xs font-bold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-85 transition cursor-pointer">
+              🔀 Altri prodotti
+            </button>
+          </div>
         </div>
 
-        <div id="shelf-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        <!-- Cartoon Avatar Selector -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-bold text-[var(--muted-foreground)] mr-1">Personaggio:</span>
+            <button data-avatar="sofia" type="button" class="avatar-pick-btn text-xs font-extrabold px-2.5 py-1 rounded-full border transition cursor-pointer">👧 Sofia</button>
+            <button data-avatar="leo" type="button" class="avatar-pick-btn text-xs font-extrabold px-2.5 py-1 rounded-full border transition cursor-pointer">👦 Leo</button>
+            <button data-avatar="milo" type="button" class="avatar-pick-btn text-xs font-extrabold px-2.5 py-1 rounded-full border transition cursor-pointer">🐻 Orsetto</button>
+            <button data-avatar="robo" type="button" class="avatar-pick-btn text-xs font-extrabold px-2.5 py-1 rounded-full border transition cursor-pointer">🤖 Robot</button>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)] hidden sm:inline">🖱️ Tocca un prodotto sugli scaffali · ⌨️ Frecce</span>
+        </div>
+
+        <!-- Isometric Cartoon Canvas View -->
+        <div id="iso-training-wrap" class="rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--background)] relative">
+          <canvas id="iso-training-canvas" class="w-full h-auto block cursor-pointer touch-manipulation" aria-label="Negozietto isometrico interattivo con scaffali e prodotti"></canvas>
+        </div>
+
+        <!-- Classic Simple Grid View (toggled) -->
+        <div id="shelf-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
       </section>
 
       <!-- Main Game Stage (Cassa / Bancone) -->
@@ -503,11 +527,22 @@
           </div>
         </div>
 
-        <!-- Category requirements pills -->
-        <div id="party-reqs" class="flex flex-wrap items-center justify-center gap-2"></div>
+        <!-- Category requirements pills + View Toggle -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="party-reqs" class="flex flex-wrap items-center gap-2"></div>
+          <button id="party-view-toggle" type="button"
+            class="text-xs font-bold px-3 py-1.5 rounded-full border border-[var(--primary)] bg-[var(--background)] hover:opacity-85 transition cursor-pointer">
+            📋 Vista Semplice
+          </button>
+        </div>
 
-        <!-- Selectable items -->
-        <div id="party-items-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        <!-- Isometric Cartoon Canvas View for Party Mission -->
+        <div id="iso-party-wrap" class="rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--background)] relative">
+          <canvas id="iso-party-canvas" class="w-full h-auto block cursor-pointer touch-manipulation" aria-label="Negozietto isometrico per scegliere i prodotti della festa"></canvas>
+        </div>
+
+        <!-- Classic Simple Grid View (toggled) -->
+        <div id="party-items-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
 
         <div id="party-warn" class="hidden rounded-xl px-4 py-2.5 text-sm font-bold border border-[var(--warning)] bg-[var(--background)] text-center"></div>
 
@@ -1174,10 +1209,11 @@
       victoryCardEl.classList.add('hidden');
       renderStars();
       renderBag();
+      if (typeof syncTrainingIsoShop === 'function') syncTrainingIsoShop();
       if (autoSpeak) {
         speakText(currentLevel === 2
-          ? 'Scegli in vetrina quale prodotto vuole comprare il prossimo cliente!'
-          : 'Guarda la vetrina e tocca il prodotto che vuoi comprare!');
+          ? 'Scegli sugli scaffali quale prodotto vuole comprare il prossimo cliente!'
+          : 'Esplora gli scaffali e tocca il prodotto che vuoi comprare!');
       }
     }
 
@@ -1786,6 +1822,10 @@
         checkoutBtn.disabled = false;
         checkoutBtn.textContent = `🛒 Vai alla Cassa! (Paga ${formatEuro(spent)})`;
       }
+
+      if (typeof syncPartyIsoShop === 'function') {
+        syncPartyIsoShop(allReqsMet && left >= 0);
+      }
     }
 
     document.getElementById('party-checkout-btn').addEventListener('click', () => {
@@ -2183,7 +2223,795 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     });
 
+    // =========================================================
+    // CARTOON ISOMETRIC 3D SHOP ENGINE (<canvas> HiDPI 2D)
+    // =========================================================
+    const AVATAR_STORAGE_KEY = 'negozietto_euro_avatar_v1';
+    const AVATARS = {
+      sofia: { emoji: '👧', name: 'Sofia',   body: '#ec4899', accent: '#fbcfe8', shoes: '#9d174d' },
+      leo:   { emoji: '👦', name: 'Leo',     body: '#3b82f6', accent: '#bfdbfe', shoes: '#1e3a8a' },
+      milo:  { emoji: '🐻', name: 'Orsetto', body: '#d97706', accent: '#fde68a', shoes: '#78350f' },
+      robo:  { emoji: '🤖', name: 'Robot',   body: '#14b8a6', accent: '#99f6e4', shoes: '#115e59' },
+    };
+
+    let selectedAvatar = 'sofia';
+    try {
+      const savedAv = localStorage.getItem(AVATAR_STORAGE_KEY);
+      if (savedAv && AVATARS[savedAv]) selectedAvatar = savedAv;
+    } catch (_) {}
+
+    let useIsoView = true;
+
+    function updateAvatarButtons() {
+      document.querySelectorAll('.avatar-pick-btn').forEach(btn => {
+        const active = btn.dataset.avatar === selectedAvatar;
+        btn.className = active
+          ? 'avatar-pick-btn text-xs font-extrabold px-2.5 py-1 rounded-full border-2 border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition cursor-pointer shadow-sm'
+          : 'avatar-pick-btn text-xs font-extrabold px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90 transition cursor-pointer';
+      });
+    }
+
+    function updateIsoViewToggles() {
+      const isoTrainWrap = document.getElementById('iso-training-wrap');
+      const shelfToggle = document.getElementById('shelf-view-toggle');
+      const isoPartyWrap = document.getElementById('iso-party-wrap');
+      const partyGrid = document.getElementById('party-items-grid');
+      const partyToggle = document.getElementById('party-view-toggle');
+
+      isoTrainWrap.classList.toggle('hidden', !useIsoView);
+      shelfGridEl.classList.toggle('hidden', useIsoView);
+      shelfToggle.textContent = useIsoView ? '📋 Vista Semplice' : '🗺️ Vista 3D';
+
+      isoPartyWrap.classList.toggle('hidden', !useIsoView);
+      partyGrid.classList.toggle('hidden', useIsoView);
+      partyToggle.textContent = useIsoView ? '📋 Vista Semplice' : '🗺️ Vista 3D';
+    }
+
+    class CartoonIsoShop {
+      constructor(canvas, mode) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.mode = mode; // 'training' | 'party'
+        this.W = 720;
+        this.H = 410;
+        this.TW = 38;
+        this.TH = 19;
+        this.OX = 360;
+        this.OY = 86;
+
+        this.items = [];
+        this.selectedIds = new Set();
+        this.showPaidBadge = false;
+        this.checkoutReady = false;
+        this.onPickItem = null;
+        this.onReachCheckout = null;
+
+        this.shelves = [
+          { id: 0, x0: 1.0, y0: 1.0, x1: 3.0, y1: 2.0, stand: { x: 2.0, y: 2.55 }, colorTop: '#fda4af', colorLeft: '#f43f5e', colorRight: '#e11d48', slots: [{ x: 1.5, y: 1.5 }, { x: 2.5, y: 1.5 }] },
+          { id: 1, x0: 4.5, y0: 1.0, x1: 6.5, y1: 2.0, stand: { x: 5.5, y: 2.55 }, colorTop: '#fde68a', colorLeft: '#f59e0b', colorRight: '#d97706', slots: [{ x: 5.0, y: 1.5 }, { x: 6.0, y: 1.5 }] },
+          { id: 2, x0: 1.0, y0: 4.0, x1: 3.0, y1: 5.0, stand: { x: 2.0, y: 5.55 }, colorTop: '#6ee7b7', colorLeft: '#10b981', colorRight: '#059669', slots: [{ x: 1.5, y: 4.5 }, { x: 2.5, y: 4.5 }] },
+        ];
+        this.counter = { x0: 5.0, y0: 4.8, x1: 7.0, y1: 6.1, stand: { x: 4.3, y: 5.5 } };
+
+        this.avatar = { x: 3.8, y: 7.1, walkPhase: 0, carrying: null, facing: 1 };
+        this.path = [];
+        this.onArrival = null;
+        this.busy = false;
+        this.hoverIndex = -1;
+        this.hoverCheckout = false;
+        this.particles = [];
+        this.keys = new Set();
+        this.time = 0;
+
+        this.setupHiDPI();
+        this.bindEvents();
+        this.loop = this.loop.bind(this);
+        requestAnimationFrame(this.loop);
+      }
+
+      setupHiDPI() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = this.W * dpr;
+        this.canvas.height = this.H * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      iso(gx, gy, gz = 0) {
+        return {
+          x: this.OX + (gx - gy) * this.TW,
+          y: this.OY + (gx + gy) * this.TH - gz,
+        };
+      }
+
+      resetAvatar() {
+        this.avatar.x = 3.8;
+        this.avatar.y = 7.1;
+        this.avatar.carrying = null;
+        this.path = [];
+        this.onArrival = null;
+        this.busy = false;
+      }
+
+      setData({ items, selectedIds = new Set(), showPaidBadge = false, checkoutReady = false, resetPos = false }) {
+        this.items = items || [];
+        this.selectedIds = selectedIds;
+        this.showPaidBadge = showPaidBadge;
+        this.checkoutReady = checkoutReady;
+        if (resetPos) this.resetAvatar();
+      }
+
+      getItemScreenPositions() {
+        const list = [];
+        this.items.slice(0, 6).forEach((item, idx) => {
+          const shelf = this.shelves[Math.floor(idx / 2)];
+          const slot = shelf.slots[idx % 2];
+          const p = this.iso(slot.x, slot.y, 44);
+          list.push({ idx, item, shelf, slot, x: p.x, y: p.y });
+        });
+        return list;
+      }
+
+      getCheckoutHitPos() {
+        return this.iso(6.0, 5.45, 34);
+      }
+
+      buildAislePath(target) {
+        const pts = [];
+        const ax = this.avatar.x;
+        const ay = this.avatar.y;
+        const midX = 3.8;
+        const midY = 3.2;
+
+        // If already in same aisle band, go directly
+        if (Math.abs(ay - target.y) < 0.7 && Math.abs(ax - target.x) < 2.6) {
+          pts.push({ x: target.x, y: target.y });
+          return pts;
+        }
+        // Step out to horizontal cross aisle if needed
+        if (ay < 3.0) {
+          pts.push({ x: ax, y: midY });
+          pts.push({ x: midX, y: midY });
+        } else if (ay > 3.6 && Math.abs(ax - midX) > 0.4) {
+          pts.push({ x: midX, y: ay });
+          pts.push({ x: midX, y: midY });
+        } else {
+          pts.push({ x: midX, y: midY });
+        }
+
+        // Route from central hub to destination
+        if (target.y < 3.0) {
+          pts.push({ x: target.x, y: midY });
+          pts.push({ x: target.x, y: target.y });
+        } else {
+          pts.push({ x: midX, y: target.y });
+          pts.push({ x: target.x, y: target.y });
+        }
+        return pts;
+      }
+
+      walkTo(target, callback) {
+        this.path = this.buildAislePath(target);
+        this.onArrival = callback;
+      }
+
+      spawnStars(sx, sy) {
+        const colors = ['#facc15', '#fb923c', '#34d399', '#60a5fa', '#f472b6'];
+        for (let i = 0; i < 14; i++) {
+          const ang = (Math.PI * 2 * i) / 14 + Math.random() * 0.3;
+          const spd = 1.4 + Math.random() * 2.2;
+          this.particles.push({
+            x: sx, y: sy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.2,
+            life: 28 + Math.random() * 14,
+            color: colors[i % colors.length],
+            size: 3 + Math.random() * 3,
+          });
+        }
+      }
+
+      getCanvasCoords(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * this.W,
+          y: ((clientY - rect.top) / rect.height) * this.H,
+        };
+      }
+
+      hitTest(mx, my) {
+        const positions = this.getItemScreenPositions();
+        for (const pos of positions) {
+          const dx = mx - pos.x;
+          const dy = my - pos.y;
+          if (dx * dx + dy * dy <= 34 * 34) {
+            return { type: 'item', pos };
+          }
+        }
+        const cp = this.getCheckoutHitPos();
+        if (Math.hypot(mx - cp.x, my - cp.y) <= 52) {
+          return { type: 'checkout' };
+        }
+        return null;
+      }
+
+      handleSelectItem(pos) {
+        if (this.busy && this.mode === 'training') return;
+        playCoinSound();
+
+        if (this.mode === 'training') {
+          this.busy = true;
+          this.walkTo(pos.shelf.stand, () => {
+            this.avatar.carrying = pos.item.emoji;
+            this.spawnStars(pos.x, pos.y);
+            playCoinSound();
+            this.walkTo(this.counter.stand, () => {
+              this.busy = false;
+              if (this.onPickItem) this.onPickItem(pos.item);
+            });
+          });
+        } else {
+          // Party mode: walk to shelf, toggle item in basket!
+          this.walkTo(pos.shelf.stand, () => {
+            this.spawnStars(pos.x, pos.y);
+            if (this.onPickItem) this.onPickItem(pos.item);
+          });
+        }
+      }
+
+      handleSelectCheckout() {
+        if (this.mode !== 'party') return;
+        if (!this.checkoutReady) {
+          playTryAgainSound();
+          return;
+        }
+        playCoinSound();
+        this.walkTo(this.counter.stand, () => {
+          if (this.onReachCheckout) this.onReachCheckout();
+        });
+      }
+
+      bindEvents() {
+        this.canvas.addEventListener('mousemove', (e) => {
+          const { x, y } = this.getCanvasCoords(e);
+          const hit = this.hitTest(x, y);
+          this.hoverIndex = hit && hit.type === 'item' ? hit.pos.idx : -1;
+          this.hoverCheckout = !!(hit && hit.type === 'checkout' && this.mode === 'party' && this.checkoutReady);
+          this.canvas.style.cursor = (this.hoverIndex !== -1 || this.hoverCheckout) ? 'pointer' : 'default';
+        });
+        this.canvas.addEventListener('mouseleave', () => {
+          this.hoverIndex = -1;
+          this.hoverCheckout = false;
+        });
+        this.canvas.addEventListener('click', (e) => {
+          const { x, y } = this.getCanvasCoords(e);
+          const hit = this.hitTest(x, y);
+          if (!hit) return;
+          if (hit.type === 'item') this.handleSelectItem(hit.pos);
+          else if (hit.type === 'checkout') this.handleSelectCheckout();
+        });
+      }
+
+      isWalkable(nx, ny) {
+        if (nx < 0.45 || nx > 7.55 || ny < 0.45 || ny > 7.55) return false;
+        const pad = 0.28;
+        for (const s of this.shelves) {
+          if (nx > s.x0 - pad && nx < s.x1 + pad && ny > s.y0 - pad && ny < s.y1 + pad) return false;
+        }
+        const c = this.counter;
+        if (nx > c.x0 - pad && nx < c.x1 + pad && ny > c.y0 - pad && ny < c.y1 + pad) return false;
+        return true;
+      }
+
+      interactNearest() {
+        const positions = this.getItemScreenPositions();
+        let best = null;
+        let bestDist = 2.0;
+        for (const pos of positions) {
+          const d = Math.hypot(this.avatar.x - pos.shelf.stand.x, this.avatar.y - pos.shelf.stand.y);
+          if (d < bestDist) { bestDist = d; best = pos; }
+        }
+        if (best) {
+          this.handleSelectItem(best);
+          return;
+        }
+        const dc = Math.hypot(this.avatar.x - this.counter.stand.x, this.avatar.y - this.counter.stand.y);
+        if (dc < 2.0 && this.mode === 'party' && this.checkoutReady) {
+          this.handleSelectCheckout();
+        }
+      }
+
+      update() {
+        this.time += 0.05;
+
+        // Keyboard walking (optional)
+        if (!this.busy && this.keys.size > 0) {
+          let dx = 0, dy = 0;
+          if (this.keys.has('ArrowUp') || this.keys.has('w') || this.keys.has('W')) { dx -= 1; dy -= 1; }
+          if (this.keys.has('ArrowDown') || this.keys.has('s') || this.keys.has('S')) { dx += 1; dy += 1; }
+          if (this.keys.has('ArrowLeft') || this.keys.has('a') || this.keys.has('A')) { dx -= 1; dy += 1; }
+          if (this.keys.has('ArrowRight') || this.keys.has('d') || this.keys.has('D')) { dx += 1; dy -= 1; }
+          if (dx !== 0 || dy !== 0) {
+            this.path = [];
+            this.onArrival = null;
+            const len = Math.hypot(dx, dy);
+            const speed = 0.075;
+            const nx = this.avatar.x + (dx / len) * speed;
+            const ny = this.avatar.y + (dy / len) * speed;
+            if (this.isWalkable(nx, this.avatar.y)) this.avatar.x = nx;
+            if (this.isWalkable(this.avatar.x, ny)) this.avatar.y = ny;
+            this.avatar.walkPhase += 0.35;
+            this.avatar.facing = (dx - dy) >= 0 ? 1 : -1;
+          }
+        }
+
+        // Waypoint path following
+        if (this.path.length > 0) {
+          const target = this.path[0];
+          const dx = target.x - this.avatar.x;
+          const dy = target.y - this.avatar.y;
+          const dist = Math.hypot(dx, dy);
+          const speed = 0.115;
+          if (dist <= speed) {
+            this.avatar.x = target.x;
+            this.avatar.y = target.y;
+            this.path.shift();
+            if (this.path.length === 0 && this.onArrival) {
+              const cb = this.onArrival;
+              this.onArrival = null;
+              cb();
+            }
+          } else {
+            this.avatar.x += (dx / dist) * speed;
+            this.avatar.y += (dy / dist) * speed;
+            this.avatar.walkPhase += 0.38;
+            this.avatar.facing = (dx - dy) >= 0 ? 1 : -1;
+          }
+        }
+
+        // Particles
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= 1;
+          if (p.life <= 0) this.particles.splice(i, 1);
+        }
+      }
+
+      drawPoly(pts, fill, stroke = null, lineWidth = 1.5) {
+        const c = this.ctx;
+        c.beginPath();
+        c.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+        c.closePath();
+        if (fill) { c.fillStyle = fill; c.fill(); }
+        if (stroke) { c.strokeStyle = stroke; c.lineWidth = lineWidth; c.stroke(); }
+      }
+
+      drawIsoBox(x0, y0, x1, y1, h, colTop, colLeft, colRight, stroke = '#334155') {
+        // Cast ground shadow
+        const sh = [
+          this.iso(x0 + 0.12, y0 + 0.12, 0),
+          this.iso(x1 + 0.16, y0 + 0.12, 0),
+          this.iso(x1 + 0.16, y1 + 0.16, 0),
+          this.iso(x0 + 0.12, y1 + 0.16, 0),
+        ];
+        this.drawPoly(sh, 'rgba(15, 23, 42, 0.16)');
+
+        // Left-front face (y = y1)
+        this.drawPoly([
+          this.iso(x0, y1, 0),
+          this.iso(x1, y1, 0),
+          this.iso(x1, y1, h),
+          this.iso(x0, y1, h),
+        ], colLeft, stroke, 1.5);
+
+        // Right-front face (x = x1)
+        this.drawPoly([
+          this.iso(x1, y0, 0),
+          this.iso(x1, y1, 0),
+          this.iso(x1, y1, h),
+          this.iso(x1, y0, h),
+        ], colRight, stroke, 1.5);
+
+        // Top face
+        this.drawPoly([
+          this.iso(x0, y0, h),
+          this.iso(x1, y0, h),
+          this.iso(x1, y1, h),
+          this.iso(x0, y1, h),
+        ], colTop, stroke, 1.5);
+      }
+
+      drawRoundedPill(x, y, w, h, r, fill, stroke) {
+        const c = this.ctx;
+        c.beginPath();
+        c.roundRect(x - w / 2, y - h / 2, w, h, r);
+        c.fillStyle = fill;
+        c.fill();
+        if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1.6; c.stroke(); }
+      }
+
+      drawRoom() {
+        const c = this.ctx;
+        const isDark = !document.documentElement.classList.contains('light') &&
+          getComputedStyle(document.body).backgroundColor.match(/\d+/g)?.slice(0, 3).reduce((a, b) => a + Number(b), 0) < 380;
+
+        // Soft backdrop
+        const bgGrad = c.createLinearGradient(0, 0, 0, this.H);
+        if (isDark) {
+          bgGrad.addColorStop(0, '#1e293b');
+          bgGrad.addColorStop(1, '#0f172a');
+        } else {
+          bgGrad.addColorStop(0, '#e0f2fe');
+          bgGrad.addColorStop(1, '#fef9c3');
+        }
+        c.fillStyle = bgGrad;
+        c.fillRect(0, 0, this.W, this.H);
+
+        // Back-left wall (x = 0, y: 0..8)
+        const wallH = 62;
+        this.drawPoly([
+          this.iso(0, 0, 0), this.iso(0, 8, 0),
+          this.iso(0, 8, wallH), this.iso(0, 0, wallH),
+        ], '#fef3c7', '#b45309', 1.6);
+
+        // Back-right wall (y = 0, x: 0..8)
+        this.drawPoly([
+          this.iso(0, 0, 0), this.iso(8, 0, 0),
+          this.iso(8, 0, wallH), this.iso(0, 0, wallH),
+        ], '#fde68a', '#b45309', 1.6);
+
+        // Cute window on back-left wall
+        this.drawPoly([
+          this.iso(0, 2.2, 18), this.iso(0, 5.2, 18),
+          this.iso(0, 5.2, 48), this.iso(0, 2.2, 48),
+        ], '#7dd3fc', '#92400e', 2);
+        const wMid = this.iso(0, 3.7, 33);
+        c.font = '14px system-ui, sans-serif';
+        c.textAlign = 'center';
+        c.fillText('☁️', wMid.x, wMid.y + 4);
+
+        // Striped cartoon awning along top of back-right wall
+        for (let i = 0; i < 8; i++) {
+          this.drawPoly([
+            this.iso(i, 0, wallH - 12), this.iso(i + 1, 0, wallH - 12),
+            this.iso(i + 1, 0, wallH + 6), this.iso(i, 0, wallH + 6),
+          ], i % 2 === 0 ? '#ef4444' : '#ffffff', '#991b1b', 1);
+        }
+
+        // Shop sign on back-right wall
+        const signCenter = this.iso(4.0, 0.05, 32);
+        this.drawRoundedPill(signCenter.x, signCenter.y, 118, 24, 8, '#ffffff', '#b45309');
+        c.fillStyle = '#9a3412';
+        c.font = '900 12px system-ui, sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('🏪 NEGOZIETTO', signCenter.x, signCenter.y + 1);
+
+        // 8x8 Checkered pastel floor tiles
+        for (let gx = 0; gx < 8; gx++) {
+          for (let gy = 0; gy < 8; gy++) {
+            const tileColor = (gx + gy) % 2 === 0 ? '#fffbeb' : '#ffedd5';
+            this.drawPoly([
+              this.iso(gx, gy, 0),
+              this.iso(gx + 1, gy, 0),
+              this.iso(gx + 1, gy + 1, 0),
+              this.iso(gx, gy + 1, 0),
+            ], tileColor, 'rgba(180, 83, 9, 0.14)', 1);
+          }
+        }
+
+        // Welcome mat near entrance
+        this.drawPoly([
+          this.iso(3.1, 6.7, 0.5),
+          this.iso(4.5, 6.7, 0.5),
+          this.iso(4.5, 7.6, 0.5),
+          this.iso(3.1, 7.6, 0.5),
+        ], '#fb7185', '#be123c', 1.4);
+      }
+
+      drawShelf(shelf) {
+        this.drawIsoBox(shelf.x0, shelf.y0, shelf.x1, shelf.y1, 28, shelf.colorTop, shelf.colorLeft, shelf.colorRight, '#334155');
+        // Decorative shelf wood stripe on front face
+        this.drawPoly([
+          this.iso(shelf.x0, shelf.y1, 12),
+          this.iso(shelf.x1, shelf.y1, 12),
+          this.iso(shelf.x1, shelf.y1, 16),
+          this.iso(shelf.x0, shelf.y1, 16),
+        ], 'rgba(255,255,255,0.45)');
+
+        // Draw the 2 products displayed on this shelf
+        const c = this.ctx;
+        for (let sIdx = 0; sIdx < 2; sIdx++) {
+          const itemIdx = shelf.id * 2 + sIdx;
+          const item = this.items[itemIdx];
+          if (!item) continue;
+          const slot = shelf.slots[sIdx];
+          const isHover = this.hoverIndex === itemIdx;
+          const isSelected = this.selectedIds.has(item.id);
+          const bob = Math.sin(this.time * 1.4 + itemIdx) * 2.2 + (isHover ? -4 : 0);
+          const p = this.iso(slot.x, slot.y, 44 - bob);
+
+          // Floating pedestal circle
+          c.beginPath();
+          c.arc(p.x, p.y, isHover ? 25 : 22, 0, Math.PI * 2);
+          c.fillStyle = isSelected ? '#dcfce7' : '#ffffff';
+          c.fill();
+          c.lineWidth = isSelected ? 3 : (isHover ? 3 : 2);
+          c.strokeStyle = isSelected ? '#16a34a' : (isHover ? '#2563eb' : '#cbd5e1');
+          c.stroke();
+
+          // Product Emoji
+          c.font = '26px system-ui, sans-serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(item.emoji, p.x, p.y + 1);
+
+          // Selected checkmark badge (Party mode)
+          if (isSelected) {
+            c.beginPath();
+            c.arc(p.x + 17, p.y - 16, 9, 0, Math.PI * 2);
+            c.fillStyle = '#16a34a';
+            c.fill();
+            c.fillStyle = '#ffffff';
+            c.font = '900 11px system-ui, sans-serif';
+            c.fillText('✓', p.x + 17, p.y - 15.5);
+          }
+
+          // Price tag pill
+          const priceStr = formatEuro(item.price);
+          const pillW = Math.max(46, priceStr.length * 8 + 14);
+          this.drawRoundedPill(p.x, p.y + 24, pillW, 19, 9, isSelected ? '#16a34a' : '#2563eb', '#ffffff');
+          c.fillStyle = '#ffffff';
+          c.font = '900 12px system-ui, sans-serif';
+          c.fillText(priceStr, p.x, p.y + 24.5);
+
+          // Level 2 paid-with sub-tag
+          if (this.showPaidBadge && item.paid) {
+            const paidStr = `→ ${formatEuro(item.paid)}`;
+            this.drawRoundedPill(p.x, p.y + 41, 56, 15, 7, '#fef3c7', '#d97706');
+            c.fillStyle = '#92400e';
+            c.font = '800 10px system-ui, sans-serif';
+            c.fillText(paidStr, p.x, p.y + 41.5);
+          }
+        }
+      }
+
+      drawCounter() {
+        const ct = this.counter;
+        this.drawIsoBox(ct.x0, ct.y0, ct.x1, ct.y1, 26, '#fed7aa', '#ea580c', '#c2410c', '#431407');
+
+        // Cash register box on top of counter
+        this.drawIsoBox(5.5, 5.1, 6.4, 5.75, 42, '#86efac', '#22c55e', '#15803d', '#14532d');
+
+        // Shopkeeper behind counter
+        const keeper = this.iso(6.2, 4.9, 52);
+        const c = this.ctx;
+        c.font = '26px system-ui, sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText('🧑‍💼', keeper.x, keeper.y);
+
+        // Counter label
+        const lbl = this.iso(5.8, 5.9, 10);
+        this.drawRoundedPill(lbl.x, lbl.y + 18, 66, 18, 8, '#ffffff', '#c2410c');
+        c.fillStyle = '#9a3412';
+        c.font = '900 11px system-ui, sans-serif';
+        c.fillText('CASSA 💶', lbl.x, lbl.y + 18.5);
+
+        // Pulsing "PAGA QUI!" bubble when Party cart is ready
+        if (this.mode === 'party' && this.checkoutReady) {
+          const pulse = Math.sin(this.time * 2.4) * 3;
+          const bPos = this.iso(6.0, 5.4, 82 - pulse);
+          this.drawRoundedPill(bPos.x, bPos.y, 92, 24, 12, '#16a34a', '#ffffff');
+          c.fillStyle = '#ffffff';
+          c.font = '900 12px system-ui, sans-serif';
+          c.fillText('PAGA QUI! ✅', bPos.x, bPos.y + 1);
+        }
+      }
+
+      drawAvatar() {
+        const av = AVATARS[selectedAvatar] || AVATARS.sofia;
+        const walking = this.path.length > 0 || this.keys.size > 0;
+        const bounce = walking ? Math.abs(Math.sin(this.avatar.walkPhase)) * 7 : Math.sin(this.time) * 1.5;
+        const p = this.iso(this.avatar.x, this.avatar.y, 0);
+        const c = this.ctx;
+
+        // Ground shadow
+        c.beginPath();
+        c.ellipse(p.x, p.y + 2, 14, 7, 0, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(15, 23, 42, 0.25)';
+        c.fill();
+
+        const bx = p.x;
+        const by = p.y - bounce;
+
+        // Little bouncing shoes
+        const legOff = walking ? Math.sin(this.avatar.walkPhase) * 4 : 0;
+        c.fillStyle = av.shoes;
+        c.beginPath();
+        c.arc(bx - 5, by - 2 + Math.max(0, legOff), 4, 0, Math.PI * 2);
+        c.arc(bx + 5, by - 2 + Math.max(0, -legOff), 4, 0, Math.PI * 2);
+        c.fill();
+
+        // Cartoon torso
+        c.beginPath();
+        c.roundRect(bx - 11, by - 24, 22, 21, 9);
+        c.fillStyle = av.body;
+        c.fill();
+        c.lineWidth = 2;
+        c.strokeStyle = '#1e293b';
+        c.stroke();
+
+        // Chest highlight
+        c.beginPath();
+        c.roundRect(bx - 6, by - 20, 12, 8, 4);
+        c.fillStyle = av.accent;
+        c.fill();
+
+        // Shopping basket at side
+        const basketX = bx + (this.avatar.facing >= 0 ? 14 : -14);
+        const basketY = by - 12;
+        c.beginPath();
+        c.roundRect(basketX - 8, basketY - 5, 16, 12, 3);
+        c.fillStyle = '#f59e0b';
+        c.fill();
+        c.strokeStyle = '#78350f';
+        c.lineWidth = 1.6;
+        c.stroke();
+        // Basket handle
+        c.beginPath();
+        c.arc(basketX, basketY - 5, 6, Math.PI, 0);
+        c.strokeStyle = '#78350f';
+        c.lineWidth = 1.6;
+        c.stroke();
+
+        // Expressive head
+        c.font = '26px system-ui, sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(av.emoji, bx, by - 36);
+
+        // Carried item bubble (Training mode) or item count badge (Party mode)
+        if (this.avatar.carrying) {
+          c.font = '20px system-ui, sans-serif';
+          c.fillText(this.avatar.carrying, basketX, basketY - 12);
+        } else if (this.mode === 'party' && this.selectedIds.size > 0) {
+          c.beginPath();
+          c.arc(basketX + 7, basketY - 8, 8, 0, Math.PI * 2);
+          c.fillStyle = '#16a34a';
+          c.fill();
+          c.fillStyle = '#ffffff';
+          c.font = '900 10px system-ui, sans-serif';
+          c.fillText(String(this.selectedIds.size), basketX + 7, basketY - 7.5);
+        }
+      }
+
+      drawParticles() {
+        const c = this.ctx;
+        for (const p of this.particles) {
+          c.save();
+          c.globalAlpha = Math.max(0, p.life / 36);
+          c.fillStyle = p.color;
+          c.beginPath();
+          c.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          c.fill();
+          c.restore();
+        }
+      }
+
+      draw() {
+        this.drawRoom();
+
+        // Depth-sort shelves, counter, and avatar by isometric depth (x + y)
+        const drawables = [
+          ...this.shelves.map(s => ({ depth: s.x1 + s.y1, fn: () => this.drawShelf(s) })),
+          { depth: this.counter.x1 + this.counter.y1, fn: () => this.drawCounter() },
+          { depth: this.avatar.x + this.avatar.y + 0.35, fn: () => this.drawAvatar() },
+        ];
+        drawables.sort((a, b) => a.depth - b.depth);
+        drawables.forEach(d => d.fn());
+
+        this.drawParticles();
+      }
+
+      loop() {
+        if (this.canvas.offsetParent !== null) {
+          this.update();
+          this.draw();
+        }
+        requestAnimationFrame(this.loop);
+      }
+    }
+
+    const trainingIsoShop = new CartoonIsoShop(document.getElementById('iso-training-canvas'), 'training');
+    trainingIsoShop.onPickItem = (item) => loadChallenge(item, true);
+
+    const partyIsoShop = new CartoonIsoShop(document.getElementById('iso-party-canvas'), 'party');
+    partyIsoShop.onPickItem = (item) => {
+      if (partySelected.has(item.id)) { partySelected.delete(item.id); playRemoveSound(); }
+      else { partySelected.add(item.id); playCoinSound(); }
+      renderPartyBuilder();
+    };
+    partyIsoShop.onReachCheckout = () => {
+      const btn = document.getElementById('party-checkout-btn');
+      if (!btn.disabled) btn.click();
+    };
+
+    function syncTrainingIsoShop() {
+      trainingIsoShop.setData({
+        items: shelfItems,
+        showPaidBadge: currentLevel === 2,
+        resetPos: true,
+      });
+    }
+
+    function syncPartyIsoShop(checkoutReady) {
+      const cfg = PARTY_CONFIG[missionTier];
+      partyIsoShop.setData({
+        items: cfg.items,
+        selectedIds: partySelected,
+        showPaidBadge: false,
+        checkoutReady,
+        resetPos: false,
+      });
+    }
+
+    // Avatar selector & 3D/Simple toggle listeners
+    document.querySelectorAll('.avatar-pick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedAvatar = btn.dataset.avatar;
+        try { localStorage.setItem(AVATAR_STORAGE_KEY, selectedAvatar); } catch (_) {}
+        playCoinSound();
+        updateAvatarButtons();
+      });
+    });
+
+    document.getElementById('shelf-view-toggle').addEventListener('click', () => {
+      useIsoView = !useIsoView;
+      playCoinSound();
+      updateIsoViewToggles();
+    });
+
+    document.getElementById('party-view-toggle').addEventListener('click', () => {
+      useIsoView = !useIsoView;
+      playCoinSound();
+      updateIsoViewToggles();
+    });
+
+    // Optional Arrow / WASD + Enter keyboard navigation when an iso canvas is active
+    window.addEventListener('keydown', (e) => {
+      const activeShop = trainingIsoShop.canvas.offsetParent !== null
+        ? trainingIsoShop
+        : (partyIsoShop.canvas.offsetParent !== null ? partyIsoShop : null);
+      if (!activeShop) return;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        activeShop.keys.add(e.key);
+      } else if (['w', 'a', 's', 'd', 'W', 'A', 'S', 'D'].includes(e.key)) {
+        activeShop.keys.add(e.key);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activeShop.interactNearest();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      trainingIsoShop.keys.delete(e.key);
+      partyIsoShop.keys.delete(e.key);
+    });
+
+    window.addEventListener('themechange', () => {
+      trainingIsoShop.draw();
+      partyIsoShop.draw();
+    });
+
     // ---- Init ----
+    updateAvatarButtons();
+    updateIsoViewToggles();
     showScreen('home');
   </script>
 </body>
