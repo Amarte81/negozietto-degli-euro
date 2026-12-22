@@ -194,21 +194,39 @@
           <div class="text-4xl" aria-hidden="true">💶🪙🎉</div>
           <h2 class="text-2xl sm:text-3xl font-black">Ciao! Come vuoi giocare oggi?</h2>
           <p class="text-sm text-[var(--muted-foreground)]">
-            Scegli l'Allenamento classico, le Missioni speciali oppure la Modalità Storia con i cartoni per sbloccare tutti gli 8 trofei!
+            Scegli <strong>Primi Numeri</strong> per iniziare con piccoli importi entro 10 €, l'Allenamento, le Missioni o la Modalità Storia!
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Mode 0: Primi Numeri (Max 10 €) -->
+          <div class="rounded-2xl border-2 border-[var(--success)] bg-[var(--background)] p-5 flex flex-col justify-between gap-4 shadow-sm">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-4xl" aria-hidden="true">🌱</span>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--success)] text-white">Max 10 €</span>
+              </div>
+              <h3 class="text-xl font-black">Primi Numeri</h3>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+                Perfetto per iniziare! Piccoli prezzi da <strong>1 € a 7 €</strong> usando solo <strong>1 €, 2 € e 5 €</strong>, con somma massima di <strong>10 €</strong> nel portafoglio.
+              </p>
+            </div>
+            <button id="go-first-numbers-btn" type="button"
+              class="w-full py-3 rounded-xl font-extrabold text-sm sm:text-base bg-[var(--success)] text-white hover:opacity-95 active:scale-[0.98] transition cursor-pointer shadow-sm">
+              🌱 Gioca Primi Numeri
+            </button>
+          </div>
+
           <!-- Mode 1: Allenamento -->
           <div class="rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] p-5 flex flex-col justify-between gap-4 hover:border-[var(--primary)] transition">
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-4xl" aria-hidden="true">🛍️</span>
-                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">3 Livelli</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">4 Livelli</span>
               </div>
               <h3 class="text-xl font-black">Allenamento</h3>
               <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-                Scegli in vetrina dinosauri, mattoncini, gelati e dolcetti. Impara a pagare esatto, dare il resto e usare i centesimi!
+                Scegli sugli scaffali 3D dinosauri, mattoncini, gelati e dolcetti. Impara a pagare esatto, dare il resto e usare i centesimi!
               </p>
             </div>
             <button id="go-training-btn" type="button"
@@ -232,7 +250,7 @@
               </p>
             </div>
             <button id="go-missions-btn" type="button"
-              class="w-full py-3 rounded-xl font-extrabold text-sm sm:text-base bg-[var(--success)] text-white hover:opacity-95 active:scale-[0.98] transition cursor-pointer shadow-sm">
+              class="w-full py-3 rounded-xl font-extrabold text-sm sm:text-base bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95 active:scale-[0.98] transition cursor-pointer shadow-sm">
               🚀 Vai alle Missioni
             </button>
           </div>
@@ -276,18 +294,26 @@
     </section>
 
     <!-- =========================================================
-         SCREEN 2: ALLENAMENTO (3 LIVELLI CLASSICI)
+         SCREEN 2: ALLENAMENTO (4 LIVELLI PROGRESSIVI)
          ========================================================= -->
     <div id="training-view" class="hidden space-y-4">
       <!-- Level Selector & Stars Progress -->
       <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="tablist" aria-label="Scegli il livello">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="tablist" aria-label="Scegli il livello">
+          <button data-level="0" type="button" class="level-tab text-left px-3 py-2.5 rounded-xl border transition cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">0. Primi Numeri</span>
+              <span class="text-base" aria-hidden="true">🌱</span>
+            </div>
+            <p class="text-xs opacity-80 mt-0.5">Piccoli valori (max 10 €)</p>
+          </button>
+
           <button data-level="1" type="button" class="level-tab text-left px-3 py-2.5 rounded-xl border transition cursor-pointer">
             <div class="flex items-center justify-between">
               <span class="font-bold text-sm">1. Paga Esatto</span>
               <span class="text-base" aria-hidden="true">🛍️</span>
             </div>
-            <p class="text-xs opacity-80 mt-0.5">Solo euro interi (1–16 €)</p>
+            <p class="text-xs opacity-80 mt-0.5">Solo euro interi (2–15 €)</p>
           </button>
 
           <button data-level="2" type="button" class="level-tab text-left px-3 py-2.5 rounded-xl border transition cursor-pointer">
@@ -1243,8 +1269,8 @@
       return min + Math.floor(Math.random() * (max - min + 1));
     }
 
-    // ---- Limited Wallet Engine (always solvable + strictly greater than target) ----
-    function generateLimitedWallet(targetCents, allowedDenoms) {
+    // ---- Limited Wallet Engine (always solvable + strictly greater than target, optional maxTotalCents cap) ----
+    function generateLimitedWallet(targetCents, allowedDenoms, maxTotalCents = Infinity) {
       const desc = [...allowedDenoms].sort((a, b) => b - a);
       const counts = new Map();
       const add = (c, n = 1) => counts.set(c, (counts.get(c) || 0) + n);
@@ -1275,22 +1301,27 @@
         }
       }
 
-      // Step 2: Add 2-5 random extra pieces so wallet total is ALWAYS strictly greater than targetCents
+      // Step 2: Add random extra pieces so wallet total is ALWAYS strictly > targetCents AND <= maxTotalCents
+      let total = targetCents;
       const extraCount = randInt(2, 5);
       const sensibleExtras = desc.filter(d => d <= Math.max(targetCents, 500));
-      const pool = sensibleExtras.length > 0 ? sensibleExtras : desc;
+      const basePool = sensibleExtras.length > 0 ? sensibleExtras : desc;
+
       for (let k = 0; k < extraCount; k++) {
-        const pick = pool[Math.floor(Math.random() * pool.length)];
-        if ((counts.get(pick) || 0) < 4) add(pick, 1);
+        const fitting = basePool.filter(d => total + d <= maxTotalCents && (counts.get(d) || 0) < 4);
+        if (fitting.length === 0) break;
+        const pick = fitting[Math.floor(Math.random() * fitting.length)];
+        add(pick, 1);
+        total += pick;
       }
 
-      // Hard invariant: total wallet value MUST be strictly greater than targetCents
-      let total = 0;
-      counts.forEach((n, c) => { total += c * n; });
+      // Hard invariant: total wallet value MUST be strictly greater than targetCents (and <= maxTotalCents if room)
       if (total <= targetCents) {
-        const extra = pool[pool.length - 1];
-        add(extra, 1);
-        total += extra;
+        const smallest = desc[desc.length - 1];
+        if (total + smallest <= maxTotalCents) {
+          add(smallest, 1);
+          total += smallest;
+        }
       }
 
       const denoms = [...counts.keys()].filter(c => counts.get(c) > 0).sort((a, b) => a - b);
@@ -1460,6 +1491,7 @@
     // TRAINING MODE (3 CLASSIC LEVELS)
     // =========================================================
     const LEVEL_WALLETS = {
+      0: [100, 200, 500],
       1: [100, 200, 500, 1000],
       2: [100, 200, 500, 1000],
       3: [10, 20, 50, 100, 200, 500],
@@ -1667,7 +1699,7 @@
     function hideFeedback() { feedbackBoxEl.classList.add('hidden'); }
 
     function getCatalogForLevel(lvl) {
-      return lvl === 1 ? ITEMS_L1 : lvl === 2 ? ITEMS_L2 : ITEMS_L3;
+      return (lvl === 0 || lvl === 1) ? ITEMS_L1 : lvl === 2 ? ITEMS_L2 : ITEMS_L3;
     }
 
     function renderBag() {
@@ -1678,6 +1710,9 @@
     }
 
     function randomizeTrainingItem(item, lvl) {
+      if (lvl === 0) {
+        return { ...item, price: randInt(1, 7) * 100 };
+      }
       if (lvl === 1) {
         return { ...item, price: randInt(2, 15) * 100 };
       }
@@ -1705,7 +1740,10 @@
         shelfItems = shuffle(available).slice(0, 6).map(it => randomizeTrainingItem(it, currentLevel));
       }
 
-      if (currentLevel === 2) {
+      if (currentLevel === 0) {
+        shelfTitleEl.innerHTML = '<span>🌱</span> Primi Numeri: scegli cosa comprare!';
+        shelfSubtitleEl.textContent = 'Piccoli prezzi fino a 7 € e portafoglio massimo di 10 €: tocca un prodotto sugli scaffali!';
+      } else if (currentLevel === 2) {
         shelfTitleEl.innerHTML = '<span>🧑‍💼</span> Quale cliente vuoi servire?';
         shelfSubtitleEl.textContent = 'Tocca un prodotto in vetrina: il cliente lo comprerà e tu gli darai il resto!';
       } else if (currentLevel === 3) {
@@ -1743,9 +1781,11 @@
       renderBag();
       if (typeof syncTrainingIsoShop === 'function') syncTrainingIsoShop(reshuffle);
       if (autoSpeak) {
-        speakText(currentLevel === 2
-          ? 'Scegli sugli scaffali quale prodotto vuole comprare il prossimo cliente!'
-          : 'Esplora gli scaffali e tocca il prodotto che vuoi comprare!');
+        speakText(currentLevel === 0
+          ? 'Modalità Primi Numeri! Esplora gli scaffali e tocca un piccolo prodotto da comprare!'
+          : currentLevel === 2
+            ? 'Scegli sugli scaffali quale prodotto vuole comprare il prossimo cliente!'
+            : 'Esplora gli scaffali e tocca il prodotto che vuoi comprare!');
       }
     }
 
@@ -1755,7 +1795,8 @@
       hideFeedback();
       const char = CHARACTERS[(roundIndex + currentLevel * 2) % CHARACTERS.length];
       currentChallenge = { ...item, target: currentLevel === 2 ? (item.paid - item.price) : item.price };
-      trainingWallet = generateLimitedWallet(currentChallenge.target, LEVEL_WALLETS[currentLevel]);
+      const maxWalletTotal = currentLevel === 0 ? 1000 : Infinity;
+      trainingWallet = generateLimitedWallet(currentChallenge.target, LEVEL_WALLETS[currentLevel], maxWalletTotal);
 
       charAvatarEl.textContent = char.emoji;
       charNameEl.textContent = char.name;
@@ -1763,7 +1804,16 @@
       itemNameEl.textContent = item.name;
       priceTagEl.textContent = formatEuro(item.price);
 
-      if (currentLevel === 2) {
+      if (currentLevel === 0) {
+        roleBadgeEl.textContent = 'Primi Numeri 🌱';
+        speechTextEl.textContent = `Bravo! ${item.name} costa ${formatEuro(item.price)}. Metti sul bancone i soldi giusti!`;
+        tipTextEl.textContent = 'Nel portafoglio hai solo tagli piccoli (1 €, 2 € e 5 €), massimo 10 € in tutto.';
+        trainingWalletBaseTitle = 'Il tuo Portafoglio (max 10 €)';
+        checkBtn.textContent = '✅ Paga!';
+        centsReminderEl.classList.add('hidden');
+        paidRowEl.classList.add('hidden');
+        currentSpeechScript = `Ottima scelta! ${item.name} costa ${euroToWords(item.price)}. Metti sul bancone la somma esatta usando le monete da 1 euro, 2 euro e la banconota da 5 euro!`;
+      } else if (currentLevel === 2) {
         roleBadgeEl.textContent = 'Sei il Negoziante 🧑‍💼';
         speechTextEl.textContent = `Ciao! Compro ${item.name} da ${formatEuro(item.price)} e pago con ${formatEuro(item.paid)}. Quanto resto mi dai?`;
         tipTextEl.textContent = 'Trucco: parti dal prezzo e conta a salire fino alla banconota!';
@@ -1909,7 +1959,7 @@
       playVictoryFanfare();
       launchConfetti();
       victoryBagEl.innerHTML = boughtItems.map(it => `<span title="${it.name}">${it.emoji}</span>`).join('');
-      const names = { 1: 'Livello 1: Paga Esatto', 2: 'Livello 2: Dai il Resto', 3: 'Livello 3: I Centesimi' };
+      const names = { 0: 'Primi Numeri (max 10 €)', 1: 'Livello 1: Paga Esatto', 2: 'Livello 2: Dai il Resto', 3: 'Livello 3: I Centesimi' };
       victoryTitleEl.textContent = `Evviva! Hai superato "${names[currentLevel]}"!`;
       if (currentLevel < 3) {
         victorySubtitleEl.textContent = currentLevel === 2
@@ -4218,6 +4268,7 @@
         speakText(storySpeechScript || 'Scegli i piatti rispettando il budget, poi usa le monete e le banconote per pagare o dare il resto!', true);
       } else {
         const tutorials = {
+          0: 'Benvenuto in Primi Numeri! Qui impariamo con piccoli importi entro 10 euro. Scegli un prodotto sugli scaffali, poi usa le monete da 1 euro, 2 euro e la banconota da 5 euro per pagare la somma esatta!',
           1: 'Nel livello 1 sei il cliente. Scegli in vetrina il giocattolo o la merenda che ti piace di più, poi metti sul bancone la somma esatta e premi Paga!',
           2: 'Nel livello 2 sei il negoziante! Scegli un prodotto in vetrina. Il cliente ti paga con una banconota grande: parti dal prezzo e conta a salire per preparare il resto!',
           3: 'Nel livello 3 impariamo i centesimi! Ricorda che due monete da 50 centesimi insieme fanno 1 euro. Metti sul bancone euro e centesimi esatti e premi Paga!',
@@ -4283,10 +4334,16 @@
     document.getElementById('home-logo-btn').addEventListener('click', () => showScreen('home'));
     navHomeBtn.addEventListener('click', () => showScreen('home'));
 
+    document.getElementById('go-first-numbers-btn').addEventListener('click', () => {
+      playCoinSound();
+      showScreen('training');
+      startLevel(0, true);
+    });
+
     document.getElementById('go-training-btn').addEventListener('click', () => {
       playCoinSound();
       showScreen('training');
-      startLevel(currentLevel, true);
+      startLevel(currentLevel === 0 ? 1 : currentLevel, true);
     });
 
     document.getElementById('go-missions-btn').addEventListener('click', () => {
