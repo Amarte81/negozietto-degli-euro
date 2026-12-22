@@ -70,6 +70,41 @@
     .money-btn.is-bill img {
       border-radius: 5px;
     }
+    .money-btn:disabled {
+      opacity: 0.26;
+      filter: grayscale(1);
+      cursor: not-allowed;
+      transform: none !important;
+    }
+    .wallet-slot {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+    .qty-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 22px;
+      text-align: center;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border: 2px solid var(--background);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+    .qty-badge.is-empty {
+      background: var(--muted-foreground);
+      opacity: 0.65;
+    }
 
     /* Proportional real-life Euro coin sizes */
     .coin-10  { width: 54px; height: 54px; }
@@ -882,6 +917,133 @@
       return copy;
     }
 
+    // ---- Limited Wallet Engine (always solvable + strictly greater than target) ----
+    function generateLimitedWallet(targetCents, allowedDenoms) {
+      const desc = [...allowedDenoms].sort((a, b) => b - a);
+      const counts = new Map();
+      const add = (c, n = 1) => counts.set(c, (counts.get(c) || 0) + n);
+
+      // Step 1: Build a guaranteed exact solution summing to targetCents (with slight variety)
+      let rem = targetCents;
+      for (let i = 0; i < desc.length && rem > 0; i++) {
+        const d = desc[i];
+        if (d > rem) continue;
+        const maxTake = Math.floor(rem / d);
+        const hasSmaller = i < desc.length - 1;
+        // Occasionally break one larger piece into smaller ones for fun variety
+        let take = maxTake;
+        if (hasSmaller && maxTake >= 1 && Math.random() < 0.38) {
+          const nextD = desc[i + 1];
+          if (d / nextD <= 5) take = Math.max(0, maxTake - 1);
+        }
+        if (take > 0) {
+          add(d, take);
+          rem -= d * take;
+        }
+      }
+      // Guarantee exact completion of any remainder
+      for (const d of desc) {
+        if (rem >= d) {
+          const take = Math.floor(rem / d);
+          add(d, take);
+          rem -= d * take;
+        }
+      }
+
+      // Step 2: Add 2-4 realistic extra pieces so wallet total is ALWAYS strictly greater than targetCents
+      const extraCount = 2 + Math.floor(Math.random() * 3); // 2, 3, or 4 extra pieces
+      // Prefer denominations that are reasonably sized relative to targetCents
+      const sensibleExtras = desc.filter(d => d <= Math.max(targetCents, 500));
+      const pool = sensibleExtras.length > 0 ? sensibleExtras : desc;
+      for (let k = 0; k < extraCount; k++) {
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        // Avoid too many of a single tiny coin
+        if ((counts.get(pick) || 0) < 4) add(pick, 1);
+      }
+
+      // Hard invariant: total wallet value MUST be strictly greater than targetCents
+      let total = 0;
+      counts.forEach((n, c) => { total += c * n; });
+      if (total <= targetCents) {
+        const extra = pool[pool.length - 1];
+        add(extra, 1);
+        total += extra;
+      }
+
+      const denoms = [...counts.keys()].filter(c => counts.get(c) > 0).sort((a, b) => a - b);
+      return { counts, denoms, total };
+    }
+
+    function getRemainingWallet(initialWallet, usedCoins) {
+      const rem = new Map(initialWallet.counts);
+      for (const c of usedCoins) {
+        rem.set(c, Math.max(0, (rem.get(c) || 0) - 1));
+      }
+      let remainingTotal = 0;
+      rem.forEach((n, c) => { remainingTotal += c * n; });
+      return { counts: rem, remainingTotal };
+    }
+
+    // Exact bounded subset-sum check: returns a valid next coin from remaining wallet to reach neededCents, or null
+    function findValidNextCoin(neededCents, remCounts) {
+      if (neededCents <= 0) return null;
+      const entries = [...remCounts.entries()]
+        .filter(([, n]) => n > 0)
+        .sort((a, b) => b[0] - a[0]);
+
+      const memo = new Set();
+      function dfs(idx, rem) {
+        if (rem === 0) return [];
+        if (idx >= entries.length) return null;
+        const key = `${idx}|${rem}`;
+        if (memo.has(key)) return null;
+        const [val, maxN] = entries[idx];
+        const limit = Math.min(maxN, Math.floor(rem / val));
+        for (let take = limit; take >= 0; take--) {
+          const sub = dfs(idx + 1, rem - take * val);
+          if (sub !== null) {
+            if (take > 0) return [val, ...sub];
+            return sub;
+          }
+        }
+        memo.add(key);
+        return null;
+      }
+      const sol = dfs(0, neededCents);
+      return sol && sol.length > 0 ? sol[0] : null;
+    }
+
+    function renderLimitedWalletUI(containerEl, titleEl, baseTitle, initialWallet, usedCoins, isSolved, onPickCoin) {
+      if (!initialWallet) return;
+      const { counts: remCounts, remainingTotal } = getRemainingWallet(initialWallet, usedCoins);
+      titleEl.textContent = showRunningTotal
+        ? `${baseTitle} · Disponibili: ${formatEuro(remainingTotal)}`
+        : `${baseTitle} (quantità limitata)`;
+
+      containerEl.innerHTML = '';
+      initialWallet.denoms.forEach(cents => {
+        const left = remCounts.get(cents) || 0;
+        const slot = document.createElement('div');
+        slot.className = 'wallet-slot';
+
+        const btn = createMoneyButton(cents, false);
+        btn.disabled = left <= 0 || isSolved;
+        btn.setAttribute('aria-label', left > 0 ? `Aggiungi ${formatShort(cents)} (${left} disponibili)` : `${formatShort(cents)} esaurito`);
+        btn.addEventListener('click', () => {
+          if (isSolved || left <= 0) return;
+          onPickCoin(cents);
+        });
+
+        const badge = document.createElement('span');
+        badge.className = `qty-badge ${left <= 0 ? 'is-empty' : ''}`;
+        badge.textContent = left > 0 ? `×${left}` : '0';
+
+        slot.appendChild(btn);
+        slot.appendChild(badge);
+        containerEl.appendChild(slot);
+      });
+    }
+
     // ---- Persistent Badges (localStorage) ----
     const BADGE_STORAGE_KEY = 'negozietto_euro_badges_v1';
     const ALL_BADGES = [
@@ -1103,23 +1265,25 @@
       roundNumEl.textContent = String(Math.min(roundIndex + 1, ROUNDS_PER_LEVEL));
     }
 
+    let trainingWallet = null;
+    let trainingWalletBaseTitle = 'Il tuo Portafoglio';
+
     function renderWallet() {
-      walletEl.innerHTML = '';
-      LEVEL_WALLETS[currentLevel].forEach(cents => {
-        const btn = createMoneyButton(cents, false);
-        btn.addEventListener('click', () => {
-          if (roundSolved) return;
-          if (trayCoins.length >= 16) {
-            showFeedback('warning', '🧺', 'Il bancone è pieno! Prova a usare monete o banconote più grandi.');
-            return;
-          }
+      renderLimitedWalletUI(
+        walletEl,
+        walletTitleEl,
+        trainingWalletBaseTitle,
+        trainingWallet,
+        trayCoins,
+        roundSolved,
+        (cents) => {
           trayCoins.push(cents);
           playCoinSound();
           hideFeedback();
           renderTray();
-        });
-        walletEl.appendChild(btn);
-      });
+          renderWallet();
+        }
+      );
     }
 
     function getTraySum() {
@@ -1145,6 +1309,7 @@
             playRemoveSound();
             hideFeedback();
             renderTray();
+            renderWallet();
           });
           trayEl.appendChild(itemBtn);
         });
@@ -1235,6 +1400,7 @@
       hideFeedback();
       const char = CHARACTERS[(roundIndex + currentLevel * 2) % CHARACTERS.length];
       currentChallenge = { ...item, target: currentLevel === 2 ? (item.paid - item.price) : item.price };
+      trainingWallet = generateLimitedWallet(currentChallenge.target, LEVEL_WALLETS[currentLevel]);
 
       charAvatarEl.textContent = char.emoji;
       charNameEl.textContent = char.name;
@@ -1246,7 +1412,7 @@
         roleBadgeEl.textContent = 'Sei il Negoziante 🧑‍💼';
         speechTextEl.textContent = `Ciao! Compro ${item.name} da ${formatEuro(item.price)} e pago con ${formatEuro(item.paid)}. Quanto resto mi dai?`;
         tipTextEl.textContent = 'Trucco: parti dal prezzo e conta a salire fino alla banconota!';
-        walletTitleEl.textContent = 'La tua Cassa (clicca per dare il resto)';
+        trainingWalletBaseTitle = 'La tua Cassa';
         checkBtn.textContent = '✅ Dai il resto!';
         centsReminderEl.classList.add('hidden');
         currentSpeechScript = `Ciao! Sono ${char.name}. Compro ${item.name} che costa ${euroToWords(item.price)}, e ti pago con ${euroToWords(item.paid)}. Quanto resto mi dai?`;
@@ -1258,8 +1424,8 @@
       } else if (currentLevel === 3) {
         roleBadgeEl.textContent = 'Sei il Cliente 🪙';
         speechTextEl.textContent = `Ottima scelta! ${item.name} costa ${formatEuro(item.price)}. Riesci a pagare con euro e centesimi?`;
-        tipTextEl.textContent = 'Usa anche le monete dorate da 50c, 20c e 10c!';
-        walletTitleEl.textContent = 'Il tuo Portafoglio';
+        tipTextEl.textContent = 'Scegli bene tra le monete disponibili nel tuo portafoglio!';
+        trainingWalletBaseTitle = 'Il tuo Portafoglio';
         checkBtn.textContent = '✅ Paga!';
         centsReminderEl.classList.remove('hidden');
         paidRowEl.classList.add('hidden');
@@ -1267,8 +1433,8 @@
       } else {
         roleBadgeEl.textContent = 'Sei il Cliente 🛍️';
         speechTextEl.textContent = `Ottima scelta! ${item.name} costa ${formatEuro(item.price)}. Metti sul bancone la somma esatta!`;
-        tipTextEl.textContent = 'Puoi usare qualsiasi combinazione di monete e banconote.';
-        walletTitleEl.textContent = 'Il tuo Portafoglio';
+        tipTextEl.textContent = 'Usa i tagli disponibili nel tuo portafoglio: ce ne sono abbastanza per pagare!';
+        trainingWalletBaseTitle = 'Il tuo Portafoglio';
         checkBtn.textContent = '✅ Paga!';
         centsReminderEl.classList.add('hidden');
         paidRowEl.classList.add('hidden');
@@ -1308,6 +1474,7 @@
         playSuccessSound();
         renderStars();
         renderBag();
+        renderWallet();
         const praise = ['Bravissimo! Conto perfetto!', 'Esatto! Sei un vero campione degli euro!', 'Fantastico! Hai fatto il calcolo giusto!', 'Perfetto! Ottimo lavoro!'];
         const msg = praise[roundIndex % praise.length];
         const boughtNote = currentLevel === 2
@@ -1361,10 +1528,15 @@
         speakText(`Ecco un trucco: parti da ${euroToWords(currentChallenge.price)} e conta a salire fino a ${euroToWords(currentChallenge.paid)}${steps.length <= 8 ? ', cioè ' + steps.join(', ') : ''}. Il resto giusto è ${euroToWords(target)}!`, true);
       } else if (sum < target) {
         const diff = target - sum;
-        const denoms = [...LEVEL_WALLETS[currentLevel]].reverse();
-        const suggested = denoms.find(d => d <= diff) || denoms[denoms.length - 1];
-        showFeedback('info', '💡', `Ti mancano ${formatEuro(diff)}. Prova ad aggiungere ${formatShort(suggested)}!`);
-        speakText(`Ti mancano ${euroToWords(diff)}. Prova ad aggiungere ${euroToWords(suggested)}!`, true);
+        const { counts: remCounts } = getRemainingWallet(trainingWallet, trayCoins);
+        const suggested = findValidNextCoin(diff, remCounts);
+        if (suggested) {
+          showFeedback('info', '💡', `Ti mancano ${formatEuro(diff)}. Prova ad aggiungere ${formatShort(suggested)} dal portafoglio!`);
+          speakText(`Ti mancano ${euroToWords(diff)}. Prova ad aggiungere ${euroToWords(suggested)} dal portafoglio!`, true);
+        } else {
+          showFeedback('info', '💡', `Con i tagli rimasti non puoi fare ${formatEuro(diff)} esatti: togli una moneta dal bancone e prova un'altra combinazione!`);
+          speakText(`Con i tagli rimasti non riesci a fare ${euroToWords(diff)} esatti. Togli una moneta dal bancone e prova un'altra combinazione!`, true);
+        }
       } else if (sum > target) {
         const diff = sum - target;
         showFeedback('info', '💡', `Sul bancone ci sono ${formatEuro(diff)} di troppo. Clicca su una moneta sul bancone per toglierla!`);
@@ -1617,11 +1789,34 @@
     }
     function hideMissionFeedback() { mFeedbackBoxEl.classList.add('hidden'); }
 
+    let mInitialWallet = null;
+    let mWalletBaseTitle = 'Le tue Monete e Banconote';
+
+    function renderMissionWallet() {
+      renderLimitedWalletUI(
+        mWalletEl,
+        mWalletTitleEl,
+        mWalletBaseTitle,
+        mInitialWallet,
+        mTrayCoins,
+        mSolved,
+        (cents) => {
+          mTrayCoins.push(cents);
+          playCoinSound();
+          hideMissionFeedback();
+          renderMissionTray();
+          renderMissionWallet();
+        }
+      );
+    }
+
     function setupMissionCounter({ prompt, targetBadgeText, targetCents, walletDenoms, walletTitle, checkLabel, nextLabel, hintFn, onSolvedNext }) {
       mTrayCoins = [];
       mSolved = false;
       mTargetCents = targetCents;
       mWalletDenoms = walletDenoms;
+      mWalletBaseTitle = walletTitle || 'Le tue Monete e Banconote';
+      mInitialWallet = generateLimitedWallet(targetCents, walletDenoms);
       mHintFn = hintFn;
       mOnSolvedNextFn = onSolvedNext;
 
@@ -1632,31 +1827,14 @@
       } else {
         mCounterTargetBadgeEl.classList.add('hidden');
       }
-      mWalletTitleEl.textContent = walletTitle || 'Le tue Monete e Banconote';
       mCheckBtn.textContent = checkLabel || '✅ Conferma!';
       mNextBtn.textContent = nextLabel || 'Avanti ➡️';
       mCheckBtn.classList.remove('hidden');
       mNextBtn.classList.add('hidden');
       hideMissionFeedback();
 
-      mWalletEl.innerHTML = '';
-      walletDenoms.forEach(cents => {
-        const btn = createMoneyButton(cents, false);
-        btn.addEventListener('click', () => {
-          if (mSolved) return;
-          if (mTrayCoins.length >= 16) {
-            showMissionFeedback('warning', '🧺', 'Il bancone è pieno! Prova a usare tagli più grandi.');
-            return;
-          }
-          mTrayCoins.push(cents);
-          playCoinSound();
-          hideMissionFeedback();
-          renderMissionTray();
-        });
-        mWalletEl.appendChild(btn);
-      });
-
       mCounterPanelEl.classList.remove('hidden');
+      renderMissionWallet();
       renderMissionTray();
     }
 
@@ -1681,6 +1859,7 @@
             playRemoveSound();
             hideMissionFeedback();
             renderMissionTray();
+            renderMissionWallet();
           });
           mTrayEl.appendChild(itemBtn);
         });
@@ -1696,6 +1875,7 @@
       if (sum === mTargetCents) {
         mSolved = true;
         playSuccessSound();
+        renderMissionWallet();
         showMissionFeedback('success', '🎉', `Perfetto! Somma esatta: ${formatEuro(mTargetCents)}!`);
         speakText(`Perfetto! Hai messo proprio ${euroToWords(mTargetCents)}!`);
         mCheckBtn.classList.add('hidden');
@@ -1861,9 +2041,15 @@
           const sum = getMissionTraySum();
           if (sum < total) {
             const diff = total - sum;
-            const sug = [...cfg.wallet].reverse().find(d => d <= diff) || cfg.wallet[0];
-            showMissionFeedback('info', '💡', `Ti mancano ${formatEuro(diff)}. Prova ad aggiungere ${formatShort(sug)}!`);
-            speakText(`Ti mancano ${euroToWords(diff)}. Prova ad aggiungere ${euroToWords(sug)}!`, true);
+            const { counts: remCounts } = getRemainingWallet(mInitialWallet, mTrayCoins);
+            const sug = findValidNextCoin(diff, remCounts);
+            if (sug) {
+              showMissionFeedback('info', '💡', `Ti mancano ${formatEuro(diff)}. Prova ad aggiungere ${formatShort(sug)} dal portafoglio!`);
+              speakText(`Ti mancano ${euroToWords(diff)}. Prova ad aggiungere ${euroToWords(sug)}!`, true);
+            } else {
+              showMissionFeedback('info', '💡', `Con i tagli rimasti non puoi fare ${formatEuro(diff)} esatti: togli una moneta dal bancone e cambia combinazione!`);
+              speakText(`Con i tagli rimasti non riesci a fare ${euroToWords(diff)} esatti. Togli una moneta dal bancone e cambia combinazione!`, true);
+            }
           } else if (sum > total) {
             showMissionFeedback('info', '💡', `Hai messo ${formatEuro(sum - total)} di troppo. Clicca su una moneta sul bancone per toglierla!`);
             speakText(`Hai messo ${euroToWords(sum - total)} di troppo!`, true);
@@ -2049,9 +2235,15 @@
           const sum = getMissionTraySum();
           if (sum < cfg.goal.price) {
             const diff = cfg.goal.price - sum;
-            const sug = [...cfg.wallet].reverse().find(d => d <= diff) || cfg.wallet[0];
-            showMissionFeedback('info', '💡', `Ti mancano ${formatEuro(diff)}. Prova ad aggiungere ${formatShort(sug)}!`);
-            speakText(`Ti mancano ${euroToWords(diff)}. Prova ad aggiungere ${euroToWords(sug)}!`, true);
+            const { counts: remCounts } = getRemainingWallet(mInitialWallet, mTrayCoins);
+            const sug = findValidNextCoin(diff, remCounts);
+            if (sug) {
+              showMissionFeedback('info', '💡', `Ti mancano ${formatEuro(diff)}. Prova ad aggiungere ${formatShort(sug)} dal salvadanaio!`);
+              speakText(`Ti mancano ${euroToWords(diff)}. Prova ad aggiungere ${euroToWords(sug)}!`, true);
+            } else {
+              showMissionFeedback('info', '💡', `Con i tagli rimasti non puoi fare ${formatEuro(diff)} esatti: togli una moneta dal bancone e cambia combinazione!`);
+              speakText(`Con i tagli rimasti non riesci a fare ${euroToWords(diff)} esatti. Togli una moneta dal bancone e cambia combinazione!`, true);
+            }
           } else if (sum > cfg.goal.price) {
             showMissionFeedback('info', '💡', `Hai messo ${formatEuro(sum - cfg.goal.price)} di troppo!`);
             speakText(`Hai messo ${euroToWords(sum - cfg.goal.price)} di troppo!`, true);
@@ -2169,6 +2361,7 @@
       playRemoveSound();
       hideMissionFeedback();
       renderMissionTray();
+      renderMissionWallet();
     });
     document.getElementById('m-hint-btn').addEventListener('click', () => { if (mHintFn) mHintFn(); });
     mCheckBtn.addEventListener('click', checkMissionCounter);
@@ -2194,6 +2387,7 @@
       playRemoveSound();
       hideFeedback();
       renderTray();
+      renderWallet();
     });
     replayBtn.addEventListener('click', () => startLevel(currentLevel, true));
     nextLevelBtn.addEventListener('click', () => startLevel(Math.min(3, currentLevel + 1), true));
@@ -2215,7 +2409,9 @@
       toggleTotalLabel.textContent = showRunningTotal ? 'Totale: Visibile' : 'Totale: Nascosto';
       toggleTotalDot.className = `w-2 h-2 rounded-full ${showRunningTotal ? 'bg-[var(--success)]' : 'bg-[var(--warning)]'}`;
       renderTray();
+      renderWallet();
       renderMissionTray();
+      renderMissionWallet();
     });
 
     document.getElementById('download-btn').addEventListener('click', () => {
