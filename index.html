@@ -1239,24 +1239,27 @@
       return copy;
     }
 
+    function randInt(min, max) {
+      return min + Math.floor(Math.random() * (max - min + 1));
+    }
+
     // ---- Limited Wallet Engine (always solvable + strictly greater than target) ----
     function generateLimitedWallet(targetCents, allowedDenoms) {
       const desc = [...allowedDenoms].sort((a, b) => b - a);
       const counts = new Map();
       const add = (c, n = 1) => counts.set(c, (counts.get(c) || 0) + n);
 
-      // Step 1: Build a guaranteed exact solution summing to targetCents (with slight variety)
+      // Step 1: Build a guaranteed exact solution summing to targetCents with randomized decomposition
       let rem = targetCents;
       for (let i = 0; i < desc.length && rem > 0; i++) {
         const d = desc[i];
         if (d > rem) continue;
         const maxTake = Math.floor(rem / d);
         const hasSmaller = i < desc.length - 1;
-        // Occasionally break one larger piece into smaller ones for fun variety
         let take = maxTake;
-        if (hasSmaller && maxTake >= 1 && Math.random() < 0.38) {
+        if (hasSmaller && maxTake >= 1 && Math.random() < 0.5) {
           const nextD = desc[i + 1];
-          if (d / nextD <= 5) take = Math.max(0, maxTake - 1);
+          if (d / nextD <= 5) take = Math.max(0, maxTake - randInt(1, Math.min(2, maxTake)));
         }
         if (take > 0) {
           add(d, take);
@@ -1272,14 +1275,12 @@
         }
       }
 
-      // Step 2: Add 2-4 realistic extra pieces so wallet total is ALWAYS strictly greater than targetCents
-      const extraCount = 2 + Math.floor(Math.random() * 3); // 2, 3, or 4 extra pieces
-      // Prefer denominations that are reasonably sized relative to targetCents
+      // Step 2: Add 2-5 random extra pieces so wallet total is ALWAYS strictly greater than targetCents
+      const extraCount = randInt(2, 5);
       const sensibleExtras = desc.filter(d => d <= Math.max(targetCents, 500));
       const pool = sensibleExtras.length > 0 ? sensibleExtras : desc;
       for (let k = 0; k < extraCount; k++) {
         const pick = pool[Math.floor(Math.random() * pool.length)];
-        // Avoid too many of a single tiny coin
         if ((counts.get(pick) || 0) < 4) add(pick, 1);
       }
 
@@ -1676,6 +1677,23 @@
       bagItemsEl.textContent = boughtItems.map(it => it.emoji).join(' ');
     }
 
+    function randomizeTrainingItem(item, lvl) {
+      if (lvl === 1) {
+        return { ...item, price: randInt(2, 15) * 100 };
+      }
+      if (lvl === 2) {
+        const price = randInt(2, 16) * 100;
+        const paidChoices = [500, 1000, 2000].filter(b => b > price && (b - price) <= 1200);
+        const paid = paidChoices[randInt(0, paidChoices.length - 1)] || 2000;
+        return { ...item, price, paid };
+      }
+      // Level 3: cents (0,60 € .. 3,90 € in steps of 10c, always with non-zero cents)
+      const euros = randInt(0, 3);
+      const cents = [10, 20, 30, 40, 50, 60, 70, 80, 90][randInt(0, 8)];
+      const price = Math.max(60, euros * 100 + cents);
+      return { ...item, price };
+    }
+
     function openShopShelf(autoSpeak = false, reshuffle = true) {
       roundSolved = false;
       currentChallenge = null;
@@ -1683,7 +1701,9 @@
       hideFeedback();
       const boughtIds = new Set(boughtItems.map(it => it.id));
       const available = getCatalogForLevel(currentLevel).filter(it => !boughtIds.has(it.id));
-      if (reshuffle || shelfItems.length === 0) shelfItems = shuffle(available).slice(0, 6);
+      if (reshuffle || shelfItems.length === 0) {
+        shelfItems = shuffle(available).slice(0, 6).map(it => randomizeTrainingItem(it, currentLevel));
+      }
 
       if (currentLevel === 2) {
         shelfTitleEl.innerHTML = '<span>🧑‍💼</span> Quale cliente vuoi servire?';
@@ -1721,7 +1741,7 @@
       victoryCardEl.classList.add('hidden');
       renderStars();
       renderBag();
-      if (typeof syncTrainingIsoShop === 'function') syncTrainingIsoShop();
+      if (typeof syncTrainingIsoShop === 'function') syncTrainingIsoShop(reshuffle);
       if (autoSpeak) {
         speakText(currentLevel === 2
           ? 'Scegli sugli scaffali quale prodotto vuole comprare il prossimo cliente!'
@@ -2271,23 +2291,62 @@
       else if (type === 'piggy') startPiggyMission();
     }
 
-    // ---- MISSION 1: FESTA & BUDGET ----
+    // ---- MISSION 1: FESTA & BUDGET (random prices, budget & positions, always solvable!) ----
     let partySelected = new Set();
+    let activePartyRun = null;
+
+    function generatePartyRun(tier) {
+      const base = PARTY_CONFIG[tier];
+      const budget = tier === 'junior' ? randInt(14, 18) * 100 : randInt(22, 28) * 100;
+      const items = base.items.map(it => {
+        if (tier === 'junior') {
+          return { ...it, price: randInt(3, 9) * 100 };
+        }
+        const minE = it.cat === 'bevanda' ? 2 : (it.cat === 'snack' ? 5 : 7);
+        const maxE = it.cat === 'bevanda' ? 5 : (it.cat === 'snack' ? 9 : 13);
+        const cents = [10, 20, 30, 40, 50, 60, 70, 80, 90][randInt(0, 8)];
+        return { ...it, price: randInt(minE, maxE) * 100 + cents };
+      });
+
+      // Guarantee at least one valid combination meeting all category reqs fits comfortably within budget
+      const minByCat = {};
+      base.reqs.forEach(r => {
+        const catItems = items.filter(it => it.cat === r.cat);
+        catItems.sort((a, b) => a.price - b.price);
+        minByCat[r.cat] = catItems[0];
+      });
+      let minSum = Object.values(minByCat).reduce((a, b) => a + b.price, 0);
+      if (minSum > budget - 200) {
+        const excess = minSum - (budget - 200);
+        const step = tier === 'junior' ? 100 : 10;
+        const perCat = Math.ceil((excess / base.reqs.length) / step) * step;
+        Object.values(minByCat).forEach(it => {
+          it.price = Math.max(tier === 'junior' ? 200 : 150, it.price - perCat);
+        });
+      }
+
+      return {
+        ...base,
+        budget,
+        items: shuffle(items),
+      };
+    }
 
     function startPartyMission() {
-      const cfg = PARTY_CONFIG[missionTier];
+      activePartyRun = generatePartyRun(missionTier);
       partySelected = new Set();
       mPartyBuilderEl.classList.remove('hidden');
-      document.getElementById('party-budget-val').textContent = formatEuro(cfg.budget);
+      document.getElementById('party-budget-val').textContent = formatEuro(activePartyRun.budget);
       missionSpeechScript = missionTier === 'junior'
-        ? `Missione Festa e Budget! Hai ${euroToWords(cfg.budget)}. Scegli almeno un dolce e un gioco senza superare il budget, poi vai alla cassa a pagare!`
-        : `Missione Festa e Budget Pro! Hai ${euroToWords(cfg.budget)}. Scegli uno snack, una bevanda e un gioco restando nel budget, poi paga il totale esatto con euro e centesimi!`;
+        ? `Missione Festa e Budget! Hai ${euroToWords(activePartyRun.budget)}. Scegli almeno un dolce e un gioco senza superare il budget, poi vai alla cassa a pagare!`
+        : `Missione Festa e Budget Pro! Hai ${euroToWords(activePartyRun.budget)}. Scegli uno snack, una bevanda e un gioco restando nel budget, poi paga il totale esatto con euro e centesimi!`;
       speakText(missionSpeechScript);
+      if (typeof syncPartyIsoShop === 'function') syncPartyIsoShop(false, true);
       renderPartyBuilder();
     }
 
     function renderPartyBuilder() {
-      const cfg = PARTY_CONFIG[missionTier];
+      const cfg = activePartyRun || PARTY_CONFIG[missionTier];
       const selectedItems = cfg.items.filter(it => partySelected.has(it.id));
       const spent = selectedItems.reduce((a, b) => a + b.price, 0);
       const left = cfg.budget - spent;
@@ -2351,12 +2410,12 @@
       }
 
       if (typeof syncPartyIsoShop === 'function') {
-        syncPartyIsoShop(allReqsMet && left >= 0);
+        syncPartyIsoShop(allReqsMet && left >= 0, false);
       }
     }
 
     document.getElementById('party-checkout-btn').addEventListener('click', () => {
-      const cfg = PARTY_CONFIG[missionTier];
+      const cfg = activePartyRun || PARTY_CONFIG[missionTier];
       const selectedItems = cfg.items.filter(it => partySelected.has(it.id));
       const total = selectedItems.reduce((a, b) => a + b.price, 0);
       const listText = selectedItems.map(i => `${i.emoji} ${i.name}`).join(' + ');
@@ -2397,16 +2456,55 @@
       });
     });
 
-    // ---- MISSION 2: NEGOZIANTE SUPER (2 ITEMS + BIG BILL) ----
+    // ---- MISSION 2: NEGOZIANTE SUPER (random 2 items, prices & bill!) ----
     let cashierIdx = 0;
+    let activeCashierRounds = [];
+
+    function generateCashierRounds(tier) {
+      const pool = shuffle([...ITEMS_L1]);
+      const chars = shuffle([...CHARACTERS]);
+      const rounds = [];
+      for (let i = 0; i < 3; i++) {
+        const rawA = pool[i * 2];
+        const rawB = pool[i * 2 + 1];
+        if (tier === 'junior') {
+          const paid = i === 0 ? 1000 : 2000;
+          const maxTotal = paid - 200;
+          const pA = randInt(2, Math.floor(maxTotal / 200)) * 100;
+          const pB = randInt(2, Math.min(8, Math.floor((maxTotal - pA) / 100))) * 100;
+          rounds.push({
+            char: chars[i],
+            a: { emoji: rawA.emoji, name: rawA.name, price: pA },
+            b: { emoji: rawB.emoji, name: rawB.name, price: pB },
+            paid,
+          });
+        } else {
+          const paid = i < 2 ? 2000 : 5000;
+          const maxTotal = paid - 300;
+          const cA = [20, 30, 50, 70, 80][randInt(0, 4)];
+          const cB = [10, 20, 40, 50, 60][randInt(0, 4)];
+          const pA = randInt(3, Math.floor(maxTotal / 250)) * 100 + cA;
+          const maxEB = Math.max(2, Math.floor((maxTotal - pA - cB) / 100));
+          const pB = randInt(2, Math.min(18, maxEB)) * 100 + cB;
+          rounds.push({
+            char: chars[i],
+            a: { emoji: rawA.emoji, name: rawA.name, price: pA },
+            b: { emoji: rawB.emoji, name: rawB.name, price: pB },
+            paid,
+          });
+        }
+      }
+      return rounds;
+    }
 
     function startCashierMission() {
       cashierIdx = 0;
+      activeCashierRounds = generateCashierRounds(missionTier);
       loadCashierRound();
     }
 
     function loadCashierRound() {
-      const rounds = CASHIER_ROUNDS[missionTier];
+      const rounds = activeCashierRounds.length ? activeCashierRounds : CASHIER_ROUNDS[missionTier];
       const r = rounds[cashierIdx];
       const total = r.a.price + r.b.price;
       const change = r.paid - total;
@@ -2455,13 +2553,54 @@
       });
     }
 
-    // ---- MISSION 3: SALVADANAIO OBIETTIVO (3 DAYS) ----
+    // ---- MISSION 3: SALVADANAIO OBIETTIVO (random goal, incomes & temptations, always reachable!) ----
     let piggyDay = 0;
     let piggyBalance = 0;
+    let activePiggyRun = null;
+
+    function generatePiggyRun(tier) {
+      const base = PIGGY_CONFIG[tier];
+      const goalPrice = tier === 'junior' ? randInt(14, 18) * 100 : randInt(32, 40) * 100;
+      const targetIncomeSum = goalPrice + (tier === 'junior' ? randInt(2, 4) * 100 : randInt(4, 7) * 100);
+      const d1 = Math.floor(targetIncomeSum / 300) * 100 + (tier === 'junior' ? randInt(-1, 1) * 100 : randInt(-2, 2) * 100);
+      const d2 = Math.floor(targetIncomeSum / 300) * 100 + (tier === 'junior' ? randInt(-1, 1) * 100 : randInt(-2, 2) * 100);
+      const d3 = Math.max(tier === 'junior' ? 400 : 1000, targetIncomeSum - d1 - d2);
+      const incomes = [d1, d2, d3];
+
+      const days = base.days.map((d, idx) => {
+        const inc = incomes[idx];
+        const temptCost = tier === 'junior'
+          ? randInt(3, 5) * 100
+          : randInt(7, 10) * 100 + [0, 50][randInt(0, 1)];
+        const saveCost = d.choices[1].cost > 0 ? randInt(1, 2) * 100 : 0;
+        const cleanStory = d.story.replace(/\+?\d+\s*€/g, formatEuro(inc));
+        return {
+          income: inc,
+          story: cleanStory,
+          choices: [
+            { ...d.choices[0], cost: temptCost },
+            { ...d.choices[1], cost: saveCost },
+          ],
+        };
+      });
+
+      // Guarantee that choosing the saving option on all 3 days ALWAYS yields >= goalPrice
+      const maxSavable = days.reduce((acc, d) => acc + d.income - d.choices[1].cost, 0);
+      if (maxSavable < goalPrice) {
+        days[2].income += (goalPrice - maxSavable) + 200;
+      }
+
+      return {
+        goal: { ...base.goal, price: goalPrice },
+        wallet: base.wallet,
+        days,
+      };
+    }
 
     function startPiggyMission() {
       piggyDay = 0;
       piggyBalance = 0;
+      activePiggyRun = generatePiggyRun(missionTier);
       mPiggyPanelEl.classList.remove('hidden');
       document.getElementById('piggy-story-box').classList.remove('hidden');
       document.getElementById('piggy-result-box').classList.add('hidden');
@@ -2469,7 +2608,7 @@
     }
 
     function updatePiggyHeader() {
-      const cfg = PIGGY_CONFIG[missionTier];
+      const cfg = activePiggyRun || PIGGY_CONFIG[missionTier];
       document.getElementById('piggy-goal-emoji').textContent = cfg.goal.emoji;
       document.getElementById('piggy-goal-name').textContent = cfg.goal.name;
       document.getElementById('piggy-goal-price').textContent = `Prezzo: ${formatEuro(cfg.goal.price)}`;
@@ -2480,7 +2619,7 @@
     }
 
     function loadPiggyDay() {
-      const cfg = PIGGY_CONFIG[missionTier];
+      const cfg = activePiggyRun || PIGGY_CONFIG[missionTier];
       const day = cfg.days[piggyDay];
       piggyBalance += day.income;
       playCoinSound();
@@ -2521,7 +2660,7 @@
     }
 
     function finishPiggyDays() {
-      const cfg = PIGGY_CONFIG[missionTier];
+      const cfg = activePiggyRun || PIGGY_CONFIG[missionTier];
       updatePiggyHeader();
       document.getElementById('piggy-story-box').classList.add('hidden');
       const resBox = document.getElementById('piggy-result-box');
@@ -2553,7 +2692,7 @@
 
     document.getElementById('piggy-retry-btn').addEventListener('click', startPiggyMission);
     document.getElementById('piggy-buy-btn').addEventListener('click', () => {
-      const cfg = PIGGY_CONFIG[missionTier];
+      const cfg = activePiggyRun || PIGGY_CONFIG[missionTier];
       mPiggyPanelEl.classList.add('hidden');
       missionSpeechScript = `Evviva! Ora paga ${euroToWords(cfg.goal.price)} sul bancone per portare a casa ${cfg.goal.name}!`;
       speakText(missionSpeechScript);
@@ -4390,40 +4529,95 @@
         this.onPickItem = null;
         this.onReachCheckout = null;
 
-        // Every shelf and slot is snapped 100% to integer tiles (col, row) on the 8x8 floor!
-        // Each product at (col, row) has its OWN exact standing tile directly in front at (col, row + 1).
-        this.shelves = [
+        this.shelves = [];
+        this.counter = { col0: 5, row0: 4, col1: 7, row1: 6, stand: { col: 4, row: 5 } };
+        this.entranceTile = { col: 3, row: 7 };
+        this.blocked = new Set();
+        this.layoutIndex = -1;
+
+        this.avatar = {
+          col: 3, row: 7, x: 3.5, y: 7.5,
+          stepFrom: null,
+          stepTo: null,
+          stepProgress: 1,
+          carrying: null,
+          facing: 1,
+        };
+        this.applyRandomLayout();
+        this._finishInit();
+      }
+
+      applyRandomLayout() {
+        const palettes = shuffle([
+          { top: '#fda4af', left: '#f43f5e', right: '#e11d48' },
+          { top: '#fde68a', left: '#f59e0b', right: '#d97706' },
+          { top: '#6ee7b7', left: '#10b981', right: '#059669' },
+          { top: '#93c5fd', left: '#3b82f6', right: '#2563eb' },
+          { top: '#d8b4fe', left: '#a855f7', right: '#7e22ce' },
+        ]);
+
+        // 4 verified collision-free 8x8 integer-tile floorplans
+        const layouts = [
           {
-            id: 0, col0: 1, row0: 1, col1: 3, row1: 2,
-            colorTop: '#fda4af', colorLeft: '#f43f5e', colorRight: '#e11d48',
-            slots: [
-              { col: 1, row: 1, stand: { col: 1, row: 2 } },
-              { col: 2, row: 1, stand: { col: 2, row: 2 } },
+            shelves: [
+              { col0: 1, row0: 1 },
+              { col0: 4, row0: 1 },
+              { col0: 1, row0: 4 },
             ],
+            counter: { col0: 5, row0: 4, col1: 7, row1: 6, stand: { col: 4, row: 5 } },
+            entrance: { col: 3, row: 7 },
           },
           {
-            id: 1, col0: 4, row0: 1, col1: 6, row1: 2,
-            colorTop: '#fde68a', colorLeft: '#f59e0b', colorRight: '#d97706',
-            slots: [
-              { col: 4, row: 1, stand: { col: 4, row: 2 } },
-              { col: 5, row: 1, stand: { col: 5, row: 2 } },
+            shelves: [
+              { col0: 1, row0: 1 },
+              { col0: 4, row0: 1 },
+              { col0: 5, row0: 4 },
             ],
+            counter: { col0: 1, row0: 4, col1: 3, row1: 6, stand: { col: 3, row: 5 } },
+            entrance: { col: 4, row: 7 },
           },
           {
-            id: 2, col0: 1, row0: 4, col1: 3, row1: 5,
-            colorTop: '#6ee7b7', colorLeft: '#10b981', colorRight: '#059669',
-            slots: [
-              { col: 1, row: 4, stand: { col: 1, row: 5 } },
-              { col: 2, row: 4, stand: { col: 2, row: 5 } },
+            shelves: [
+              { col0: 1, row0: 1 },
+              { col0: 5, row0: 1 },
+              { col0: 2, row0: 4 },
             ],
+            counter: { col0: 5, row0: 4, col1: 7, row1: 6, stand: { col: 4, row: 5 } },
+            entrance: { col: 1, row: 7 },
+          },
+          {
+            shelves: [
+              { col0: 2, row0: 1 },
+              { col0: 5, row0: 1 },
+              { col0: 1, row0: 4 },
+            ],
+            counter: { col0: 5, row0: 4, col1: 7, row1: 6, stand: { col: 4, row: 5 } },
+            entrance: { col: 3, row: 7 },
           },
         ];
 
-        // Cash counter occupies integer tiles cols 5..6, rows 4..5; customer stands directly at (4, 5)
-        this.counter = { col0: 5, row0: 4, col1: 7, row1: 6, stand: { col: 4, row: 5 } };
-        this.entranceTile = { col: 3, row: 7 };
+        const nextIdx = randInt(0, layouts.length - 1);
+        this.layoutIndex = nextIdx;
+        const chosen = layouts[nextIdx];
 
-        // Precompute blocked integer tiles for exact BFS tile pathfinding
+        this.shelves = chosen.shelves.map((s, id) => ({
+          id,
+          col0: s.col0,
+          row0: s.row0,
+          col1: s.col0 + 2,
+          row1: s.row0 + 1,
+          colorTop: palettes[id].top,
+          colorLeft: palettes[id].left,
+          colorRight: palettes[id].right,
+          slots: [
+            { col: s.col0,     row: s.row0, stand: { col: s.col0,     row: s.row0 + 1 } },
+            { col: s.col0 + 1, row: s.row0, stand: { col: s.col0 + 1, row: s.row0 + 1 } },
+          ],
+        }));
+
+        this.counter = { ...chosen.counter, stand: { ...chosen.counter.stand } };
+        this.entranceTile = { ...chosen.entrance };
+
         this.blocked = new Set();
         this.shelves.forEach(s => {
           for (let c = s.col0; c < s.col1; c++) {
@@ -4433,8 +4627,10 @@
         for (let c = this.counter.col0; c < this.counter.col1; c++) {
           for (let r = this.counter.row0; r < this.counter.row1; r++) this.blocked.add(`${c},${r}`);
         }
+        this.resetAvatar();
+      }
 
-        // Avatar state anchored to tile centers (col + 0.5, row + 0.5)
+      _finishInit() {
         this.avatar = {
           col: this.entranceTile.col,
           row: this.entranceTile.row,
@@ -4592,7 +4788,7 @@
       }
 
       getCheckoutHitPos() {
-        return this.iso(6.0, 5.0, 34);
+        return this.iso(this.counter.col0 + 1.0, this.counter.row0 + 1.0, 34);
       }
 
       spawnStars(sx, sy) {
@@ -5095,18 +5291,18 @@
       drawCounter() {
         const ct = this.counter;
         this.drawIsoBox(ct.col0, ct.row0, ct.col1, ct.row1, 26, '#fed7aa', '#ea580c', '#c2410c', '#431407');
-        // Cash register sitting on tile (5, 5) right in front of customer tile (4, 5)
-        this.drawIsoBox(5.15, 5.15, 5.95, 5.85, 42, '#86efac', '#22c55e', '#15803d', '#14532d');
+        // Cash register positioned relative to counter
+        this.drawIsoBox(ct.col0 + 0.15, ct.row0 + 1.15, ct.col0 + 0.95, ct.row0 + 1.85, 42, '#86efac', '#22c55e', '#15803d', '#14532d');
 
-        // Shopkeeper behind register on tile (6, 4.5)
-        const keeper = this.iso(6.35, 4.75, 50);
+        // Shopkeeper behind register
+        const keeper = this.iso(ct.col0 + 1.35, ct.row0 + 0.75, 50);
         const c = this.ctx;
         c.font = '26px system-ui, sans-serif';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.fillText('🧑‍💼', keeper.x, keeper.y);
 
-        const lbl = this.iso(6.0, 5.95, 10);
+        const lbl = this.iso(ct.col0 + 1.0, ct.row0 + 1.95, 10);
         this.drawRoundedPill(lbl.x, lbl.y + 18, 66, 18, 8, '#ffffff', '#c2410c');
         c.fillStyle = '#9a3412';
         c.font = '900 11px system-ui, sans-serif';
@@ -5114,7 +5310,7 @@
 
         if (this.mode === 'party' && this.checkoutReady) {
           const pulse = Math.sin(this.time * 2.4) * 3;
-          const bPos = this.iso(6.0, 5.0, 82 - pulse);
+          const bPos = this.iso(ct.col0 + 1.0, ct.row0 + 1.0, 82 - pulse);
           this.drawRoundedPill(bPos.x, bPos.y, 92, 24, 12, '#16a34a', '#ffffff');
           c.fillStyle = '#ffffff';
           c.font = '900 12px system-ui, sans-serif';
@@ -5257,7 +5453,8 @@
       if (!btn.disabled) btn.click();
     };
 
-    function syncTrainingIsoShop() {
+    function syncTrainingIsoShop(newLayout = false) {
+      if (newLayout) trainingIsoShop.applyRandomLayout();
       trainingIsoShop.setData({
         items: shelfItems,
         showPaidBadge: currentLevel === 2,
@@ -5265,14 +5462,15 @@
       });
     }
 
-    function syncPartyIsoShop(checkoutReady) {
-      const cfg = PARTY_CONFIG[missionTier];
+    function syncPartyIsoShop(checkoutReady, newLayout = false) {
+      const cfg = activePartyRun || PARTY_CONFIG[missionTier];
+      if (newLayout) partyIsoShop.applyRandomLayout();
       partyIsoShop.setData({
         items: cfg.items,
         selectedIds: partySelected,
         showPaidBadge: false,
         checkoutReady,
-        resetPos: false,
+        resetPos: newLayout,
       });
     }
 
