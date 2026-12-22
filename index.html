@@ -352,7 +352,7 @@
 
         <!-- Isometric Cartoon Canvas View -->
         <div id="iso-training-wrap" class="rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--background)] relative">
-          <canvas id="iso-training-canvas" class="w-full h-auto block cursor-pointer touch-manipulation" aria-label="Negozietto isometrico interattivo con scaffali e prodotti"></canvas>
+          <canvas id="iso-training-canvas" width="720" height="410" style="aspect-ratio: 720 / 410;" class="w-full h-auto block cursor-pointer touch-manipulation" aria-label="Negozietto isometrico interattivo con scaffali e prodotti"></canvas>
         </div>
 
         <!-- Classic Simple Grid View (toggled) -->
@@ -585,7 +585,7 @@
 
         <!-- Isometric Cartoon Canvas View for Party Mission -->
         <div id="iso-party-wrap" class="rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--background)] relative">
-          <canvas id="iso-party-canvas" class="w-full h-auto block cursor-pointer touch-manipulation" aria-label="Negozietto isometrico per scegliere i prodotti della festa"></canvas>
+          <canvas id="iso-party-canvas" width="720" height="410" style="aspect-ratio: 720 / 410;" class="w-full h-auto block cursor-pointer touch-manipulation" aria-label="Negozietto isometrico per scegliere i prodotti della festa"></canvas>
         </div>
 
         <!-- Classic Simple Grid View (toggled) -->
@@ -2561,17 +2561,23 @@
         this.particles = [];
         this.time = 0;
 
+        this.dpr = 1;
         this.setupHiDPI();
         this.bindEvents();
+        window.addEventListener('resize', () => {
+          const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (nextDpr !== this.dpr) this.setupHiDPI();
+        });
         this.loop = this.loop.bind(this);
         requestAnimationFrame(this.loop);
       }
 
       setupHiDPI() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.dpr = dpr;
         this.canvas.width = this.W * dpr;
         this.canvas.height = this.H * dpr;
-        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
       iso(gx, gy, gz = 0) {
@@ -2713,6 +2719,7 @@
 
       getCanvasCoords(e) {
         const rect = this.canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return { x: -1, y: -1 };
         const pt = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
         return {
           x: ((pt.clientX - rect.left) / rect.width) * this.W,
@@ -2797,6 +2804,21 @@
 
       bindEvents() {
         let downInfo = null;
+        let lastPointerUpAt = 0;
+
+        const handleActivate = (e, isTouch) => {
+          const { x, y } = this.getCanvasCoords(e);
+          if (x < 0 || y < 0) return;
+          const hit = this.hitTest(x, y, isTouch);
+          if (isTouch) clearHover();
+          if (!hit) return;
+
+          if (hit.type === 'item') this.handleSelectItem(hit.pos);
+          else if (hit.type === 'checkout') this.handleSelectCheckout();
+          else if (hit.type === 'tile' && !this.busy) {
+            this.walkToTile(hit.tile, null);
+          }
+        };
 
         this.canvas.addEventListener('pointermove', (e) => {
           if (e.pointerType !== 'mouse') return;
@@ -2837,17 +2859,15 @@
           downInfo = null;
           // Ignore if user was scrolling/dragging the page on mobile
           if (moved > 18) return;
+          lastPointerUpAt = Date.now();
+          handleActivate(e, isTouch);
+        });
 
-          const { x, y } = this.getCanvasCoords(e);
-          const hit = this.hitTest(x, y, isTouch);
-          if (isTouch) clearHover();
-          if (!hit) return;
-
-          if (hit.type === 'item') this.handleSelectItem(hit.pos);
-          else if (hit.type === 'checkout') this.handleSelectCheckout();
-          else if (hit.type === 'tile' && !this.busy) {
-            this.walkToTile(hit.tile, null);
-          }
+        // Fallback for older Chromium or touch/LIM drivers where pointerup may be skipped
+        this.canvas.addEventListener('click', (e) => {
+          if (Date.now() - lastPointerUpAt < 350) return;
+          getAudioCtx();
+          handleActivate(e, false);
         });
       }
 
@@ -2956,10 +2976,21 @@
         ], colTop, stroke, 1.5);
       }
 
+      roundedRectPath(x, y, w, h, r) {
+        const c = this.ctx;
+        const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+        c.beginPath();
+        c.moveTo(x + rad, y);
+        c.arcTo(x + w, y, x + w, y + h, rad);
+        c.arcTo(x + w, y + h, x, y + h, rad);
+        c.arcTo(x, y + h, x, y, rad);
+        c.arcTo(x, y, x + w, y, rad);
+        c.closePath();
+      }
+
       drawRoundedPill(x, y, w, h, r, fill, stroke) {
         const c = this.ctx;
-        c.beginPath();
-        c.roundRect(x - w / 2, y - h / 2, w, h, r);
+        this.roundedRectPath(x - w / 2, y - h / 2, w, h, r);
         c.fillStyle = fill;
         c.fill();
         if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1.6; c.stroke(); }
@@ -2967,8 +2998,10 @@
 
       drawRoom() {
         const c = this.ctx;
+        const bgRgb = getComputedStyle(document.body).backgroundColor.match(/\d+/g);
         const isDark = !document.documentElement.classList.contains('light') &&
-          getComputedStyle(document.body).backgroundColor.match(/\d+/g)?.slice(0, 3).reduce((a, b) => a + Number(b), 0) < 380;
+          bgRgb && bgRgb.length >= 3 &&
+          (Number(bgRgb[0]) + Number(bgRgb[1]) + Number(bgRgb[2])) < 380;
 
         const bgGrad = c.createLinearGradient(0, 0, 0, this.H);
         if (isDark) {
@@ -3220,24 +3253,21 @@
         c.fill();
 
         // Cartoon torso
-        c.beginPath();
-        c.roundRect(bx - 11, by - 24, 22, 21, 9);
+        this.roundedRectPath(bx - 11, by - 24, 22, 21, 9);
         c.fillStyle = av.body;
         c.fill();
         c.lineWidth = 2;
         c.strokeStyle = '#1e293b';
         c.stroke();
 
-        c.beginPath();
-        c.roundRect(bx - 6, by - 20, 12, 8, 4);
+        this.roundedRectPath(bx - 6, by - 20, 12, 8, 4);
         c.fillStyle = av.accent;
         c.fill();
 
         // Shopping basket
         const basketX = bx + (this.avatar.facing >= 0 ? 14 : -14);
         const basketY = by - 12;
-        c.beginPath();
-        c.roundRect(basketX - 8, basketY - 5, 16, 12, 3);
+        this.roundedRectPath(basketX - 8, basketY - 5, 16, 12, 3);
         c.fillStyle = '#f59e0b';
         c.fill();
         c.strokeStyle = '#78350f';
@@ -3284,6 +3314,8 @@
       }
 
       draw() {
+        if (!this.ctx) return;
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
         this.drawRoom();
 
         const drawables = [
@@ -3297,10 +3329,21 @@
         this.drawParticles();
       }
 
+      isVisible() {
+        return this.canvas && (this.canvas.offsetParent !== null || this.canvas.getClientRects().length > 0);
+      }
+
       loop() {
-        if (this.canvas.offsetParent !== null) {
-          this.update();
-          this.draw();
+        if (this.isVisible()) {
+          try {
+            this.update();
+            this.draw();
+          } catch (err) {
+            if (!this._loggedDrawError) {
+              this._loggedDrawError = true;
+              console.error('CartoonIsoShop render error:', err);
+            }
+          }
         }
         requestAnimationFrame(this.loop);
       }
@@ -3363,9 +3406,9 @@
 
     // Tile-by-tile keyboard navigation (Arrow keys / WASD + Enter/Space)
     window.addEventListener('keydown', (e) => {
-      const activeShop = trainingIsoShop.canvas.offsetParent !== null
+      const activeShop = trainingIsoShop.isVisible()
         ? trainingIsoShop
-        : (partyIsoShop.canvas.offsetParent !== null ? partyIsoShop : null);
+        : (partyIsoShop.isVisible() ? partyIsoShop : null);
       if (!activeShop) return;
 
       if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
