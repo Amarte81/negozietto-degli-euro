@@ -22,9 +22,28 @@
       0%, 100% { transform: translateY(0) scale(1); }
       50% { transform: translateY(-8px) scale(1.05); }
     }
+    @keyframes skitWiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-6deg) scale(1.06); }
+      75% { transform: rotate(6deg) scale(1.06); }
+    }
+    @keyframes skitSneak {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      35% { transform: translateX(-8px) rotate(-4deg); }
+      70% { transform: translateX(8px) rotate(4deg); }
+    }
+    @keyframes skitJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-13px) scale(1.08); }
+      65% { transform: translateY(-4px) scale(0.98); }
+    }
     .pop-in { animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .shake { animation: gentleShake 0.38s ease-in-out; }
     .bounce-slow { animation: celebrateBounce 1.2s ease-in-out infinite; }
+    .skit-bounce { animation: celebrateBounce 1.15s ease-in-out infinite; }
+    .skit-wiggle { animation: skitWiggle 0.9s ease-in-out infinite; }
+    .skit-sneak { animation: skitSneak 1.3s ease-in-out infinite; }
+    .skit-jump { animation: skitJump 0.95s ease-in-out infinite; }
 
     button, canvas {
       touch-action: manipulation;
@@ -175,11 +194,11 @@
           <div class="text-4xl" aria-hidden="true">💶🪙🎉</div>
           <h2 class="text-2xl sm:text-3xl font-black">Ciao! Come vuoi giocare oggi?</h2>
           <p class="text-sm text-[var(--muted-foreground)]">
-            Scegli l'Allenamento classico oppure affronta le Missioni speciali per sbloccare tutti i 6 trofei!
+            Scegli l'Allenamento classico, le Missioni speciali oppure la Modalità Storia con i cartoni per sbloccare tutti gli 8 trofei!
           </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <!-- Mode 1: Allenamento -->
           <div class="rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] p-5 flex flex-col justify-between gap-4 hover:border-[var(--primary)] transition">
             <div class="space-y-2">
@@ -199,22 +218,42 @@
           </div>
 
           <!-- Mode 2: Missioni -->
-          <div class="rounded-2xl border-2 border-[var(--primary)] bg-[var(--background)] p-5 flex flex-col justify-between gap-4 shadow-sm">
+          <div class="rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] p-5 flex flex-col justify-between gap-4 hover:border-[var(--success)] transition">
             <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-4xl" aria-hidden="true">🚀</span>
                 <span id="home-badge-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">
-                  🏆 0 / 6 Trofei
+                  🏆 0 / 8 Trofei
                 </span>
               </div>
               <h3 class="text-xl font-black">Modalità Missioni</h3>
               <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-                Sfide divertenti per <strong>Junior (7–9 anni)</strong> e <strong>Pro (10–12 anni)</strong>: Festa & Budget, Negoziante Super e Salvadanaio!
+                Sfide per <strong>Junior (7–9)</strong> e <strong>Pro (10–12)</strong>: Festa & Budget, Negoziante Super e Salvadanaio!
               </p>
             </div>
             <button id="go-missions-btn" type="button"
               class="w-full py-3 rounded-xl font-extrabold text-sm sm:text-base bg-[var(--success)] text-white hover:opacity-95 active:scale-[0.98] transition cursor-pointer shadow-sm">
               🚀 Vai alle Missioni
+            </button>
+          </div>
+
+          <!-- Mode 3: Modalità Storia (Pranzi & Cene dei Cartoni) -->
+          <div class="rounded-2xl border-2 border-[var(--warning)] bg-[var(--background)] p-5 flex flex-col justify-between gap-4 shadow-sm">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-4xl" aria-hidden="true">🍽️</span>
+                <span id="story-home-progress" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--warning)] text-white">
+                  ⭐ 0 / 8 Episodi
+                </span>
+              </div>
+              <h3 class="text-xl font-black">Modalità Storia</h3>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+                Prepara <strong>pranzi e cene</strong> per <strong>Oggy e i Maledetti Scarafaggi</strong> e per <strong>Zig &amp; Sharko</strong> usando gli euro!
+              </p>
+            </div>
+            <button id="go-story-btn" type="button"
+              class="w-full py-3 rounded-xl font-extrabold text-sm sm:text-base bg-[var(--warning)] text-white hover:opacity-95 active:scale-[0.98] transition cursor-pointer shadow-sm">
+              📖 Gioca la Storia!
             </button>
           </div>
         </div>
@@ -225,14 +264,14 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-black flex items-center gap-1.5">🏆 Bacheca dei Trofei</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Completa le missioni Junior e Pro per collezionare tutti e 6 i badge!</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Completa le missioni e le avventure della Modalità Storia per collezionare tutti gli 8 badge!</p>
           </div>
           <button id="reset-badges-btn" type="button"
             class="hidden text-xs font-bold px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition cursor-pointer">
             🔄 Azzera trofei
           </button>
         </div>
-        <div id="home-badges-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        <div id="home-badges-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
       </div>
     </section>
 
@@ -729,6 +768,307 @@
         </div>
       </div>
     </section>
+
+    <!-- =========================================================
+         SCREEN 5: STORY HUB (OGGY & SCARAFAGGI / ZIG & SHARKO)
+         ========================================================= -->
+    <section id="story-hub" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black flex items-center gap-2">🍽️ Modalità Storia: Pranzi &amp; Cene</h2>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">Scegli il cartone, prepara i piatti preferiti dei personaggi e gestisci gli euro!</p>
+          </div>
+          <!-- Campaign Switcher -->
+          <div class="inline-flex rounded-xl p-1 bg-[var(--background)] border border-[var(--border)] flex-wrap" role="tablist" aria-label="Scegli avventura">
+            <button id="story-tab-oggy" type="button"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition cursor-pointer">
+              🐱 Oggy &amp; Scarafaggi
+            </button>
+            <button id="story-tab-zig" type="button"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition cursor-pointer">
+              🦈 Zig &amp; Sharko
+            </button>
+          </div>
+        </div>
+
+        <!-- Campaign Banner -->
+        <div id="story-campaign-banner" class="rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] p-4 flex flex-col sm:flex-row items-center gap-4">
+          <div id="story-campaign-art" class="shrink-0 flex items-center justify-center gap-2"></div>
+          <div class="flex-1 text-center sm:text-left space-y-1">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <h3 id="story-campaign-title" class="text-lg sm:text-xl font-black"></h3>
+              <span id="story-campaign-badge-pill" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <p id="story-campaign-desc" class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Episodes Grid -->
+        <div id="story-episodes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 6: ACTIVE STORY STAGE (COOKING + PAYMENT / CHANGE)
+         ========================================================= -->
+    <section id="story-stage" class="hidden space-y-4">
+      <!-- Story Top Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <span id="st-meal-icon" class="text-3xl leading-none">☀️</span>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="st-title" class="text-base sm:text-lg font-black leading-tight">Episodio 1</h2>
+              <span id="st-meal-pill" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--warning)] text-white">
+                ☀️ Pranzo
+              </span>
+              <span id="st-step-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
+                Episodio 1 / 4
+              </span>
+            </div>
+            <p id="st-campaign-label" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="st-speak-btn" type="button"
+            class="text-xs font-bold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
+            🔊 Ascolta
+          </button>
+          <button id="st-back-btn" type="button"
+            class="text-xs font-bold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
+            ⬅️ Episodi
+          </button>
+        </div>
+      </div>
+
+      <!-- Character Dialogue Card -->
+      <div id="st-dialogue-card" class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+        <div id="st-character-art" class="shrink-0 flex items-center justify-center"></div>
+        <div class="flex-1 space-y-1.5 text-center sm:text-left">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <span id="st-character-name" class="text-sm sm:text-base font-black text-[var(--primary)]"></span>
+            <span id="st-mode-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+          </div>
+          <p id="st-speech-text" class="text-sm sm:text-base font-bold leading-snug"></p>
+        </div>
+      </div>
+
+      <!-- PHASE 1: LISTA DELLA SPESA & SUPERMERCATO -->
+      <div id="st-kitchen-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+        <!-- Budget Stats -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 sm:p-3 text-center">
+            <div class="text-[11px] sm:text-xs font-bold text-[var(--muted-foreground)]">Budget Spesa</div>
+            <div id="st-budget-val" class="text-lg sm:text-2xl font-black tabular-nums text-[var(--primary)]">12 €</div>
+          </div>
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 sm:p-3 text-center">
+            <div class="text-[11px] sm:text-xs font-bold text-[var(--muted-foreground)]">Totale Carrello</div>
+            <div id="st-spent-val" class="text-lg sm:text-2xl font-black tabular-nums">0 €</div>
+          </div>
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 sm:p-3 text-center">
+            <div class="text-[11px] sm:text-xs font-bold text-[var(--muted-foreground)]">Ti restano</div>
+            <div id="st-left-val" class="text-lg sm:text-2xl font-black tabular-nums text-[var(--success)]">12 €</div>
+          </div>
+        </div>
+
+        <!-- Credible Shopping List Notepad (Lista della Spesa) -->
+        <div class="rounded-2xl border-2 border-dashed border-[var(--warning)] bg-[var(--background)] p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xl" aria-hidden="true">📝</span>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wide text-[var(--warning)]">Lista della Spesa</div>
+                <div id="st-recipe-name" class="text-sm sm:text-base font-black leading-tight"></div>
+              </div>
+            </div>
+            <span id="st-list-progress" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+              0 / 3 presi
+            </span>
+          </div>
+          <ul id="st-shopping-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></ul>
+        </div>
+
+        <!-- Supermarket Shelf Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">🛒 Scaffale del Supermercato</span>
+          <span class="text-xs font-semibold text-[var(--muted-foreground)]">Tocca gli ingredienti per metterli nel carrello!</span>
+        </div>
+
+        <!-- Supermarket Ingredients Grid -->
+        <div id="st-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+        <!-- Live Shopping Basket Preview -->
+        <div class="rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">🧺 Nel Carrello:</span>
+            <div id="st-selected-tray" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+        </div>
+
+        <div id="st-kitchen-warn" class="hidden rounded-xl px-4 py-2.5 text-sm font-bold border border-[var(--warning)] bg-[var(--background)] text-center"></div>
+
+        <div class="flex justify-end">
+          <button id="st-cook-btn" type="button" disabled
+            class="w-full sm:w-auto px-7 py-3 rounded-xl font-extrabold text-base bg-[var(--warning)] text-white disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-95 active:scale-[0.98] transition cursor-pointer shadow-sm">
+            🛒 Vai alla Cassa e Cucina!
+          </button>
+        </div>
+      </div>
+
+      <!-- PHASE 2: STORY PAYMENT / CHANGE COUNTER -->
+      <div id="st-counter-panel" class="hidden space-y-4">
+        <!-- Order Summary + Bill Banner -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">🧺 Spesa per la Ricetta</div>
+              <div id="st-order-dishes" class="text-sm sm:text-base font-extrabold"></div>
+            </div>
+            <button id="st-edit-menu-btn" type="button"
+              class="text-xs font-bold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
+              ✏️ Cambia spesa
+            </button>
+          </div>
+          <div id="st-bill-summary" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[var(--background)] border border-[var(--border)] p-3">
+            <!-- Rendered dynamically (Total to pay OR Paid with big bill -> give change) -->
+          </div>
+        </div>
+
+        <!-- Counter Workspace -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="st-counter-prompt" class="text-sm sm:text-base font-extrabold"></span>
+              <span id="st-counter-target-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]"></span>
+            </div>
+            <div id="st-tray-total-pill" class="px-3.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center gap-2">
+              <span class="text-xs font-bold text-[var(--muted-foreground)]">Sul bancone:</span>
+              <span id="st-tray-total" class="text-lg font-black tabular-nums">0 €</span>
+            </div>
+          </div>
+
+          <div id="st-tray"
+            class="min-h-[96px] rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] p-3 flex flex-wrap items-center justify-center gap-2.5">
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="st-wallet-title" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">
+                Le tue Monete e Banconote
+              </h3>
+              <button id="st-clear-btn" type="button"
+                class="text-xs font-bold px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition cursor-pointer">
+                🗑️ Svuota
+              </button>
+            </div>
+            <div id="st-wallet" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 pt-1"></div>
+          </div>
+
+          <div id="st-feedback-box" class="hidden rounded-xl px-4 py-3 text-sm sm:text-base font-bold border flex items-center gap-2.5">
+            <span id="st-feedback-icon" class="text-xl shrink-0"></span>
+            <span id="st-feedback-text"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+            <button id="st-hint-btn" type="button"
+              class="px-4 py-2.5 rounded-xl font-bold text-sm border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
+              💡 Aiuto
+            </button>
+            <div class="flex items-center gap-2.5 ml-auto">
+              <button id="st-check-btn" type="button"
+                class="px-7 py-3 rounded-xl font-extrabold text-base bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95 active:scale-[0.98] transition cursor-pointer shadow-sm">
+                ✅ Servi il Piatto!
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 3: MINI SCENETTA A TAVOLA + EPISODE COMPLETE -->
+      <div id="st-result-card" class="hidden space-y-4">
+        <!-- Interactive Mini Scenetta Theater -->
+        <div class="bg-[var(--card)] border-2 border-[var(--warning)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xl" aria-hidden="true">🎬</span>
+              <h3 class="text-base sm:text-lg font-black">Mini Scenetta a Tavola!</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <div id="st-skit-dots" class="flex items-center gap-1.5"></div>
+              <span id="st-skit-step-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
+                Scena 1 / 3
+              </span>
+            </div>
+          </div>
+
+          <!-- Comic Stage -->
+          <div id="st-skit-stage" class="rounded-2xl border-2 border-[var(--border)] p-4 sm:p-5 space-y-4 transition-all">
+            <div class="flex items-center justify-center gap-4 sm:gap-7 flex-wrap">
+              <div id="st-skit-actor-wrap" class="flex flex-col items-center gap-1">
+                <div id="st-skit-actor-art"></div>
+                <span id="st-skit-speaker-pill" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] shadow-sm"></span>
+              </div>
+              <div class="flex flex-col items-center justify-center gap-1 bg-[var(--card)]/90 border border-[var(--border)] rounded-2xl px-4 py-2.5 shadow-sm">
+                <span id="st-skit-prop-emoji" class="text-4xl sm:text-5xl leading-none">🍽️</span>
+                <span id="st-skit-dish-label" class="text-[11px] font-extrabold text-[var(--muted-foreground)] text-center max-w-[150px] leading-tight"></span>
+              </div>
+            </div>
+
+            <!-- Action Narration + Speech Bubble -->
+            <div class="rounded-2xl bg-[var(--card)] border-2 border-[var(--border)] p-3.5 sm:p-4 space-y-2 shadow-sm text-center sm:text-left pop-in" id="st-skit-bubble">
+              <p id="st-skit-action" class="text-xs sm:text-sm italic font-semibold text-[var(--muted-foreground)]"></p>
+              <p id="st-skit-line" class="text-sm sm:text-base font-extrabold leading-snug"></p>
+            </div>
+          </div>
+
+          <!-- Skit Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <button id="st-skit-speak-btn" type="button"
+              class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
+              🔊 Riascolta battuta
+            </button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button id="st-skit-replay-btn" type="button"
+                class="hidden px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
+                🎬 Rivedi Scenetta
+              </button>
+              <button id="st-skit-next-btn" type="button"
+                class="px-6 py-2.5 rounded-xl font-extrabold text-sm bg-[var(--warning)] text-white hover:opacity-95 active:scale-[0.98] transition cursor-pointer shadow-sm">
+                ▶️ Continua Scenetta
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Episode Complete Celebration Card (revealed at the end of the Mini Scenetta) -->
+        <div id="st-victory-box" class="hidden bg-[var(--card)] border-2 border-[var(--success)] rounded-2xl p-5 sm:p-6 text-center space-y-3 pop-in">
+          <div class="space-y-1">
+            <span id="st-result-pill" class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--success)] text-white">
+              ⭐ Episodio Completato!
+            </span>
+            <h3 id="st-result-title" class="text-2xl font-black pt-1">Buon appetito!</h3>
+            <p id="st-result-summary" class="text-xs sm:text-sm font-semibold text-[var(--muted-foreground)]"></p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button id="st-replay-btn" type="button"
+              class="px-5 py-3 rounded-xl font-bold text-sm border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
+              🔄 Rigiochiamo
+            </button>
+            <button id="st-next-ep-btn" type="button"
+              class="px-6 py-3 rounded-xl font-extrabold text-sm bg-[var(--success)] text-white hover:opacity-95 transition cursor-pointer shadow-sm">
+              ➡️ Episodio Successivo
+            </button>
+            <button id="st-to-hub-btn" type="button"
+              class="px-5 py-3 rounded-xl font-extrabold text-sm bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95 transition cursor-pointer">
+              📖 Tutti gli Episodi
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -1025,6 +1365,8 @@
       { id: 'party_pro',      tier: 'pro',    mission: 'party',   emoji: '🎊', name: 'Party Planner Pro',     desc: 'Festa & Budget (Pro)' },
       { id: 'cashier_pro',    tier: 'pro',    mission: 'cashier', emoji: '🏦', name: 'Direttore di Cassa',    desc: 'Negoziante Super (Pro)' },
       { id: 'piggy_pro',      tier: 'pro',    mission: 'piggy',   emoji: '💎', name: 'Genio della Finanza',   desc: 'Salvadanaio (Pro)' },
+      { id: 'story_oggy',     tier: 'story',  mission: 'oggy',    emoji: '👨‍🍳', name: 'Chef di Casa Oggy',     desc: 'Storia Oggy & Scarafaggi' },
+      { id: 'story_zig',      tier: 'story',  mission: 'zig',     emoji: '🏝️', name: 'Chef dell\'Isola',       desc: 'Storia Zig & Sharko' },
     ];
 
     function loadUnlockedBadges() {
@@ -1046,15 +1388,18 @@
     }
 
     // ---- Navigation & Global View State ----
-    let currentScreen = 'home'; // 'home' | 'training' | 'missions-hub' | 'mission-stage'
+    let currentScreen = 'home'; // 'home' | 'training' | 'missions-hub' | 'mission-stage' | 'story-hub' | 'story-stage'
     let showRunningTotal = true;
 
     const homeScreenEl = document.getElementById('home-screen');
     const trainingViewEl = document.getElementById('training-view');
     const missionsHubEl = document.getElementById('missions-hub');
     const missionStageEl = document.getElementById('mission-stage');
+    const storyHubEl = document.getElementById('story-hub');
+    const storyStageEl = document.getElementById('story-stage');
     const navHomeBtn = document.getElementById('nav-home-btn');
     const homeBadgeCountEl = document.getElementById('home-badge-count');
+    const storyHomeProgressEl = document.getElementById('story-home-progress');
     const homeBadgesGridEl = document.getElementById('home-badges-grid');
     const resetBadgesBtn = document.getElementById('reset-badges-btn');
 
@@ -1065,9 +1410,15 @@
       trainingViewEl.classList.toggle('hidden', screen !== 'training');
       missionsHubEl.classList.toggle('hidden', screen !== 'missions-hub');
       missionStageEl.classList.toggle('hidden', screen !== 'mission-stage');
+      storyHubEl.classList.toggle('hidden', screen !== 'story-hub');
+      storyStageEl.classList.toggle('hidden', screen !== 'story-stage');
       navHomeBtn.classList.toggle('hidden', screen === 'home');
-      if (screen === 'home') renderHomeBadges();
+      if (screen === 'home') {
+        renderHomeBadges();
+        if (typeof updateStoryHomeProgress === 'function') updateStoryHomeProgress();
+      }
       if (screen === 'missions-hub') renderMissionsHub();
+      if (screen === 'story-hub' && typeof renderStoryHub === 'function') renderStoryHub();
     }
 
     function renderHomeBadges() {
@@ -2228,14 +2579,1431 @@
       });
     });
 
+    // =========================================================
+    // STORY MODE: PRANZI & CENE (OGGY & SCARAFAGGI + ZIG & SHARKO)
+    // =========================================================
+    const STORY_PROGRESS_KEY = 'negozietto_euro_story_v1';
+
+    function loadStoryProgress() {
+      try {
+        const raw = localStorage.getItem(STORY_PROGRESS_KEY);
+        return raw ? new Set(JSON.parse(raw)) : new Set();
+      } catch (_) {
+        return new Set();
+      }
+    }
+    let completedStoryEpisodes = loadStoryProgress();
+
+    function saveStoryEpisodeDone(epId) {
+      completedStoryEpisodes.add(epId);
+      try {
+        localStorage.setItem(STORY_PROGRESS_KEY, JSON.stringify([...completedStoryEpisodes]));
+      } catch (_) {}
+      updateStoryHomeProgress();
+    }
+
+    // Expressive Cartoon-Faithful SVG Portraits (100% offline, crisp at any size, no duplicate SVG IDs)
+    const STORY_ART = {
+      oggy: `<svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="#cde6fe" stroke="#2563eb" stroke-width="3.5"/>
+        <circle cx="60" cy="52" r="44" fill="#eff6ff" opacity="0.65"/>
+        <!-- Iconic small wide-set cat ears -->
+        <path d="M29 44 Q21 20 34 19 Q45 20 48 34 Z" fill="#63aee8" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M32 39 Q27 25 35 24 Q42 25 43 34 Z" fill="#3b82c4"/>
+        <path d="M91 44 Q99 20 86 19 Q75 20 72 34 Z" fill="#63aee8" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M88 39 Q93 25 85 24 Q78 25 77 34 Z" fill="#3b82c4"/>
+        <!-- Iconic pear-shaped plump-cheeked blue head -->
+        <path d="M34 38 C36 24 84 24 86 38 C95 49 102 64 95 79 C88 94 74 99 60 99 C46 99 32 94 25 79 C18 64 25 49 34 38 Z" fill="#63aee8" stroke="#1e293b" stroke-width="2.8"/>
+        <!-- White muzzle & chin area -->
+        <path d="M33 73 C37 64 83 64 87 73 C90 86 77 97 60 97 C43 97 30 86 33 73 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+        <!-- Wide cheerful mouth -->
+        <path d="M40 77 Q60 92 80 77" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M53 84 Q60 91 67 84 Q60 87 53 84 Z" fill="#f472b6"/>
+        <!-- Huge touching oval eyes with signature relaxed pale-blue eyelids -->
+        <ellipse cx="49" cy="51" rx="11.5" ry="14" fill="#f0fdf4" stroke="#1e293b" stroke-width="2.4"/>
+        <ellipse cx="71" cy="51" rx="11.5" ry="14" fill="#f0fdf4" stroke="#1e293b" stroke-width="2.4"/>
+        <!-- Green iris rings & expressive pupils -->
+        <ellipse cx="52" cy="54" rx="5.2" ry="6.2" fill="#22c55e"/>
+        <ellipse cx="52.5" cy="54" rx="2.8" ry="3.5" fill="#0f172a"/>
+        <circle cx="54" cy="51.5" r="1.4" fill="#ffffff"/>
+        <ellipse cx="68" cy="54" rx="5.2" ry="6.2" fill="#22c55e"/>
+        <ellipse cx="67.5" cy="54" rx="2.8" ry="3.5" fill="#0f172a"/>
+        <circle cx="69" cy="51.5" r="1.4" fill="#ffffff"/>
+        <!-- Signature droopy eyelids -->
+        <path d="M37.5 48 Q49 43 60.5 48 C60 39 54 37 49 37 C43 37 38 40 37.5 48 Z" fill="#b8daf5" stroke="#1e293b" stroke-width="2.2"/>
+        <path d="M59.5 48 Q71 43 82.5 48 C82 40 77 37 71 37 C65 37 60 39 59.5 48 Z" fill="#b8daf5" stroke="#1e293b" stroke-width="2.2"/>
+        <!-- Big glossy red tomato nose -->
+        <ellipse cx="60" cy="66" rx="13" ry="10" fill="#ef2323" stroke="#7f1d1d" stroke-width="2.4"/>
+        <ellipse cx="55.5" cy="62.5" rx="4.2" ry="2.6" fill="#fca5a5" opacity="0.9"/>
+        <circle cx="53.5" cy="61.5" r="1.5" fill="#ffffff"/>
+        <!-- Crisp cartoon whiskers -->
+        <line x1="14" y1="66" x2="34" y2="69" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="13" y1="74" x2="33" y2="74" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="16" y1="82" x2="35" y2="79" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="106" y1="66" x2="86" y2="69" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="107" y1="74" x2="87" y2="74" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="104" y1="82" x2="85" y2="79" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+
+      cockroaches: `<svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="#fde68a" stroke="#d97706" stroke-width="3.5"/>
+        <circle cx="60" cy="52" r="44" fill="#fef9c3" opacity="0.7"/>
+        <!-- MARKY (left: tall lanky grey body, lime-green head, sly pink eyes) -->
+        <path d="M27 36 Q18 16 10 22" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M33 35 Q36 16 44 20" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M22 60 Q28 54 34 60 L37 97 Q28 103 19 97 Z" fill="#94a3b8" stroke="#1e293b" stroke-width="2.2"/>
+        <ellipse cx="28" cy="48" rx="13" ry="14" fill="#74c655" stroke="#1e293b" stroke-width="2.3"/>
+        <ellipse cx="23.5" cy="46" rx="4.8" ry="5.5" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.8"/>
+        <ellipse cx="32.5" cy="46" rx="4.8" ry="5.5" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.8"/>
+        <circle cx="24.5" cy="47" r="1.8" fill="#0f172a"/><circle cx="31.5" cy="47" r="1.8" fill="#0f172a"/>
+        <path d="M18.5 44 Q23.5 42 28.5 44" fill="#5da841" stroke="#1e293b" stroke-width="1.6"/>
+        <path d="M27.5 44 Q32.5 42 37.5 44" fill="#5da841" stroke="#1e293b" stroke-width="1.6"/>
+        <path d="M22 55 Q29 59 35 54" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+        <!-- DEE DEE (right: chubby sky-blue body, orange head, bright green eyes, big hungry mouth) -->
+        <path d="M87 38 Q81 21 74 25" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M94 38 Q102 21 109 27" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse cx="90" cy="83" rx="18" ry="20" fill="#5aa7e8" stroke="#1e293b" stroke-width="2.3"/>
+        <ellipse cx="90" cy="54" rx="14.5" ry="14" fill="#fb923c" stroke="#1e293b" stroke-width="2.3"/>
+        <ellipse cx="84.5" cy="50" rx="5.2" ry="6" fill="#a3e635" stroke="#1e293b" stroke-width="1.8"/>
+        <ellipse cx="95" cy="50" rx="5.2" ry="6" fill="#a3e635" stroke="#1e293b" stroke-width="1.8"/>
+        <circle cx="85" cy="50.5" r="2" fill="#0f172a"/><circle cx="94.5" cy="50.5" r="2" fill="#0f172a"/>
+        <path d="M81 58 Q90 69 99 58 Z" fill="#991b1b" stroke="#1e293b" stroke-width="1.8"/>
+        <path d="M85 63 Q90 67 95 63" fill="#fb7185"/>
+        <!-- JOEY (center front: magenta-pink body, purple head, iconic yellow + pink heterochromia eyes!) -->
+        <path d="M54 31 Q47 12 37 16" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M66 31 Q73 12 83 16" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="60" cy="84" rx="15.5" ry="22" fill="#d946a8" stroke="#1e293b" stroke-width="2.4"/>
+        <ellipse cx="60" cy="50" rx="16.5" ry="15.5" fill="#8b46b8" stroke="#1e293b" stroke-width="2.5"/>
+        <!-- Joey's signature heterochromia: yellow left eye, pink right eye -->
+        <ellipse cx="53" cy="47" rx="6.2" ry="7" fill="#fde047" stroke="#1e293b" stroke-width="2"/>
+        <ellipse cx="67" cy="47" rx="6.2" ry="7" fill="#f472b6" stroke="#1e293b" stroke-width="2"/>
+        <circle cx="54" cy="47.5" r="2.2" fill="#0f172a"/>
+        <circle cx="66" cy="47.5" r="2.2" fill="#0f172a"/>
+        <!-- Scheming tilted brows -->
+        <line x1="46" y1="39" x2="59" y2="43" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="74" y1="39" x2="61" y2="43" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+        <!-- Wicked boss grin -->
+        <path d="M49 56 Q60 66 71 56 Q60 60 49 56 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+      </svg>`,
+
+      jack: `<svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="#bbf7d0" stroke="#15803d" stroke-width="3.5"/>
+        <circle cx="60" cy="52" r="44" fill="#f0fdf4" opacity="0.65"/>
+        <!-- Tall pointed olive-green ears -->
+        <path d="M27 46 L17 16 L47 32 Z" fill="#749e3c" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M28 40 L23 23 L41 33 Z" fill="#4d6b25"/>
+        <path d="M93 46 L103 16 L73 32 Z" fill="#749e3c" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M92 40 L97 23 L79 33 Z" fill="#4d6b25"/>
+        <!-- Squarer, tougher olive-green head -->
+        <path d="M30 40 C34 25 86 25 90 40 C97 53 98 71 91 84 C84 96 72 100 60 100 C48 100 36 96 29 84 C22 71 23 53 30 40 Z" fill="#749e3c" stroke="#1e293b" stroke-width="2.8"/>
+        <!-- Creamy pale muzzle/jaw -->
+        <path d="M32 74 C38 64 82 64 88 74 C90 88 77 98 60 98 C43 98 30 88 32 74 Z" fill="#e9f2bd" stroke="#1e293b" stroke-width="2"/>
+        <!-- Tough confident grin with side fang -->
+        <path d="M39 79 Q60 91 82 77" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>
+        <polygon points="73,82 77,88 80,80" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+        <!-- Signature yellow eyes with heavy furrowed brows -->
+        <ellipse cx="48" cy="52" rx="11" ry="12.5" fill="#fef08a" stroke="#1e293b" stroke-width="2.4"/>
+        <ellipse cx="72" cy="52" rx="11" ry="12.5" fill="#fef08a" stroke="#1e293b" stroke-width="2.4"/>
+        <circle cx="51" cy="53" r="3.8" fill="#0f172a"/><circle cx="52.3" cy="51.5" r="1.2" fill="#ffffff"/>
+        <circle cx="69" cy="53" r="3.8" fill="#0f172a"/><circle cx="70.3" cy="51.5" r="1.2" fill="#ffffff"/>
+        <!-- Thick angry/determined green eyebrows -->
+        <path d="M34 40 L58 47 L57 42 L35 35 Z" fill="#365314" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M86 40 L62 47 L63 42 L85 35 Z" fill="#365314" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- Big glossy red oval nose -->
+        <ellipse cx="60" cy="67" rx="12.5" ry="9.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.4"/>
+        <ellipse cx="56" cy="64" rx="4" ry="2.3" fill="#fca5a5"/>
+        <!-- Whiskers -->
+        <line x1="15" y1="68" x2="34" y2="70" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
+        <line x1="16" y1="77" x2="34" y2="76" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
+        <line x1="105" y1="68" x2="86" y2="70" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
+        <line x1="104" y1="77" x2="86" y2="76" stroke="#1e293b" stroke-width="2.3" stroke-linecap="round"/>
+      </svg>`,
+
+      olivia_bob: `<svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="#fbcfe8" stroke="#db2777" stroke-width="3.5"/>
+        <circle cx="60" cy="52" r="44" fill="#fdf2f8" opacity="0.7"/>
+        <!-- BOB (right: heavy boxy brown bulldog with underbite fangs & red spiked collar) -->
+        <path d="M57 34 Q52 24 62 27 Z" fill="#7c431d" stroke="#1e293b" stroke-width="2"/>
+        <path d="M97 34 Q103 24 93 27 Z" fill="#7c431d" stroke="#1e293b" stroke-width="2"/>
+        <rect x="52" y="31" width="50" height="54" rx="18" fill="#a66332" stroke="#1e293b" stroke-width="2.6"/>
+        <!-- Heavy tan bulldog jowls -->
+        <path d="M54 64 C54 55 100 55 100 64 C102 79 94 87 77 87 C60 87 52 79 54 64 Z" fill="#e6b88a" stroke="#1e293b" stroke-width="2"/>
+        <!-- Grumpy brow & intense eyes -->
+        <circle cx="68" cy="50" r="5.2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/><circle cx="68.5" cy="50" r="2.2" fill="#0f172a"/>
+        <circle cx="86" cy="50" r="5.2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/><circle cx="85.5" cy="50" r="2.2" fill="#0f172a"/>
+        <path d="M60 41 L75 46" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M94 41 L79 46" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Black bulldog nose + underbite fangs -->
+        <ellipse cx="77" cy="61" rx="7" ry="4.8" fill="#1e293b"/>
+        <path d="M62 74 Q77 69 92 74" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+        <polygon points="64,73 67,65 71,72" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+        <polygon points="83,72 87,65 90,73" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+        <!-- Iconic red spiked collar -->
+        <rect x="56" y="85" width="42" height="10" rx="4" fill="#dc2626" stroke="#1e293b" stroke-width="2"/>
+        <polygon points="63,87 66,93 69,87" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+        <polygon points="74,87 77,93 80,87" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+        <polygon points="85,87 88,93 91,87" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+        <!-- OLIVIA (left-front: graceful white cat with yellow ribbon bow & eyelashes) -->
+        <path d="M22 50 L17 28 L37 39 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.3" stroke-linejoin="round"/>
+        <path d="M24 46 L21 34 L33 40 Z" fill="#fbcfe8"/>
+        <path d="M56 50 L61 28 L41 39 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.3" stroke-linejoin="round"/>
+        <path d="M54 46 L57 34 L45 40 Z" fill="#fbcfe8"/>
+        <ellipse cx="39" cy="65" rx="23" ry="22" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+        <!-- Signature yellow bow on top -->
+        <path d="M26 35 Q39 42 26 48 Q22 41 26 35 Z" fill="#facc15" stroke="#a16207" stroke-width="1.8"/>
+        <path d="M52 35 Q39 42 52 48 Q56 41 52 35 Z" fill="#facc15" stroke="#a16207" stroke-width="1.8"/>
+        <circle cx="39" cy="42" r="4.2" fill="#eab308" stroke="#a16207" stroke-width="1.8"/>
+        <!-- Pretty blue eyes with eyelashes -->
+        <ellipse cx="31" cy="61" rx="5.5" ry="6.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.9"/>
+        <circle cx="32" cy="61.5" r="3.4" fill="#38bdf8"/><circle cx="32.5" cy="61.5" r="1.6" fill="#0f172a"/><circle cx="33.5" cy="59.8" r="1" fill="#fff"/>
+        <ellipse cx="47" cy="61" rx="5.5" ry="6.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.9"/>
+        <circle cx="46" cy="61.5" r="3.4" fill="#38bdf8"/><circle cx="45.5" cy="61.5" r="1.6" fill="#0f172a"/><circle cx="46.5" cy="59.8" r="1" fill="#fff"/>
+        <path d="M25 57 L21 54 M26 55 L23 51" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M53 57 L57 54 M52 55 L55 51" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Rosy cheeks, tiny pink nose & sweet smile -->
+        <ellipse cx="24" cy="70" rx="4" ry="2.4" fill="#fbcfe8"/>
+        <ellipse cx="54" cy="70" rx="4" ry="2.4" fill="#fbcfe8"/>
+        <polygon points="35.5,67 42.5,67 39,71.5" fill="#f472b6" stroke="#be185d" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M32 76 Q39 82 46 76" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+
+      marina: `<svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="#a5f3fc" stroke="#0891b2" stroke-width="3.5"/>
+        <circle cx="60" cy="52" r="44" fill="#ecfeff" opacity="0.65"/>
+        <!-- Voluminous bouncy Xilam crimson-red hair back -->
+        <path d="M20 74 C14 34 32 14 60 14 C88 14 106 34 100 74 C96 96 84 106 60 106 C36 106 24 96 20 74 Z" fill="#e11d48" stroke="#1e293b" stroke-width="2.8"/>
+        <!-- Hair highlight waves -->
+        <path d="M26 52 Q24 30 42 22" fill="none" stroke="#fb7185" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+        <!-- Neck & cute mermaid seashell shoulders -->
+        <rect x="53" y="82" width="14" height="14" rx="5" fill="#fcd5b0" stroke="#1e293b" stroke-width="2"/>
+        <path d="M36 104 Q48 92 60 98 Q72 92 84 104 Q60 112 36 104 Z" fill="#14b8a6" stroke="#1e293b" stroke-width="2.2"/>
+        <ellipse cx="49" cy="100" rx="9" ry="7" fill="#c026d3" stroke="#1e293b" stroke-width="2"/>
+        <ellipse cx="71" cy="100" rx="9" ry="7" fill="#c026d3" stroke="#1e293b" stroke-width="2"/>
+        <!-- Heart-shaped cartoon face -->
+        <path d="M34 55 C34 36 86 36 86 55 C86 76 74 88 60 88 C46 88 34 76 34 55 Z" fill="#fde0bd" stroke="#1e293b" stroke-width="2.5"/>
+        <!-- Sweeping rounded cartoon bangs -->
+        <path d="M31 54 C33 34 52 24 72 28 C84 31 90 42 89 54 C80 43 68 40 54 44 C43 47 37 51 31 54 Z" fill="#ef4444" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <!-- Iconic yellow 5-point starfish hair clip -->
+        <polygon points="82,22 86,31 96,32 88,38 91,48 82,42 73,48 76,38 68,32 78,31" fill="#facc15" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="82" cy="36" r="2.2" fill="#fef08a"/>
+        <!-- Huge expressive sky-blue eyes with long black eyelashes -->
+        <ellipse cx="48" cy="59" rx="7.5" ry="9" fill="#ffffff" stroke="#1e293b" stroke-width="2.1"/>
+        <ellipse cx="49" cy="60" rx="4.8" ry="6" fill="#0ea5e9"/>
+        <circle cx="49.5" cy="60" r="2.5" fill="#0f172a"/><circle cx="51" cy="57.5" r="1.5" fill="#ffffff"/>
+        <ellipse cx="72" cy="59" rx="7.5" ry="9" fill="#ffffff" stroke="#1e293b" stroke-width="2.1"/>
+        <ellipse cx="71" cy="60" rx="4.8" ry="6" fill="#0ea5e9"/>
+        <circle cx="70.5" cy="60" r="2.5" fill="#0f172a"/><circle cx="72" cy="57.5" r="1.5" fill="#ffffff"/>
+        <path d="M41 53 L36 49 M43 51 L40 47" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M79 53 L84 49 M77 51 L80 47" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Cute upturned nose, blush & big happy open smile -->
+        <path d="M58 67 Q60 64 62 67" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="40" cy="70" rx="4.5" ry="2.5" fill="#fda4af" opacity="0.7"/>
+        <ellipse cx="80" cy="70" rx="4.5" ry="2.5" fill="#fda4af" opacity="0.7"/>
+        <path d="M47 73 Q60 85 73 73 Z" fill="#be123c" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M53 79 Q60 83 67 79" fill="#fb7185"/>
+        <path d="M50 74 Q60 76 70 74" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`,
+
+      sharko: `<svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="#bae6fd" stroke="#0284c7" stroke-width="3.5"/>
+        <circle cx="60" cy="52" r="44" fill="#f0f9ff" opacity="0.65"/>
+        <!-- Iconic prominent great white dorsal fin -->
+        <path d="M62 8 C78 13 80 28 73 41 L46 41 C48 25 53 12 62 8 Z" fill="#64748b" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/>
+        <!-- Muscular neck/shoulders -->
+        <path d="M26 98 C30 82 90 82 94 98 C82 108 38 108 26 98 Z" fill="#64748b" stroke="#1e293b" stroke-width="2.6"/>
+        <path d="M44 96 C48 86 72 86 76 96 C70 105 50 105 44 96 Z" fill="#f8fafc"/>
+        <!-- Torpedo/wedge-shaped muscular shark head -->
+        <path d="M22 65 C22 39 40 27 60 27 C80 27 98 39 98 65 C98 86 82 97 60 97 C38 97 22 86 22 65 Z" fill="#64748b" stroke="#1e293b" stroke-width="2.8"/>
+        <!-- Bright white lower jaw / shark underbelly face -->
+        <path d="M24 68 Q40 58 60 61 Q80 58 96 68 C94 87 79 96 60 96 C41 96 26 87 24 68 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
+        <!-- Signature gill slits -->
+        <path d="M26 74 Q29 79 27 83 M31 76 Q34 80 32 84" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+        <path d="M94 74 Q91 79 93 83 M89 76 Q86 80 88 84" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+        <!-- Expressive confident shark eyes & bold brows -->
+        <ellipse cx="44" cy="51" rx="8.5" ry="9.5" fill="#fef9c3" stroke="#1e293b" stroke-width="2.4"/>
+        <circle cx="46" cy="51.5" r="3.5" fill="#0f172a"/><circle cx="47.2" cy="50" r="1.2" fill="#ffffff"/>
+        <ellipse cx="76" cy="51" rx="8.5" ry="9.5" fill="#fef9c3" stroke="#1e293b" stroke-width="2.4"/>
+        <circle cx="74" cy="51.5" r="3.5" fill="#0f172a"/><circle cx="75.2" cy="50" r="1.2" fill="#ffffff"/>
+        <path d="M34 41 Q45 38 54 44" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M86 41 Q75 38 66 44" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Nostril dots on shark snout -->
+        <circle cx="53" cy="60" r="1.8" fill="#1e293b"/>
+        <circle cx="67" cy="60" r="1.8" fill="#1e293b"/>
+        <!-- Iconic HUGE toothy friendly shark grin -->
+        <path d="M34 69 Q60 94 86 69 Q60 74 34 69 Z" fill="#991b1b" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M47 83 Q60 89 73 83" fill="#fb7185"/>
+        <!-- Sharp white cartoon shark teeth -->
+        <polygon points="39,71 44,80 49,72" fill="#ffffff" stroke="#1e293b" stroke-width="1.3"/>
+        <polygon points="49,72 54.5,82 60,72.5" fill="#ffffff" stroke="#1e293b" stroke-width="1.3"/>
+        <polygon points="60,72.5 65.5,82 71,72" fill="#ffffff" stroke="#1e293b" stroke-width="1.3"/>
+        <polygon points="71,72 76,80 81,71" fill="#ffffff" stroke="#1e293b" stroke-width="1.3"/>
+      </svg>`,
+
+      zig_bernie: `<svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="#fed7aa" stroke="#ea580c" stroke-width="3.5"/>
+        <circle cx="60" cy="52" r="44" fill="#fff7ed" opacity="0.68"/>
+        <!-- ZIG (left-center: lean spotted brown hyena with tall ears, dark spiky mane & protruding snout) -->
+        <!-- Tall rounded hyena ears -->
+        <ellipse cx="28" cy="30" rx="10" ry="16" transform="rotate(-14 28 30)" fill="#9a5b1e" stroke="#1e293b" stroke-width="2.5"/>
+        <ellipse cx="29" cy="31" rx="5.5" ry="10" transform="rotate(-14 29 31)" fill="#f3c683"/>
+        <ellipse cx="64" cy="30" rx="10" ry="16" transform="rotate(14 64 30)" fill="#9a5b1e" stroke="#1e293b" stroke-width="2.5"/>
+        <ellipse cx="63" cy="31" rx="5.5" ry="10" transform="rotate(14 63 31)" fill="#f3c683"/>
+        <!-- Dark spiky hyena mane tuft -->
+        <path d="M36 33 L41 18 L47 28 L52 17 L56 32 Z" fill="#451a03" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Hyena head & cheeks -->
+        <path d="M22 56 C22 36 70 36 70 56 C70 76 62 88 46 88 C30 88 22 76 22 56 Z" fill="#c68632" stroke="#1e293b" stroke-width="2.5"/>
+        <!-- Hyena spots -->
+        <circle cx="29" cy="54" r="3" fill="#713f12"/><circle cx="27" cy="63" r="2.2" fill="#713f12"/>
+        <circle cx="63" cy="52" r="2.8" fill="#713f12"/><circle cx="65" cy="60" r="2.2" fill="#713f12"/>
+        <!-- Protruding pale-tan canine snout -->
+        <ellipse cx="46" cy="72" rx="18" ry="14" fill="#fde68a" stroke="#1e293b" stroke-width="2.2"/>
+        <!-- Bulging scheming eyes -->
+        <ellipse cx="38" cy="52" rx="7.5" ry="8.5" fill="#fef9c3" stroke="#1e293b" stroke-width="2.2"/>
+        <ellipse cx="54" cy="52" rx="7.5" ry="8.5" fill="#fef9c3" stroke="#1e293b" stroke-width="2.2"/>
+        <circle cx="40" cy="53" r="2.8" fill="#0f172a"/><circle cx="52" cy="53" r="2.8" fill="#0f172a"/>
+        <path d="M31 45 L46 49" stroke="#451a03" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M61 45 L46 49" stroke="#451a03" stroke-width="2.6" stroke-linecap="round"/>
+        <!-- Big glossy black hyena nose -->
+        <ellipse cx="46" cy="65" rx="7.5" ry="5.5" fill="#0f172a"/>
+        <ellipse cx="44" cy="63.5" rx="2.3" ry="1.3" fill="#64748b"/>
+        <!-- Big cheeky toothy hyena grin + playful tongue -->
+        <path d="M33 74 Q46 86 59 74 Z" fill="#991b1b" stroke="#1e293b" stroke-width="2"/>
+        <polygon points="37,75 40,80 43,75" fill="#ffffff"/>
+        <polygon points="49,75 52,80 55,75" fill="#ffffff"/>
+        <path d="M43 81 Q47 90 52 81 Z" fill="#fb7185" stroke="#1e293b" stroke-width="1.4"/>
+        <!-- BERNIE (bottom-right: tiny genius red hermit crab in spiral yellow shell!) -->
+        <!-- Spiral yellow seashell -->
+        <path d="M77 88 C75 68 95 62 104 72 C110 80 104 96 89 96 C81 96 77 92 77 88 Z" fill="#facc15" stroke="#1e293b" stroke-width="2.3"/>
+        <path d="M84 79 C88 73 98 74 99 81 C100 87 93 90 88 87" fill="none" stroke="#a16207" stroke-width="2" stroke-linecap="round"/>
+        <!-- Red crab body + cute pincer -->
+        <ellipse cx="82" cy="88" rx="12" ry="10" fill="#ef4444" stroke="#1e293b" stroke-width="2.2"/>
+        <path d="M69 87 C64 83 66 78 71 81 L68 84 L72 86 Z" fill="#ef4444" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- Iconic tall crab eye-stalks -->
+        <line x1="78" y1="79" x2="76" y2="69" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="86" y1="79" x2="88" y2="69" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="76" cy="67" r="5" fill="#ffffff" stroke="#1e293b" stroke-width="1.9"/><circle cx="76.8" cy="67" r="2" fill="#0f172a"/>
+        <circle cx="88" cy="67" r="5" fill="#ffffff" stroke="#1e293b" stroke-width="1.9"/><circle cx="87.2" cy="67" r="2" fill="#0f172a"/>
+        <path d="M77 90 Q82 94 87 90" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>`,
+
+      island_feast: `<svg viewBox="0 0 120 120" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="#fdba74" stroke="#ea580c" stroke-width="3.5"/>
+        <path d="M8 70 Q34 62 60 70 Q86 78 112 70 A56 56 0 0 1 8 70 Z" fill="#38bdf8" opacity="0.85"/>
+        <!-- Warm tropical sun -->
+        <circle cx="60" cy="48" r="20" fill="#fef08a" opacity="0.9"/>
+        <!-- Mini Sharko (left-top) -->
+        <path d="M35 20 L40 31 L30 31 Z" fill="#64748b" stroke="#1e293b" stroke-width="1.8"/>
+        <circle cx="35" cy="44" r="15" fill="#64748b" stroke="#1e293b" stroke-width="2.2"/>
+        <path d="M22 46 Q35 41 48 46 Q46 58 35 58 Q24 58 22 46 Z" fill="#f8fafc"/>
+        <circle cx="30" cy="41" r="2.8" fill="#fef9c3" stroke="#1e293b" stroke-width="1.4"/><circle cx="30.5" cy="41" r="1.2" fill="#0f172a"/>
+        <circle cx="40" cy="41" r="2.8" fill="#fef9c3" stroke="#1e293b" stroke-width="1.4"/><circle cx="39.5" cy="41" r="1.2" fill="#0f172a"/>
+        <path d="M27 49 Q35 56 43 49 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+        <!-- Mini Marina (right-top) -->
+        <circle cx="85" cy="44" r="17" fill="#e11d48" stroke="#1e293b" stroke-width="2.2"/>
+        <circle cx="85" cy="46" r="11.5" fill="#fde0bd" stroke="#1e293b" stroke-width="1.8"/>
+        <polygon points="94,28 96,33 101,33 97,36 98,41 94,38 90,41 91,36 87,33 92,33" fill="#facc15" stroke="#b45309" stroke-width="1.2"/>
+        <circle cx="81" cy="45" r="2.3" fill="#0ea5e9"/><circle cx="89" cy="45" r="2.3" fill="#0ea5e9"/>
+        <path d="M80 51 Q85 55 90 51" fill="none" stroke="#991b1b" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Mini Zig (left-bottom) -->
+        <ellipse cx="26" cy="67" rx="4.5" ry="7" fill="#9a5b1e" stroke="#1e293b" stroke-width="1.6"/>
+        <ellipse cx="44" cy="67" rx="4.5" ry="7" fill="#9a5b1e" stroke="#1e293b" stroke-width="1.6"/>
+        <circle cx="35" cy="81" r="14" fill="#c68632" stroke="#1e293b" stroke-width="2.2"/>
+        <ellipse cx="35" cy="86" rx="9" ry="6.5" fill="#fde68a"/>
+        <circle cx="31" cy="78" r="3" fill="#fef9c3" stroke="#1e293b" stroke-width="1.4"/><circle cx="31.5" cy="78" r="1.2" fill="#0f172a"/>
+        <circle cx="39" cy="78" r="3" fill="#fef9c3" stroke="#1e293b" stroke-width="1.4"/><circle cx="38.5" cy="78" r="1.2" fill="#0f172a"/>
+        <ellipse cx="35" cy="83" rx="3.2" ry="2.2" fill="#0f172a"/>
+        <path d="M29 88 Q35 93 41 88" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+        <!-- Mini Bernie (right-bottom) -->
+        <ellipse cx="89" cy="82" rx="13" ry="11" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+        <circle cx="81" cy="85" r="9.5" fill="#ef4444" stroke="#1e293b" stroke-width="2"/>
+        <circle cx="77" cy="74" r="3.4" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/><circle cx="77.4" cy="74" r="1.4" fill="#0f172a"/>
+        <circle cx="85" cy="74" r="3.4" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/><circle cx="84.6" cy="74" r="1.4" fill="#0f172a"/>
+        <path d="M77 87 Q81 90 85 87" fill="none" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- Center feast badge -->
+        <circle cx="60" cy="64" r="13" fill="#ffffff" stroke="#ea580c" stroke-width="2.2"/>
+        <text x="60" y="70" text-anchor="middle" font-size="18">🥘</text>
+      </svg>`,
+    };
+
+    const SKIT_BACKDROPS = {
+      kitchenDay:   'background: linear-gradient(135deg, #fef9c3 0%, #e0f2fe 55%, #dbeafe 100%);',
+      kitchenNight: 'background: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 55%, #fef3c7 100%);',
+      beachDay:     'background: linear-gradient(135deg, #cffafe 0%, #bae6fd 55%, #fef08a 100%);',
+      islandSunset: 'background: linear-gradient(135deg, #fed7aa 0%, #fde68a 52%, #bae6fd 100%);',
+    };
+
+    const STORY_CAMPAIGNS = {
+      oggy: {
+        id: 'oggy',
+        title: 'Oggy & i Maledetti Scarafaggi',
+        shortLabel: '🐱 Casa di Oggy',
+        badgeId: 'story_oggy',
+        desc: 'Fai la spesa con la Lista della Spesa per i pranzi e le cene di Oggy, Joey, Marky, Dee Dee, Jack, Olivia e Bob, poi goditi la mini scenetta a tavola!',
+        bannerArts: ['oggy', 'cockroaches'],
+        episodes: [
+          {
+            id: 'oggy_1',
+            num: 1,
+            meal: 'pranzo',
+            title: 'Il Pranzo Tranquillo di Oggy',
+            recipeName: '🐟 Pesce al Forno con Patate & Latte',
+            charName: 'Oggy',
+            artKey: 'oggy',
+            skitBackdrop: 'kitchenDay',
+            payMode: 'pay',
+            budget: 1200,
+            wallet: [100, 200, 500, 1000],
+            speech: 'Miao! Oggi voglio cucinare pesce al forno con patate prima che arrivino gli scarafaggi! Segui la Lista della Spesa entro 12 € e paga il totale esatto alla cassa!',
+            reqs: [
+              { cat: 'pesce',    label: 'Pesce fresco (400 g)',        emoji: '🐟' },
+              { cat: 'contorno', label: 'Patate o Verdure (1 kg)',     emoji: '🥔' },
+              { cat: 'bibita',   label: 'Latte & Condimento',          emoji: '🥛' },
+            ],
+            menu: [
+              { id: 'o1_1', cat: 'pesce',    emoji: '🐟', name: 'Filetti di Merluzzo (400 g)', price: 400 },
+              { id: 'o1_2', cat: 'pesce',    emoji: '🐠', name: 'Orata Fresca Gigante',        price: 600 },
+              { id: 'o1_3', cat: 'contorno', emoji: '🥔', name: 'Sacchetto Patate (1 kg)',     price: 200 },
+              { id: 'o1_4', cat: 'contorno', emoji: '🥕', name: 'Patate & Carote Bio',         price: 400 },
+              { id: 'o1_5', cat: 'bibita',   emoji: '🥛', name: 'Latte Fresco + Limone',       price: 200 },
+              { id: 'o1_6', cat: 'bibita',   emoji: '🫒', name: 'Latte Intero & Olio EVO',     price: 400 },
+            ],
+            skit: [
+              {
+                artKey: 'oggy',
+                speaker: 'Oggy',
+                anim: 'skit-bounce',
+                propEmoji: '🐟',
+                action: 'Oggy si siede a tavola col tovagliolo al collo mentre il pesce al forno con patate fuma profumato.',
+                line: '«Miao! Che profumino delizioso! Finalmente un pranzo tranquillo tutto per me...»',
+              },
+              {
+                artKey: 'cockroaches',
+                speaker: 'Joey, Marky & Dee Dee',
+                anim: 'skit-sneak',
+                propEmoji: '🥔',
+                action: 'Da dietro la saliera spuntano tre antennine curiose: gli scarafaggi puntano dritti alle patate!',
+                line: '«Psst, Oggy! Noi assaggiamo solo UNA patatina al forno... parola di scarafaggio!»',
+              },
+              {
+                artKey: 'oggy',
+                speaker: 'Oggy',
+                anim: 'skit-jump',
+                propEmoji: '😋',
+                action: 'Oggy mette loro una ciotolina con due patatine a parte e finalmente fanno pace a tavola!',
+                line: '«Va bene, oggi c\'è cibo buono per tutti! Grazie Chef, spesa perfetta e pranzo da 10 e lode!»',
+              },
+            ],
+          },
+          {
+            id: 'oggy_2',
+            num: 2,
+            meal: 'cena',
+            title: 'Cena di Mezzanotte degli Scarafaggi',
+            recipeName: '🍕 Pizza Fatta in Casa & Torta alla Panna',
+            charName: 'Joey, Marky & Dee Dee',
+            artKey: 'cockroaches',
+            skitBackdrop: 'kitchenNight',
+            payMode: 'change',
+            paidBill: 2000,
+            budget: 1500,
+            wallet: [100, 200, 500, 1000],
+            speech: 'Ehi chef! Noi tre maledetti scarafaggi vogliamo cucinare pizza e torta a mezzanotte! Prendi gli ingredienti della Lista della Spesa entro 15 €. Joey paga con 20 €: dacci il resto esatto!',
+            reqs: [
+              { cat: 'base',      label: 'Impasto Pizza & Pomodoro',  emoji: '🍅' },
+              { cat: 'farcitura', label: 'Mozzarella & Farcitura',    emoji: '🧀' },
+              { cat: 'dolce',     label: 'Ingredienti Torta Panna',   emoji: '🍰' },
+            ],
+            menu: [
+              { id: 'o2_1', cat: 'base',      emoji: '🍅', name: 'Impasto + Passata Pomodoro',  price: 400 },
+              { id: 'o2_2', cat: 'base',      emoji: '🌾', name: 'Impasto Bio + Pomodorini',    price: 600 },
+              { id: 'o2_3', cat: 'farcitura', emoji: '🧀', name: 'Mozzarella Fresca (250 g)',   price: 300 },
+              { id: 'o2_4', cat: 'farcitura', emoji: '🍕', name: 'Mozzarella & Salame Piccante',price: 500 },
+              { id: 'o2_5', cat: 'dolce',     emoji: '🍓', name: 'Panna Montata & Fragole',     price: 400 },
+              { id: 'o2_6', cat: 'dolce',     emoji: '🎂', name: 'Pan di Spagna, Panna & Cacao',price: 600 },
+            ],
+            skit: [
+              {
+                artKey: 'cockroaches',
+                speaker: 'Joey',
+                anim: 'skit-sneak',
+                propEmoji: '🍕',
+                action: 'A mezzanotte la cucina è illuminata solo dalla luce del frigorifero aperto: la pizza è appena sfornata!',
+                line: '«Silenzio ragazzi! Pizza filante pronta e il resto da 20 euro torna alla perfezione!»',
+              },
+              {
+                artKey: 'cockroaches',
+                speaker: 'Marky & Dee Dee',
+                anim: 'skit-wiggle',
+                propEmoji: '🎂',
+                action: 'SLURP! Dee Dee fa un tuffo carpiato direttamente dentro la montagna di panna montata!',
+                line: '«Dee Dee, dovevi mangiarla la torta, non farci il bagno!» — «Gnam, è morbidissima!»',
+              },
+              {
+                artKey: 'oggy',
+                speaker: 'Oggy',
+                anim: 'skit-bounce',
+                propEmoji: '🍰',
+                action: 'Oggy scende in pigiama, vede che per una volta la cucina profuma di buono e sorride incredulo.',
+                line: '«Miao? Niente guai stasera? Chef, tieni pure una fetta di torta per me!»',
+              },
+            ],
+          },
+          {
+            id: 'oggy_3',
+            num: 3,
+            meal: 'pranzo',
+            title: 'Il Pranzo Super di Jack',
+            recipeName: '🍔 Mega-Burger alla Griglia & Patatine',
+            charName: 'Cugino Jack',
+            artKey: 'jack',
+            skitBackdrop: 'kitchenDay',
+            payMode: 'pay',
+            budget: 1400,
+            wallet: [10, 20, 50, 100, 200, 500, 1000],
+            speech: 'Ciao nipote! Ho guidato il mio camion tutta la mattina e ho una fame da leoni! Compra gli ingredienti della Lista della Spesa entro 14 €, poi paga esatto usando anche i centesimi!',
+            reqs: [
+              { cat: 'carne', label: 'Hamburger di Manzo (2 pz)', emoji: '🥩' },
+              { cat: 'pane',  label: 'Panini & Formaggio',        emoji: '🍞' },
+              { cat: 'extra', label: 'Patate & Bibita Fresca',    emoji: '🥤' },
+            ],
+            menu: [
+              { id: 'o3_1', cat: 'carne', emoji: '🥩', name: '2 Hamburger Classici',         price: 450 },
+              { id: 'o3_2', cat: 'carne', emoji: '🍖', name: '2 Mega-Burger Chianina',       price: 620 },
+              { id: 'o3_3', cat: 'pane',  emoji: '🍞', name: 'Panini al Sesamo + Lattuga',   price: 230 },
+              { id: 'o3_4', cat: 'pane',  emoji: '🧀', name: 'Panini Artigianali + Cheddar', price: 380 },
+              { id: 'o3_5', cat: 'extra', emoji: '🥤', name: 'Patate da Forno + Aranciata',  price: 340 },
+              { id: 'o3_6', cat: 'extra', emoji: '🍟', name: 'Patatine Speziate + Bibita',   price: 490 },
+            ],
+            skit: [
+              {
+                artKey: 'jack',
+                speaker: 'Cugino Jack',
+                anim: 'skit-bounce',
+                propEmoji: '🍔',
+                action: 'Jack parcheggia il camion, si siede a tavola e mostra i muscoli davanti al Mega-Burger fumante.',
+                line: '«Uau! Questo Mega-Burger alla griglia è grande quanto una ruota del mio camion!»',
+              },
+              {
+                artKey: 'jack',
+                speaker: 'Cugino Jack',
+                anim: 'skit-wiggle',
+                propEmoji: '🍟',
+                action: 'CRUNCH! Jack addenta il panino con entusiasmo mentre le patatine croccanti fanno festa.',
+                line: '«Mmmmh! Che bontà! E anche i centesimi alla cassa erano contati al millimetro!»',
+              },
+              {
+                artKey: 'oggy',
+                speaker: 'Oggy & Jack',
+                anim: 'skit-jump',
+                propEmoji: '🏆',
+                action: 'Oggy applaude felice mentre Jack solleva il piatto vuoto come un vero trofeo.',
+                line: '«Con questo pranzo ho energia per mille chilometri! Sei lo chef numero uno del quartiere!»',
+              },
+            ],
+          },
+          {
+            id: 'oggy_4',
+            num: 4,
+            meal: 'cena',
+            title: 'Gran Cena per Olivia e Bob',
+            recipeName: '🍣 Salmone al Limone, Risotto & Tortino',
+            charName: 'Olivia & Bob',
+            artKey: 'olivia_bob',
+            skitBackdrop: 'kitchenNight',
+            payMode: 'change',
+            paidBill: 2000,
+            budget: 1800,
+            wallet: [10, 20, 50, 100, 200, 500, 1000],
+            speech: 'Gran finale a casa di Oggy! Stasera invitiamo a cena Olivia e il burbero Bob. Completa tutti e 4 gli ingredienti della Lista della Spesa entro 18 €. Bob paga con 20 €: dai il resto esatto con i centesimi!',
+            reqs: [
+              { cat: 'primo',   label: 'Riso & Condimento Risotto', emoji: '🍚' },
+              { cat: 'secondo', label: 'Salmone o Carne Fresca',    emoji: '🍣' },
+              { cat: 'bibita',  label: 'Bibita per la Tavola',      emoji: '🍋' },
+              { cat: 'dolce',   label: 'Ingredienti Tortino',       emoji: '🍫' },
+            ],
+            menu: [
+              { id: 'o4_1', cat: 'primo',   emoji: '🍚', name: 'Riso & Brodo Vegetale',      price: 240 },
+              { id: 'o4_2', cat: 'primo',   emoji: '🥘', name: 'Riso Carnaroli & Zafferano', price: 390 },
+              { id: 'o4_3', cat: 'secondo', emoji: '🍣', name: 'Trancio Salmone Fresco',     price: 580 },
+              { id: 'o4_4', cat: 'secondo', emoji: '🍖', name: 'Salmone + Costata per Bob',  price: 750 },
+              { id: 'o4_5', cat: 'bibita',  emoji: '🍋', name: 'Limoni Freschi & Acqua',     price: 220 },
+              { id: 'o4_6', cat: 'bibita',  emoji: '🍓', name: 'Succo Frutti Rossi Bio',     price: 340 },
+              { id: 'o4_7', cat: 'dolce',   emoji: '🍫', name: 'Cioccolato Fondente & Uova', price: 350 },
+              { id: 'o4_8', cat: 'dolce',   emoji: '🧁', name: 'Cioccolato, Burro & Panna',  price: 480 },
+            ],
+            skit: [
+              {
+                artKey: 'olivia_bob',
+                speaker: 'Olivia & Bob',
+                anim: 'skit-bounce',
+                propEmoji: '🥘',
+                action: 'Tavola apparecchiata a festa: Olivia annusa il risotto dorato, mentre Bob incrocia le braccia serio.',
+                line: '«Oh, che profumo di zafferano e limone!» — «Hmph... vediamo se è davvero così buono...»',
+              },
+              {
+                artKey: 'olivia_bob',
+                speaker: 'Bob',
+                anim: 'skit-wiggle',
+                propEmoji: '🍫',
+                action: 'Bob assaggia un boccone di salmone e poi affonda il cucchiaino nel tortino al cioccolato caldo!',
+                line: '«...WOOF! È DELIZIOSO! Perfino il resto da 20 euro con i centesimi è preciso al centesimo!»',
+              },
+              {
+                artKey: 'oggy',
+                speaker: 'Oggy, Olivia & Bob',
+                anim: 'skit-jump',
+                propEmoji: '🎉',
+                action: 'Olivia batte le mani felice, Bob regala un gran sorriso e Oggy fa un inchino da chef stellato!',
+                line: '«Bravo Chef! Questa è stata la cena più memorabile di tutta la casa di Oggy!»',
+              },
+            ],
+          },
+        ],
+      },
+      zig: {
+        id: 'zig',
+        title: 'Zig & Sharko sull\'Isola',
+        shortLabel: '🦈 Isola di Zig & Sharko',
+        badgeId: 'story_zig',
+        desc: 'Segui la Lista della Spesa al market tropicale per preparare pranzi e cene a Marina, Sharko, Zig e Bernie, poi guarda la mini scenetta sull\'isola!',
+        bannerArts: ['sharko', 'zig_bernie'],
+        episodes: [
+          {
+            id: 'zig_1',
+            num: 1,
+            meal: 'pranzo',
+            title: 'Pranzo sulla Spiaggia di Marina',
+            recipeName: '🥗 Insalata di Riso Tropicale & Cocco',
+            charName: 'Marina',
+            artKey: 'marina',
+            skitBackdrop: 'beachDay',
+            payMode: 'pay',
+            budget: 1300,
+            wallet: [100, 200, 500, 1000],
+            speech: 'Ciao! Che splendida giornata sulla mia roccia in riva al mare! Compra tutti gli ingredienti della Lista della Spesa entro 13 € e paga esatto al chiosco!',
+            reqs: [
+              { cat: 'riso',       label: 'Riso & Verdure Croccanti', emoji: '🍚' },
+              { cat: 'condimento', label: 'Pomodorini & Mais',        emoji: '🍅' },
+              { cat: 'frutta',     label: 'Frutta Fresca da Bere',    emoji: '🥥' },
+            ],
+            menu: [
+              { id: 'z1_1', cat: 'riso',       emoji: '🍚', name: 'Riso Basmati & Cetrioli',       price: 400 },
+              { id: 'z1_2', cat: 'riso',       emoji: '🥑', name: 'Riso, Avocado & Alghe Bio',     price: 600 },
+              { id: 'z1_3', cat: 'condimento', emoji: '🍅', name: 'Pomodorini & Mais Dolce',       price: 300 },
+              { id: 'z1_4', cat: 'condimento', emoji: '🫒', name: 'Pomodorini, Olive & Feta',      price: 500 },
+              { id: 'z1_5', cat: 'frutta',     emoji: '🥥', name: 'Noce di Cocco Fresca',          price: 200 },
+              { id: 'z1_6', cat: 'frutta',     emoji: '🍍', name: 'Ananas, Mango & Cocco',         price: 400 },
+            ],
+            skit: [
+              {
+                artKey: 'marina',
+                speaker: 'Marina',
+                anim: 'skit-bounce',
+                propEmoji: '🥗',
+                action: 'Sulla sua roccia al sole, Marina riceve l\'insalata di riso coloratissima con una noce di cocco e cannuccia.',
+                line: '«Evviva! Un\'insalata di riso freschissima! Sembra preparata da uno chef a cinque stelle marine!»',
+              },
+              {
+                artKey: 'zig_bernie',
+                speaker: 'Zig & Bernie',
+                anim: 'skit-sneak',
+                propEmoji: '🥥',
+                action: 'Dietro una palma Zig sbircia col binocolo, ma sente il profumo del pranzo e gli brontola forte la pancia!',
+                line: '«Zig, lascia stare i piani strambi: quel pranzo sulla spiaggia profuma troppo bene!»',
+              },
+              {
+                artKey: 'marina',
+                speaker: 'Marina',
+                anim: 'skit-jump',
+                propEmoji: '🎶',
+                action: 'Marina canta una melodia allegra mentre le onde del mare applaudono a ritmo.',
+                line: '«Grazie mille Chef! Spesa azzeccata e pranzo davvero rinfrescante!»',
+              },
+            ],
+          },
+          {
+            id: 'zig_2',
+            num: 2,
+            meal: 'cena',
+            title: 'Cena da Campione di Sharko',
+            recipeName: '🍤 Grigliata del Mare & Pane Croccante',
+            charName: 'Sharko',
+            artKey: 'sharko',
+            skitBackdrop: 'islandSunset',
+            payMode: 'change',
+            paidBill: 2000,
+            budget: 1700,
+            wallet: [100, 200, 500, 1000],
+            speech: 'Ho nuotato tutto il giorno per proteggere Marina e ho una fame da squalo! Segui la Lista della Spesa entro 17 €. Pago con 20 €: preparami il resto esatto!',
+            reqs: [
+              { cat: 'griglia',  label: 'Pesce & Spiedini da Grigliare', emoji: '🍤' },
+              { cat: 'contorno', label: 'Pane Croccante & Patate',       emoji: '🥖' },
+              { cat: 'bibita',   label: 'Bevanda Energetica',            emoji: '🥤' },
+            ],
+            menu: [
+              { id: 'z2_1', cat: 'griglia',  emoji: '🍤', name: 'Spiedini di Gamberi (6 pz)',  price: 600 },
+              { id: 'z2_2', cat: 'griglia',  emoji: '🦞', name: 'Gran Grigliata Mista Mare',   price: 900 },
+              { id: 'z2_3', cat: 'contorno', emoji: '🥖', name: 'Filone di Pane & Patate',     price: 400 },
+              { id: 'z2_4', cat: 'contorno', emoji: '🫑', name: 'Focaccia & Verdure Griglia',  price: 600 },
+              { id: 'z2_5', cat: 'bibita',   emoji: '🥥', name: 'Acqua di Cocco Naturale',     price: 200 },
+              { id: 'z2_6', cat: 'bibita',   emoji: '🥤', name: 'Frullato Tropicale Maxi',     price: 400 },
+            ],
+            skit: [
+              {
+                artKey: 'sharko',
+                speaker: 'Sharko',
+                anim: 'skit-bounce',
+                propEmoji: '🍤',
+                action: 'Dopo una giornata da bagnino, Sharko si siede al chiosco davanti alla grigliata fumante.',
+                line: '«Oh sì! Spiedini alla griglia e pane croccante: proprio quello che serve a uno squalo campione!»',
+              },
+              {
+                artKey: 'sharko',
+                speaker: 'Sharko',
+                anim: 'skit-wiggle',
+                propEmoji: '💶',
+                action: 'Sharko fa un morso gigantesco e controlla soddisfatto le monete del resto sulla pinna.',
+                line: '«Conto giusto, resto da 20 euro perfetto e sapore incredibile!»',
+              },
+              {
+                artKey: 'marina',
+                speaker: 'Marina & Sharko',
+                anim: 'skit-jump',
+                propEmoji: '🥥',
+                action: 'Marina porta un brindisi con l\'acqua di cocco e Sharko alza il pollice sorridente!',
+                line: '«Sei ufficialmente lo chef preferito di tutta la spiaggia! Alla prossima cena!»',
+              },
+            ],
+          },
+          {
+            id: 'zig_3',
+            num: 3,
+            meal: 'pranzo',
+            title: 'Il Pranzo Geniale di Zig & Bernie',
+            recipeName: '🌮 Tacos della Giungla & Banane Caramellate',
+            charName: 'Zig & Bernie',
+            artKey: 'zig_bernie',
+            skitBackdrop: 'beachDay',
+            payMode: 'pay',
+            budget: 1500,
+            wallet: [10, 20, 50, 100, 200, 500, 1000],
+            speech: 'Sull\'isola vulcanica Zig ha una fame da lupi, ma Bernie ha scritto una Lista della Spesa geniale! Compra gli ingredienti entro 15 € e paga esatto usando anche i centesimi!',
+            reqs: [
+              { cat: 'base',    label: 'Tortillas & Fagioli',       emoji: '🌮' },
+              { cat: 'ripieno', label: 'Ripieno Sostanzioso',       emoji: '🍗' },
+              { cat: 'dolce',   label: 'Banane & Miele per Dolce',  emoji: '🍌' },
+            ],
+            menu: [
+              { id: 'z3_1', cat: 'base',    emoji: '🌮', name: 'Tortillas & Fagioli (6 pz)',   price: 360 },
+              { id: 'z3_2', cat: 'base',    emoji: '🌶️', name: 'Tortillas Artigianali & Salsa',price: 520 },
+              { id: 'z3_3', cat: 'ripieno', emoji: '🍗', name: 'Pollo Speziato & Peperoni',    price: 540 },
+              { id: 'z3_4', cat: 'ripieno', emoji: '🥩', name: 'Straccetti Manzo & Formaggio', price: 680 },
+              { id: 'z3_5', cat: 'dolce',   emoji: '🍌', name: 'Casco di Banane Mature',       price: 230 },
+              { id: 'z3_6', cat: 'dolce',   emoji: '🍯', name: 'Banane, Miele & Noci',         price: 390 },
+            ],
+            skit: [
+              {
+                artKey: 'zig_bernie',
+                speaker: 'Bernie',
+                anim: 'skit-bounce',
+                propEmoji: '🌮',
+                action: 'Bernie srotola un foglio da ingegnere... ma invece di una trappola, è una tovaglia da picnic!',
+                line: '«Ecco il mio piano migliore di sempre, Zig: Tacos della giungla comprati con i centesimi giusti!»',
+              },
+              {
+                artKey: 'zig_bernie',
+                speaker: 'Zig',
+                anim: 'skit-wiggle',
+                propEmoji: '🍌',
+                action: 'Zig ne addenta due insieme, poi assaggia una banana caramellata con gli occhi a cuoricino!',
+                line: '«Gnam! Altro che correre sulla spiaggia... questi tacos e queste banane sono una bomba di bontà!»',
+              },
+              {
+                artKey: 'zig_bernie',
+                speaker: 'Zig & Bernie',
+                anim: 'skit-jump',
+                propEmoji: '🙌',
+                action: 'Zig e Bernie battono il cinque (e la chela!) ringraziando lo chef.',
+                line: '«Piano riuscito al 100%! Grazie Chef, finalmente abbiamo la pancia piena e felice!»',
+              },
+            ],
+          },
+          {
+            id: 'zig_4',
+            num: 4,
+            meal: 'cena',
+            title: 'Banchetto del Tramonto sull\'Isola',
+            recipeName: '🥘 Paella dell\'Isola, Drink & Torta al Cocco',
+            charName: 'Zig, Bernie, Sharko & Marina',
+            artKey: 'island_feast',
+            skitBackdrop: 'islandSunset',
+            payMode: 'change',
+            paidBill: 5000,
+            budget: 3000,
+            wallet: [10, 20, 50, 100, 200, 500, 1000, 2000],
+            speech: 'Pace fatta per una sera! Tutti insieme a cena al tramonto! Completa la Lista della Spesa da 4 ingredienti entro 30 €. Sharko paga con 50 €: calcola il totale e dai il resto esatto!',
+            reqs: [
+              { cat: 'riso',  label: 'Riso, Zafferano & Verdure',  emoji: '🥘' },
+              { cat: 'mare',  label: 'Gamberi & Pesce per Paella', emoji: '🦐' },
+              { cat: 'drink', label: 'Frutta per i Drink',         emoji: '🍹' },
+              { cat: 'torta', label: 'Ingredienti Torta al Cocco', emoji: '🎂' },
+            ],
+            menu: [
+              { id: 'z4_1', cat: 'riso',  emoji: '🍚', name: 'Riso & Verdure per Paella',    price: 650 },
+              { id: 'z4_2', cat: 'riso',  emoji: '🥘', name: 'Riso Bomba & Zafferano',       price: 880 },
+              { id: 'z4_3', cat: 'mare',  emoji: '🦐', name: 'Cozze & Gamberi Freschi',      price: 820 },
+              { id: 'z4_4', cat: 'mare',  emoji: '🦞', name: 'Gran Misto Mare per 4',        price: 1140 },
+              { id: 'z4_5', cat: 'drink', emoji: '🍍', name: 'Ananas & Lime Freschi',        price: 430 },
+              { id: 'z4_6', cat: 'drink', emoji: '🥭', name: 'Mango, Maracuja & Ananas',     price: 620 },
+              { id: 'z4_7', cat: 'torta', emoji: '🥥', name: 'Cocco, Uova & Latte',          price: 460 },
+              { id: 'z4_8', cat: 'torta', emoji: '🎂', name: 'Cocco, Panna & Gelato Maxi',   price: 690 },
+            ],
+            skit: [
+              {
+                artKey: 'island_feast',
+                speaker: 'Marina',
+                anim: 'skit-bounce',
+                propEmoji: '🥘',
+                action: 'Il cielo si colora d\'arancione: una lunga tavolata sulla sabbia accoglie Marina, Sharko, Zig e Bernie tutti insieme!',
+                line: '«Stasera niente inseguimenti: si festeggia insieme davanti a una paella gigante!»',
+              },
+              {
+                artKey: 'sharko',
+                speaker: 'Sharko',
+                anim: 'skit-wiggle',
+                propEmoji: '🎂',
+                action: 'Sharko serve una mega porzione a Zig, mentre Bernie porta la torta al cocco con una stellina luminosa.',
+                line: '«Ecco a te, Zig! E bravo lo chef: anche il resto da 50 euro con i centesimi era impeccabile!»',
+              },
+              {
+                artKey: 'island_feast',
+                speaker: 'Zig, Bernie, Sharko & Marina',
+                anim: 'skit-jump',
+                propEmoji: '🏝️',
+                action: 'Tutti e quattro alzano i bicchieri di frutta tropicale sotto le prime stelle dell\'isola!',
+                line: '«Evviva lo Chef dell\'Isola! Buon appetito a tutti!»',
+              },
+            ],
+          },
+        ],
+      },
+    };
+
+    let activeStoryCampaignId = 'oggy'; // 'oggy' | 'zig'
+    let activeStoryEpisode = null;
+    let storySelectedIds = new Set();
+    let storyTrayCoins = [];
+    let storyInitialWallet = null;
+    let storyTargetCents = 0;
+    let storyOrderTotalCents = 0;
+    let storySolved = false;
+    let storySpeechScript = '';
+    let storySkitIndex = 0;
+    let storySkitCampaignWon = false;
+    let storySkitNewBadge = null;
+
+    // Story DOM Refs
+    const storyTabOggyBtn = document.getElementById('story-tab-oggy');
+    const storyTabZigBtn = document.getElementById('story-tab-zig');
+    const storyCampaignArtEl = document.getElementById('story-campaign-art');
+    const storyCampaignTitleEl = document.getElementById('story-campaign-title');
+    const storyCampaignBadgePillEl = document.getElementById('story-campaign-badge-pill');
+    const storyCampaignDescEl = document.getElementById('story-campaign-desc');
+    const storyEpisodesGridEl = document.getElementById('story-episodes-grid');
+
+    const stMealIconEl = document.getElementById('st-meal-icon');
+    const stTitleEl = document.getElementById('st-title');
+    const stMealPillEl = document.getElementById('st-meal-pill');
+    const stStepPillEl = document.getElementById('st-step-pill');
+    const stCampaignLabelEl = document.getElementById('st-campaign-label');
+    const stDialogueCardEl = document.getElementById('st-dialogue-card');
+    const stCharacterArtEl = document.getElementById('st-character-art');
+    const stCharacterNameEl = document.getElementById('st-character-name');
+    const stModePillEl = document.getElementById('st-mode-pill');
+    const stSpeechTextEl = document.getElementById('st-speech-text');
+
+    const stKitchenPanelEl = document.getElementById('st-kitchen-panel');
+    const stBudgetValEl = document.getElementById('st-budget-val');
+    const stSpentValEl = document.getElementById('st-spent-val');
+    const stLeftValEl = document.getElementById('st-left-val');
+    const stRecipeNameEl = document.getElementById('st-recipe-name');
+    const stListProgressEl = document.getElementById('st-list-progress');
+    const stShoppingListEl = document.getElementById('st-shopping-list');
+    const stMenuGridEl = document.getElementById('st-menu-grid');
+    const stSelectedTrayEl = document.getElementById('st-selected-tray');
+    const stKitchenWarnEl = document.getElementById('st-kitchen-warn');
+    const stCookBtn = document.getElementById('st-cook-btn');
+
+    const stCounterPanelEl = document.getElementById('st-counter-panel');
+    const stOrderDishesEl = document.getElementById('st-order-dishes');
+    const stBillSummaryEl = document.getElementById('st-bill-summary');
+    const stCounterPromptEl = document.getElementById('st-counter-prompt');
+    const stCounterTargetBadgeEl = document.getElementById('st-counter-target-badge');
+    const stTrayTotalPillEl = document.getElementById('st-tray-total-pill');
+    const stTrayTotalEl = document.getElementById('st-tray-total');
+    const stTrayEl = document.getElementById('st-tray');
+    const stWalletTitleEl = document.getElementById('st-wallet-title');
+    const stWalletEl = document.getElementById('st-wallet');
+    const stFeedbackBoxEl = document.getElementById('st-feedback-box');
+    const stFeedbackIconEl = document.getElementById('st-feedback-icon');
+    const stFeedbackTextEl = document.getElementById('st-feedback-text');
+    const stCheckBtn = document.getElementById('st-check-btn');
+
+    const stResultCardEl = document.getElementById('st-result-card');
+    const stSkitStageEl = document.getElementById('st-skit-stage');
+    const stSkitDotsEl = document.getElementById('st-skit-dots');
+    const stSkitStepBadgeEl = document.getElementById('st-skit-step-badge');
+    const stSkitActorArtEl = document.getElementById('st-skit-actor-art');
+    const stSkitSpeakerPillEl = document.getElementById('st-skit-speaker-pill');
+    const stSkitPropEmojiEl = document.getElementById('st-skit-prop-emoji');
+    const stSkitDishLabelEl = document.getElementById('st-skit-dish-label');
+    const stSkitBubbleEl = document.getElementById('st-skit-bubble');
+    const stSkitActionEl = document.getElementById('st-skit-action');
+    const stSkitLineEl = document.getElementById('st-skit-line');
+    const stSkitSpeakBtn = document.getElementById('st-skit-speak-btn');
+    const stSkitReplayBtn = document.getElementById('st-skit-replay-btn');
+    const stSkitNextBtn = document.getElementById('st-skit-next-btn');
+
+    const stVictoryBoxEl = document.getElementById('st-victory-box');
+    const stResultPillEl = document.getElementById('st-result-pill');
+    const stResultTitleEl = document.getElementById('st-result-title');
+    const stResultSummaryEl = document.getElementById('st-result-summary');
+    const stNextEpBtn = document.getElementById('st-next-ep-btn');
+
+    function getTotalStoryEpisodesCount() {
+      return STORY_CAMPAIGNS.oggy.episodes.length + STORY_CAMPAIGNS.zig.episodes.length;
+    }
+
+    function updateStoryHomeProgress() {
+      if (!storyHomeProgressEl) return;
+      const done = completedStoryEpisodes.size;
+      const total = getTotalStoryEpisodesCount();
+      storyHomeProgressEl.textContent = `⭐ ${done} / ${total} Episodi`;
+    }
+
+    function renderStoryHub() {
+      const isOggy = activeStoryCampaignId === 'oggy';
+      storyTabOggyBtn.className = isOggy
+        ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] transition cursor-pointer'
+        : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-[var(--muted-foreground)] hover:opacity-90 transition cursor-pointer';
+      storyTabZigBtn.className = !isOggy
+        ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-[var(--warning)] text-white transition cursor-pointer'
+        : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-[var(--muted-foreground)] hover:opacity-90 transition cursor-pointer';
+
+      const camp = STORY_CAMPAIGNS[activeStoryCampaignId];
+      const badge = ALL_BADGES.find(b => b.id === camp.badgeId);
+      const wonCampaign = unlockedBadges.has(camp.badgeId);
+      const doneInCamp = camp.episodes.filter(ep => completedStoryEpisodes.has(ep.id)).length;
+
+      storyCampaignArtEl.innerHTML = camp.bannerArts.map(k => STORY_ART[k]).join('');
+      storyCampaignTitleEl.textContent = camp.title;
+      storyCampaignDescEl.textContent = camp.desc;
+      storyCampaignBadgePillEl.className = wonCampaign
+        ? 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--success)] text-white'
+        : 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]';
+      storyCampaignBadgePillEl.textContent = wonCampaign
+        ? `🏆 ${badge.name} Sbloccato!`
+        : `⭐ ${doneInCamp} / ${camp.episodes.length} · Trofeo: ${badge.name}`;
+
+      storyEpisodesGridEl.innerHTML = '';
+      camp.episodes.forEach(ep => {
+        const done = completedStoryEpisodes.has(ep.id);
+        const isPranzo = ep.meal === 'pranzo';
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border-2 ${done ? 'border-[var(--success)]' : 'border-[var(--border)]'} bg-[var(--background)] p-4 flex flex-col justify-between gap-3 transition hover:border-[var(--primary)]`;
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="shrink-0 scale-90 -m-1">${STORY_ART[ep.artKey]}</div>
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${isPranzo ? 'bg-[var(--warning)] text-white' : 'bg-[var(--primary)] text-[var(--primary-foreground)]'}">
+                  ${isPranzo ? '☀️ Pranzo' : '🌙 Cena'}
+                </span>
+                <span class="text-[11px] font-bold text-[var(--muted-foreground)]">Ep. ${ep.num}</span>
+                ${done ? '<span class="text-[11px] font-extrabold text-[var(--success)]">⭐ Fatto!</span>' : ''}
+              </div>
+              <h4 class="text-sm sm:text-base font-black leading-snug">${ep.title}</h4>
+              <p class="text-[11px] font-bold text-[var(--primary)] leading-snug">${ep.recipeName}</p>
+              <p class="text-xs text-[var(--muted-foreground)] leading-snug">
+                <strong>${ep.charName}</strong> · Budget ${formatEuro(ep.budget)} · ${ep.payMode === 'pay' ? 'Paga Esatto' : `Resto da ${formatEuro(ep.paidBill)}`}
+              </p>
+            </div>
+          </div>
+          <button type="button" class="w-full py-2.5 rounded-xl font-extrabold text-sm ${done ? 'bg-[var(--card)] border border-[var(--border)] hover:opacity-90' : 'bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95'} transition cursor-pointer">
+            ${done ? '🔄 Rigiochiamo' : '📝 Fai la Spesa per ' + (isPranzo ? 'il Pranzo!' : 'la Cena!')}
+          </button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          playCoinSound();
+          startStoryEpisode(activeStoryCampaignId, ep.id);
+        });
+        storyEpisodesGridEl.appendChild(card);
+      });
+    }
+
+    function startStoryEpisode(campaignId, episodeId) {
+      activeStoryCampaignId = campaignId;
+      const camp = STORY_CAMPAIGNS[campaignId];
+      const ep = camp.episodes.find(e => e.id === episodeId) || camp.episodes[0];
+      activeStoryEpisode = ep;
+      storySelectedIds = new Set();
+      storyTrayCoins = [];
+      storySolved = false;
+      storySkitIndex = 0;
+
+      const isPranzo = ep.meal === 'pranzo';
+      stMealIconEl.textContent = isPranzo ? '☀️' : '🌙';
+      stTitleEl.textContent = ep.title;
+      stMealPillEl.textContent = isPranzo ? '☀️ Pranzo' : '🌙 Cena';
+      stMealPillEl.className = isPranzo
+        ? 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--warning)] text-white'
+        : 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]';
+      stStepPillEl.textContent = `Episodio ${ep.num} / ${camp.episodes.length}`;
+      stCampaignLabelEl.textContent = camp.title;
+
+      stCharacterArtEl.innerHTML = STORY_ART[ep.artKey];
+      stCharacterNameEl.textContent = ep.charName;
+      stModePillEl.textContent = ep.payMode === 'pay'
+        ? '💶 Paga la Spesa Esatta'
+        : `💵 Paga con ${formatEuro(ep.paidBill)} → Dai il Resto`;
+      stSpeechTextEl.textContent = `«${ep.speech}»`;
+
+      storySpeechScript = `${ep.charName} dice: ${ep.speech}`;
+
+      stDialogueCardEl.classList.remove('hidden');
+      stKitchenPanelEl.classList.remove('hidden');
+      stCounterPanelEl.classList.add('hidden');
+      stResultCardEl.classList.add('hidden');
+      stVictoryBoxEl.classList.add('hidden');
+
+      showScreen('story-stage');
+      renderStoryKitchen();
+      speakText(storySpeechScript);
+    }
+
+    function renderStoryKitchen() {
+      const ep = activeStoryEpisode;
+      if (!ep) return;
+      const picked = ep.menu.filter(item => storySelectedIds.has(item.id));
+      const spent = picked.reduce((sum, it) => sum + it.price, 0);
+      const left = ep.budget - spent;
+      const overBudget = left < 0;
+
+      stBudgetValEl.textContent = formatEuro(ep.budget);
+      stSpentValEl.textContent = formatEuro(spent);
+      stLeftValEl.textContent = formatEuro(left);
+      stLeftValEl.className = `text-lg sm:text-2xl font-black tabular-nums ${overBudget ? 'text-[var(--error)]' : 'text-[var(--success)]'}`;
+
+      // Credible Shopping List Notepad (Lista della Spesa)
+      stRecipeNameEl.textContent = ep.recipeName;
+      stShoppingListEl.innerHTML = '';
+      let metCount = 0;
+      ep.reqs.forEach(req => {
+        const matchedItems = picked.filter(it => it.cat === req.cat);
+        const met = matchedItems.length > 0;
+        if (met) metCount++;
+        const li = document.createElement('li');
+        li.className = met
+          ? 'rounded-xl border border-[var(--success)] bg-[var(--card)] px-3 py-2 flex flex-col gap-0.5 transition'
+          : 'rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 flex flex-col gap-0.5 transition';
+        const chosenText = met
+          ? `<div class="text-[11px] font-extrabold text-[var(--success)] pl-6 leading-snug">Preso: ${matchedItems.map(m => `${m.name.split(' (')[0]} (${formatEuro(m.price)})`).join(', ')}</div>`
+          : `<div class="text-[11px] font-semibold text-[var(--muted-foreground)] pl-6">Da prendere allo scaffale</div>`;
+        li.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-base shrink-0">${met ? '✅' : '⬜'}</span>
+            <span class="text-xs sm:text-sm font-extrabold leading-snug ${met ? 'line-through opacity-75' : ''}">${req.emoji} ${req.label}</span>
+          </div>
+          ${chosenText}
+        `;
+        stShoppingListEl.appendChild(li);
+      });
+
+      const allReqsMet = metCount === ep.reqs.length;
+      stListProgressEl.textContent = allReqsMet
+        ? `✅ Lista completa (${metCount}/${ep.reqs.length})`
+        : `${metCount} / ${ep.reqs.length} presi`;
+      stListProgressEl.className = allReqsMet
+        ? 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--success)] text-white'
+        : 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]';
+
+      // Supermarket Shelf Grid
+      stMenuGridEl.innerHTML = '';
+      const catLabelMap = new Map(ep.reqs.map(r => [r.cat, `${r.emoji} ${r.label.split(' (')[0]}`]));
+      ep.menu.forEach(item => {
+        const selected = storySelectedIds.has(item.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = selected
+          ? 'rounded-2xl border-2 border-[var(--warning)] bg-[var(--card)] p-3 flex flex-col items-center gap-1.5 text-center shadow-sm transition cursor-pointer pop-in'
+          : 'rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] p-3 flex flex-col items-center gap-1.5 text-center hover:border-[var(--primary)] transition cursor-pointer';
+        btn.innerHTML = `
+          <div class="w-full flex items-center justify-between gap-1">
+            <span class="text-[10px] font-extrabold uppercase text-[var(--muted-foreground)] truncate">${catLabelMap.get(item.cat) || item.cat}</span>
+            <span class="text-xs font-extrabold shrink-0">${selected ? '✅' : '➕'}</span>
+          </div>
+          <span class="text-4xl leading-none">${item.emoji}</span>
+          <span class="text-xs sm:text-sm font-extrabold leading-tight">${item.name}</span>
+          <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">${formatEuro(item.price)}</span>
+        `;
+        btn.addEventListener('click', () => {
+          if (storySelectedIds.has(item.id)) {
+            storySelectedIds.delete(item.id);
+            playRemoveSound();
+          } else {
+            storySelectedIds.add(item.id);
+            playCoinSound();
+          }
+          renderStoryKitchen();
+        });
+        stMenuGridEl.appendChild(btn);
+      });
+
+      // Live Shopping Cart preview
+      stSelectedTrayEl.innerHTML = '';
+      if (picked.length === 0) {
+        stSelectedTrayEl.innerHTML = '<span class="text-xs text-[var(--muted-foreground)] font-medium">Il carrello è vuoto: prendi gli ingredienti dalla Lista della Spesa!</span>';
+      } else {
+        picked.forEach(it => {
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)]';
+          chip.textContent = `${it.emoji} ${it.name} (${formatEuro(it.price)})`;
+          stSelectedTrayEl.appendChild(chip);
+        });
+      }
+
+      // Warning & checkout button
+      if (overBudget) {
+        stKitchenWarnEl.textContent = `⚠️ Hai superato il budget della spesa di ${formatEuro(-left)}! Togli un prodotto o scegli l'opzione più conveniente.`;
+        stKitchenWarnEl.classList.remove('hidden');
+      } else {
+        stKitchenWarnEl.classList.add('hidden');
+      }
+
+      stCookBtn.disabled = !(allReqsMet && !overBudget && picked.length > 0);
+    }
+
+    function showStoryFeedback(type, icon, text) {
+      stFeedbackBoxEl.className = 'rounded-xl px-4 py-3 text-sm sm:text-base font-bold border flex items-center gap-2.5';
+      if (type === 'success') stFeedbackBoxEl.classList.add('border-[var(--success)]', 'bg-[var(--background)]');
+      else if (type === 'warning') stFeedbackBoxEl.classList.add('border-[var(--warning)]', 'bg-[var(--background)]');
+      else stFeedbackBoxEl.classList.add('border-[var(--primary)]', 'bg-[var(--background)]');
+      stFeedbackIconEl.textContent = icon;
+      stFeedbackTextEl.textContent = text;
+      stFeedbackBoxEl.classList.remove('hidden');
+    }
+
+    function hideStoryFeedback() {
+      stFeedbackBoxEl.classList.add('hidden');
+    }
+
+    function openStoryCounter() {
+      const ep = activeStoryEpisode;
+      if (!ep) return;
+      const picked = ep.menu.filter(item => storySelectedIds.has(item.id));
+      storyOrderTotalCents = picked.reduce((sum, it) => sum + it.price, 0);
+      storyTrayCoins = [];
+      storySolved = false;
+
+      stOrderDishesEl.textContent = `${ep.recipeName} — ${picked.map(it => `${it.emoji} ${it.name}`).join(' + ')}`;
+
+      if (ep.payMode === 'pay') {
+        storyTargetCents = storyOrderTotalCents;
+        stBillSummaryEl.innerHTML = `
+          <div>
+            <div class="text-xs font-bold text-[var(--muted-foreground)]">Totale della Lista della Spesa</div>
+            <div class="text-2xl font-black tabular-nums text-[var(--primary)]">${formatEuro(storyOrderTotalCents)}</div>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-[var(--muted-foreground)] text-right">
+            Budget: ${formatEuro(ep.budget)} · Risparmiati: <span class="text-[var(--success)] font-black">${formatEuro(ep.budget - storyOrderTotalCents)}</span>
+          </div>
+        `;
+        stCounterPromptEl.textContent = 'Paga il conto esatto della spesa:';
+        stCounterTargetBadgeEl.textContent = `Da pagare: ${formatEuro(storyTargetCents)}`;
+        stCounterTargetBadgeEl.classList.remove('hidden');
+        stCheckBtn.textContent = '✅ Paga e Vai a Tavola!';
+        storySpeechScript = `Lista della spesa completata! Il totale è ${euroToWords(storyOrderTotalCents)}. Metti sul bancone esattamente ${euroToWords(storyTargetCents)} e premi Paga e Vai a Tavola!`;
+      } else {
+        storyTargetCents = ep.paidBill - storyOrderTotalCents;
+        const paidBillBtn = createMoneyButton(ep.paidBill, true);
+        paidBillBtn.disabled = true;
+        paidBillBtn.style.opacity = '1';
+        paidBillBtn.style.filter = 'drop-shadow(0 2px 3px rgba(0,0,0,0.22))';
+        paidBillBtn.style.cursor = 'default';
+
+        stBillSummaryEl.innerHTML = `
+          <div>
+            <div class="text-xs font-bold text-[var(--muted-foreground)]">Totale della Spesa</div>
+            <div class="text-2xl font-black tabular-nums text-[var(--primary)]">${formatEuro(storyOrderTotalCents)}</div>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <div class="text-right">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">${ep.charName} paga con:</div>
+              <div class="text-sm font-black">${formatEuro(ep.paidBill)}</div>
+            </div>
+            <div id="st-paid-bill-slot"></div>
+          </div>
+        `;
+        document.getElementById('st-paid-bill-slot').appendChild(paidBillBtn);
+
+        stCounterPromptEl.textContent = `Prepara il resto esatto per ${ep.charName}:`;
+        stCounterTargetBadgeEl.textContent = `Da ${formatEuro(storyOrderTotalCents)} a ${formatEuro(ep.paidBill)}`;
+        stCounterTargetBadgeEl.classList.remove('hidden');
+        stCheckBtn.textContent = '✅ Dai il Resto e Vai a Tavola!';
+        storySpeechScript = `La spesa costa ${euroToWords(storyOrderTotalCents)} e ${ep.charName} paga con ${euroToWords(ep.paidBill)}. Conta a salire da ${euroToWords(storyOrderTotalCents)} fino a ${euroToWords(ep.paidBill)} per dare il resto esatto!`;
+      }
+
+      storyInitialWallet = generateLimitedWallet(storyTargetCents, ep.wallet);
+      hideStoryFeedback();
+      stKitchenPanelEl.classList.add('hidden');
+      stCounterPanelEl.classList.remove('hidden');
+      renderStoryWallet();
+      renderStoryTray();
+      speakText(storySpeechScript);
+    }
+
+    function getStoryTraySum() {
+      return storyTrayCoins.reduce((a, b) => a + b, 0);
+    }
+
+    function renderStoryWallet() {
+      if (!storyInitialWallet) return;
+      const baseTitle = activeStoryEpisode && activeStoryEpisode.payMode === 'change'
+        ? 'Cassa del Supermercato (prepara il resto)'
+        : 'Il tuo Portafoglio (paga la spesa)';
+      renderLimitedWalletUI(
+        stWalletEl,
+        stWalletTitleEl,
+        baseTitle,
+        storyInitialWallet,
+        storyTrayCoins,
+        storySolved,
+        (cents) => {
+          storyTrayCoins.push(cents);
+          playCoinSound();
+          hideStoryFeedback();
+          renderStoryTray();
+          renderStoryWallet();
+        }
+      );
+    }
+
+    function renderStoryTray() {
+      stTrayEl.innerHTML = '';
+      if (storyTrayCoins.length === 0) {
+        const ph = document.createElement('span');
+        ph.className = 'text-sm text-[var(--muted-foreground)] font-medium text-center';
+        ph.textContent = 'Tocca le monete e le banconote qui sotto per metterle sul bancone 👇';
+        stTrayEl.appendChild(ph);
+      } else {
+        storyTrayCoins.forEach((cents, idx) => {
+          const itemBtn = createMoneyButton(cents, true);
+          itemBtn.title = 'Clicca per togliere';
+          itemBtn.addEventListener('click', () => {
+            if (storySolved) return;
+            storyTrayCoins.splice(idx, 1);
+            playRemoveSound();
+            hideStoryFeedback();
+            renderStoryTray();
+            renderStoryWallet();
+          });
+          stTrayEl.appendChild(itemBtn);
+        });
+      }
+      const sum = getStoryTraySum();
+      stTrayTotalEl.textContent = showRunningTotal ? formatEuro(sum) : '???';
+      stTrayTotalPillEl.classList.toggle('opacity-60', !showRunningTotal);
+    }
+
+    function showStoryHint() {
+      const ep = activeStoryEpisode;
+      if (!ep || storySolved) return;
+      const sum = getStoryTraySum();
+      if (sum < storyTargetCents) {
+        const diff = storyTargetCents - sum;
+        const { counts: remCounts } = getRemainingWallet(storyInitialWallet, storyTrayCoins);
+        const nextCoin = findValidNextCoin(diff, remCounts);
+        if (nextCoin) {
+          if (ep.payMode === 'change') {
+            const currentMark = storyOrderTotalCents + sum;
+            showStoryFeedback('info', '💡', `Trucco del conta a salire: sei a ${formatEuro(currentMark)}, devi arrivare a ${formatEuro(ep.paidBill)}. Aggiungi ${formatEuro(nextCoin)}!`);
+            speakText(`Conta a salire! Sei a ${euroToWords(currentMark)}, devi arrivare a ${euroToWords(ep.paidBill)}. Prova ad aggiungere ${euroToWords(nextCoin)}!`, true);
+          } else {
+            showStoryFeedback('info', '💡', `Manca ancora ${formatEuro(diff)}: prova ad aggiungere ${formatEuro(nextCoin)}!`);
+            speakText(`Manca ancora ${euroToWords(diff)}. Prova ad aggiungere ${euroToWords(nextCoin)}!`, true);
+          }
+        } else {
+          showStoryFeedback('info', '💡', `Con i tagli rimasti non riesci a fare ${formatEuro(diff)} esatti: togli un pezzo dal bancone e cambia combinazione!`);
+          speakText(`Con i tagli rimasti non riesci a fare ${euroToWords(diff)} esatti. Togli una moneta dal bancone e cambia combinazione!`, true);
+        }
+      } else if (sum > storyTargetCents) {
+        const extra = sum - storyTargetCents;
+        showStoryFeedback('info', '💡', `Hai messo ${formatEuro(extra)} di troppo! Clicca su una moneta o banconota sul bancone per toglierla.`);
+        speakText(`Hai messo ${euroToWords(extra)} di troppo! Tocca un pezzo sul bancone per toglierlo.`, true);
+      }
+    }
+
+    function checkStoryCounter() {
+      if (storySolved || !activeStoryEpisode) return;
+      const sum = getStoryTraySum();
+      if (sum === storyTargetCents) {
+        storySolved = true;
+        playSuccessSound();
+        completeStoryEpisode();
+      } else {
+        playTryAgainSound();
+        stTrayEl.classList.remove('shake');
+        void stTrayEl.offsetWidth;
+        stTrayEl.classList.add('shake');
+        if (sum === 0) {
+          showStoryFeedback('warning', '👇', 'Il bancone è vuoto! Tocca le monete o le banconote qui sotto.');
+          speakText('Il bancone è vuoto! Tocca le monete o le banconote qui sotto.');
+        } else if (sum < storyTargetCents) {
+          const diff = storyTargetCents - sum;
+          showStoryFeedback('warning', '➕', showRunningTotal
+            ? `Hai messo ${formatEuro(sum)}: manca ancora ${formatEuro(diff)}!`
+            : 'Manca ancora qualcosa! Prova ad aggiungere una moneta o una banconota.');
+          speakText(showRunningTotal
+            ? `Hai messo ${euroToWords(sum)}, manca ancora ${euroToWords(diff)}.`
+            : 'Manca ancora qualcosa! Aggiungi una moneta o una banconota.');
+        } else {
+          const diff = sum - storyTargetCents;
+          showStoryFeedback('warning', '➖', showRunningTotal
+            ? `Hai messo ${formatEuro(sum)}, è troppo! Togli ${formatEuro(diff)} cliccando sul bancone.`
+            : 'Hai messo troppo! Clicca su una moneta o banconota sul bancone per toglierla.');
+          speakText(showRunningTotal
+            ? `Hai messo ${euroToWords(sum)}, è troppo! Togli ${euroToWords(diff)}.`
+            : 'Hai messo troppo! Tocca una moneta sul bancone per toglierla.');
+        }
+      }
+    }
+
+    function renderStorySkitBeat(speakNow = true) {
+      const ep = activeStoryEpisode;
+      if (!ep || !ep.skit || ep.skit.length === 0) return;
+      const beats = ep.skit;
+      const beat = beats[storySkitIndex] || beats[0];
+      const isLast = storySkitIndex >= beats.length - 1;
+
+      stSkitStageEl.setAttribute('style', SKIT_BACKDROPS[ep.skitBackdrop] || SKIT_BACKDROPS.kitchenDay);
+      stSkitStepBadgeEl.textContent = `Scena ${storySkitIndex + 1} / ${beats.length}`;
+
+      stSkitDotsEl.innerHTML = '';
+      beats.forEach((_, i) => {
+        const dot = document.createElement('span');
+        dot.className = i === storySkitIndex
+          ? 'w-3 h-3 rounded-full bg-[var(--warning)] inline-block transition'
+          : (i < storySkitIndex
+            ? 'w-2.5 h-2.5 rounded-full bg-[var(--success)] inline-block transition'
+            : 'w-2.5 h-2.5 rounded-full bg-[var(--border)] inline-block transition');
+        stSkitDotsEl.appendChild(dot);
+      });
+
+      stSkitActorArtEl.className = beat.anim || 'skit-bounce';
+      stSkitActorArtEl.innerHTML = STORY_ART[beat.artKey] || STORY_ART[ep.artKey];
+      stSkitSpeakerPillEl.textContent = beat.speaker;
+      stSkitPropEmojiEl.textContent = beat.propEmoji || '🍽️';
+      stSkitDishLabelEl.textContent = ep.recipeName;
+
+      stSkitBubbleEl.classList.remove('pop-in');
+      void stSkitBubbleEl.offsetWidth;
+      stSkitBubbleEl.classList.add('pop-in');
+      stSkitActionEl.textContent = beat.action;
+      stSkitLineEl.textContent = beat.line;
+
+      const cleanLine = beat.line.replace(/[«»]/g, '');
+      storySpeechScript = `${beat.action} ${beat.speaker} dice: ${cleanLine}`;
+
+      if (isLast) {
+        stSkitNextBtn.classList.add('hidden');
+        stSkitReplayBtn.classList.remove('hidden');
+        revealStoryVictoryBox();
+      } else {
+        stSkitNextBtn.classList.remove('hidden');
+        stSkitNextBtn.textContent = storySkitIndex === beats.length - 2
+          ? '🎬 Finale della Scenetta!'
+          : '▶️ Continua Scenetta';
+        stSkitReplayBtn.classList.add('hidden');
+      }
+
+      if (speakNow) {
+        const extraVictory = (isLast && storySkitNewBadge)
+          ? ` Evviva! Hai completato tutta la storia e sbloccato il trofeo ${storySkitNewBadge.name}!`
+          : '';
+        speakText(`${storySpeechScript}${extraVictory}`);
+      }
+    }
+
+    function revealStoryVictoryBox() {
+      const camp = STORY_CAMPAIGNS[activeStoryCampaignId];
+      const ep = activeStoryEpisode;
+      if (!camp || !ep) return;
+
+      const idx = camp.episodes.findIndex(e => e.id === ep.id);
+      const nextEp = idx >= 0 && idx + 1 < camp.episodes.length ? camp.episodes[idx + 1] : null;
+
+      if (storySkitCampaignWon) {
+        const badge = ALL_BADGES.find(b => b.id === camp.badgeId);
+        stResultPillEl.textContent = `🏆 Trofeo ${badge.name} Sbloccato!`;
+        stResultTitleEl.textContent = `Avventura "${camp.title}" Completata!`;
+        playVictoryFanfare();
+        launchConfetti();
+      } else {
+        stResultPillEl.textContent = `⭐ Episodio ${ep.num} di ${camp.episodes.length} Completato!`;
+        stResultTitleEl.textContent = ep.meal === 'pranzo' ? 'Pranzo Servito!' : 'Cena Servita!';
+        launchConfetti();
+      }
+
+      stResultSummaryEl.textContent = ep.payMode === 'pay'
+        ? `Hai completato la Lista della Spesa spendendo ${formatEuro(storyOrderTotalCents)} su ${formatEuro(ep.budget)} di budget!`
+        : `Spesa da ${formatEuro(storyOrderTotalCents)} pagata con ${formatEuro(ep.paidBill)}: hai dato il resto esatto di ${formatEuro(storyTargetCents)}!`;
+
+      if (nextEp) {
+        stNextEpBtn.classList.remove('hidden');
+        stNextEpBtn.textContent = `➡️ Prossimo: ${nextEp.meal === 'pranzo' ? '☀️' : '🌙'} ${nextEp.title}`;
+      } else {
+        stNextEpBtn.classList.add('hidden');
+      }
+
+      stVictoryBoxEl.classList.remove('hidden');
+    }
+
+    function completeStoryEpisode() {
+      const camp = STORY_CAMPAIGNS[activeStoryCampaignId];
+      const ep = activeStoryEpisode;
+      saveStoryEpisodeDone(ep.id);
+
+      storySkitCampaignWon = camp.episodes.every(e => completedStoryEpisodes.has(e.id));
+      storySkitNewBadge = null;
+      if (storySkitCampaignWon) {
+        if (!unlockedBadges.has(camp.badgeId)) {
+          storySkitNewBadge = ALL_BADGES.find(b => b.id === camp.badgeId);
+        }
+        unlockBadge(camp.badgeId);
+      }
+
+      stDialogueCardEl.classList.add('hidden');
+      stKitchenPanelEl.classList.add('hidden');
+      stCounterPanelEl.classList.add('hidden');
+      stResultCardEl.classList.remove('hidden');
+      stVictoryBoxEl.classList.add('hidden');
+
+      storySkitIndex = 0;
+      renderStorySkitBeat(true);
+    }
+
     // ---- Context-Aware Voice Tutorial ----
     function speakCurrentTutorial() {
       if (currentScreen === 'home') {
-        speakText('Benvenuto al Negozietto degli Euro! Scegli Allenamento per esercitarti sui 3 livelli, oppure Modalità Missioni per affrontare sfide Junior e Pro e sbloccare i 6 trofei!', true);
+        speakText('Benvenuto al Negozietto degli Euro! Scegli Allenamento, Modalità Missioni oppure la nuova Modalità Storia per preparare pranzi e cene ai personaggi di Oggy e i Maledetti Scarafaggi e di Zig e Sharko!', true);
       } else if (currentScreen === 'missions-hub') {
         speakText('Qui trovi le 3 Missioni speciali! Puoi scegliere tra Junior, per 7 e 9 anni, oppure Pro, per 10 e 12 anni. Tocca una missione per iniziare e vincere il trofeo!', true);
       } else if (currentScreen === 'mission-stage') {
         speakText(missionSpeechScript || 'Segui le istruzioni della missione e usa le monete e le banconote per completarla!', true);
+      } else if (currentScreen === 'story-hub') {
+        speakText('Benvenuto nella Modalità Storia! Scegli tra Oggy e i Maledetti Scarafaggi oppure Zig e Sharko, poi tocca un episodio per preparare il pranzo o la cena!', true);
+      } else if (currentScreen === 'story-stage') {
+        speakText(storySpeechScript || 'Scegli i piatti rispettando il budget, poi usa le monete e le banconote per pagare o dare il resto!', true);
       } else {
         const tutorials = {
           1: 'Nel livello 1 sei il cliente. Scegli in vetrina il giocattolo o la merenda che ti piace di più, poi metti sul bancone la somma esatta e premi Paga!',
@@ -2315,6 +4083,79 @@
       speakText('Benvenuto nelle Missioni! Scegli Junior oppure Pro e tocca una missione per iniziare!');
     });
 
+    document.getElementById('go-story-btn').addEventListener('click', () => {
+      playCoinSound();
+      showScreen('story-hub');
+      speakText('Benvenuto nella Modalità Storia! Scegli tra Oggy e i Maledetti Scarafaggi oppure Zig e Sharko, e prepara i loro pranzi e le loro cene!');
+    });
+
+    // Story Mode Listeners
+    storyTabOggyBtn.addEventListener('click', () => {
+      activeStoryCampaignId = 'oggy';
+      playCoinSound();
+      renderStoryHub();
+    });
+    storyTabZigBtn.addEventListener('click', () => {
+      activeStoryCampaignId = 'zig';
+      playCoinSound();
+      renderStoryHub();
+    });
+    document.getElementById('st-back-btn').addEventListener('click', () => showScreen('story-hub'));
+    document.getElementById('st-speak-btn').addEventListener('click', () => speakText(storySpeechScript, true));
+    stCookBtn.addEventListener('click', () => {
+      if (stCookBtn.disabled) return;
+      playCoinSound();
+      openStoryCounter();
+    });
+    document.getElementById('st-edit-menu-btn').addEventListener('click', () => {
+      if (storySolved) return;
+      playRemoveSound();
+      stCounterPanelEl.classList.add('hidden');
+      stKitchenPanelEl.classList.remove('hidden');
+      renderStoryKitchen();
+    });
+    document.getElementById('st-clear-btn').addEventListener('click', () => {
+      if (storySolved || storyTrayCoins.length === 0) return;
+      storyTrayCoins = [];
+      playRemoveSound();
+      hideStoryFeedback();
+      renderStoryTray();
+      renderStoryWallet();
+    });
+    document.getElementById('st-hint-btn').addEventListener('click', showStoryHint);
+    stCheckBtn.addEventListener('click', checkStoryCounter);
+    stSkitSpeakBtn.addEventListener('click', () => speakText(storySpeechScript, true));
+    stSkitNextBtn.addEventListener('click', () => {
+      if (!activeStoryEpisode || !activeStoryEpisode.skit) return;
+      if (storySkitIndex + 1 < activeStoryEpisode.skit.length) {
+        storySkitIndex++;
+        playCoinSound();
+        renderStorySkitBeat(true);
+      }
+    });
+    stSkitReplayBtn.addEventListener('click', () => {
+      if (!activeStoryEpisode || !activeStoryEpisode.skit) return;
+      storySkitIndex = 0;
+      playCoinSound();
+      renderStorySkitBeat(true);
+    });
+    document.getElementById('st-replay-btn').addEventListener('click', () => {
+      if (activeStoryEpisode) {
+        playCoinSound();
+        startStoryEpisode(activeStoryCampaignId, activeStoryEpisode.id);
+      }
+    });
+    stNextEpBtn.addEventListener('click', () => {
+      if (!activeStoryEpisode) return;
+      const camp = STORY_CAMPAIGNS[activeStoryCampaignId];
+      const idx = camp.episodes.findIndex(e => e.id === activeStoryEpisode.id);
+      if (idx >= 0 && idx + 1 < camp.episodes.length) {
+        playCoinSound();
+        startStoryEpisode(activeStoryCampaignId, camp.episodes[idx + 1].id);
+      }
+    });
+    document.getElementById('st-to-hub-btn').addEventListener('click', () => showScreen('story-hub'));
+
     resetBadgesBtn.addEventListener('click', () => {
       unlockedBadges = new Set();
       try { localStorage.removeItem(BADGE_STORAGE_KEY); } catch (_) {}
@@ -2384,6 +4225,8 @@
       renderWallet();
       renderMissionTray();
       renderMissionWallet();
+      renderStoryTray();
+      renderStoryWallet();
     });
 
     document.getElementById('download-btn').addEventListener('click', () => {
