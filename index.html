@@ -1004,23 +1004,34 @@
             </div>
           </div>
 
-          <!-- Comic Stage -->
-          <div id="st-skit-stage" class="rounded-2xl border-2 border-[var(--border)] p-4 sm:p-5 space-y-4 transition-all">
-            <div class="flex items-center justify-center gap-4 sm:gap-7 flex-wrap">
-              <div id="st-skit-actor-wrap" class="flex flex-col items-center gap-1">
-                <div id="st-skit-actor-art"></div>
-                <span id="st-skit-speaker-pill" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] shadow-sm"></span>
-              </div>
-              <div class="flex flex-col items-center justify-center gap-1 bg-[var(--card)]/90 border border-[var(--border)] rounded-2xl px-4 py-2.5 shadow-sm">
-                <span id="st-skit-prop-emoji" class="text-4xl sm:text-5xl leading-none">🍽️</span>
-                <span id="st-skit-dish-label" class="text-[11px] font-extrabold text-[var(--muted-foreground)] text-center max-w-[150px] leading-tight"></span>
-              </div>
+          <!-- Comic Stage (16:9 Cartoon Cinema + Animated Dialogue) -->
+          <div id="st-skit-stage" class="rounded-2xl border-2 border-[var(--border)] p-3.5 sm:p-4 space-y-3.5 transition-all">
+            <!-- 16:9 Illustrated Cartoon Frame / External Google Flow Video Player -->
+            <div id="st-skit-media-wrap" class="relative w-full aspect-video rounded-xl overflow-hidden border-2 border-[var(--border)] bg-slate-900 shadow-sm">
+              <img id="st-skit-poster" src="" alt="Scena del cartone animato"
+                class="w-full h-full object-cover transition-transform duration-700 ease-out" />
+              <video id="st-skit-video" controls playsinline preload="metadata"
+                class="hidden w-full h-full object-cover bg-black"></video>
+              <span id="st-skit-media-badge"
+                class="absolute top-2.5 left-2.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-black/70 text-white backdrop-blur-sm">
+                🎨 Scena Illustrata
+              </span>
             </div>
 
-            <!-- Action Narration + Speech Bubble -->
-            <div class="rounded-2xl bg-[var(--card)] border-2 border-[var(--border)] p-3.5 sm:p-4 space-y-2 shadow-sm text-center sm:text-left pop-in" id="st-skit-bubble">
-              <p id="st-skit-action" class="text-xs sm:text-sm italic font-semibold text-[var(--muted-foreground)]"></p>
-              <p id="st-skit-line" class="text-sm sm:text-base font-extrabold leading-snug"></p>
+            <!-- Action Narration + Speech Bubble with Animated Speaker Portrait -->
+            <div class="rounded-2xl bg-[var(--card)] border-2 border-[var(--border)] p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row items-center gap-3.5 pop-in" id="st-skit-bubble">
+              <div id="st-skit-actor-wrap" class="shrink-0 flex flex-col items-center gap-1">
+                <div id="st-skit-actor-art"></div>
+                <span id="st-skit-speaker-pill" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] shadow-sm"></span>
+              </div>
+              <div class="flex-1 space-y-1.5 text-center sm:text-left">
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+                  <span id="st-skit-prop-emoji" class="text-xl leading-none">🍽️</span>
+                  <span id="st-skit-dish-label" class="text-xs font-extrabold text-[var(--primary)]"></span>
+                </div>
+                <p id="st-skit-action" class="text-xs sm:text-sm italic font-semibold text-[var(--muted-foreground)]"></p>
+                <p id="st-skit-line" class="text-sm sm:text-base font-extrabold leading-snug"></p>
+              </div>
             </div>
           </div>
 
@@ -1406,6 +1417,7 @@
     function showScreen(screen) {
       currentScreen = screen;
       stopSpeech();
+      if (screen !== 'story-stage' && typeof stopStorySkitVideo === 'function') stopStorySkitVideo();
       homeScreenEl.classList.toggle('hidden', screen !== 'home');
       trainingViewEl.classList.toggle('hidden', screen !== 'training');
       missionsHubEl.classList.toggle('hidden', screen !== 'missions-hub');
@@ -3451,6 +3463,9 @@
 
     const stResultCardEl = document.getElementById('st-result-card');
     const stSkitStageEl = document.getElementById('st-skit-stage');
+    const stSkitPosterEl = document.getElementById('st-skit-poster');
+    const stSkitVideoEl = document.getElementById('st-skit-video');
+    const stSkitMediaBadgeEl = document.getElementById('st-skit-media-badge');
     const stSkitDotsEl = document.getElementById('st-skit-dots');
     const stSkitStepBadgeEl = document.getElementById('st-skit-step-badge');
     const stSkitActorArtEl = document.getElementById('st-skit-actor-art');
@@ -3463,6 +3478,10 @@
     const stSkitSpeakBtn = document.getElementById('st-skit-speak-btn');
     const stSkitReplayBtn = document.getElementById('st-skit-replay-btn');
     const stSkitNextBtn = document.getElementById('st-skit-next-btn');
+
+    // Add episode IDs here once external Google Flow clips (assets/videos/<id>.mp4) are imported
+    const STORY_VIDEO_READY = new Set([]);
+    let storyVideoActive = false;
 
     const stVictoryBoxEl = document.getElementById('st-victory-box');
     const stResultPillEl = document.getElementById('st-result-pill');
@@ -3878,6 +3897,48 @@
       }
     }
 
+    function stopStorySkitVideo() {
+      storyVideoActive = false;
+      if (stSkitVideoEl) {
+        try {
+          stSkitVideoEl.pause();
+          stSkitVideoEl.currentTime = 0;
+        } catch (_) {}
+      }
+    }
+
+    function setupStorySkitMedia(ep) {
+      stopStorySkitVideo();
+      const posterPath = `assets/story/${ep.id}.webp`;
+      const videoPath = `assets/videos/${ep.id}.mp4`;
+
+      stSkitPosterEl.src = posterPath;
+      stSkitPosterEl.alt = `${ep.title} — ${ep.charName}`;
+      stSkitPosterEl.style.transform = 'scale(1) translate(0%, 0%)';
+
+      const fallbackToPoster = () => {
+        storyVideoActive = false;
+        stSkitVideoEl.classList.add('hidden');
+        stSkitPosterEl.classList.remove('hidden');
+        stSkitMediaBadgeEl.textContent = '🎨 Scena Illustrata · 16:9';
+      };
+
+      if (STORY_VIDEO_READY.has(ep.id)) {
+        stSkitVideoEl.poster = posterPath;
+        stSkitVideoEl.onerror = fallbackToPoster;
+        stSkitVideoEl.src = videoPath;
+        stSkitVideoEl.load();
+        stSkitPosterEl.classList.add('hidden');
+        stSkitVideoEl.classList.remove('hidden');
+        stSkitMediaBadgeEl.textContent = '🎬 Video con Audio Nativo';
+        storyVideoActive = true;
+        stSkitVideoEl.play().catch(() => {});
+      } else {
+        stSkitVideoEl.removeAttribute('src');
+        fallbackToPoster();
+      }
+    }
+
     function renderStorySkitBeat(speakNow = true) {
       const ep = activeStoryEpisode;
       if (!ep || !ep.skit || ep.skit.length === 0) return;
@@ -3887,6 +3948,16 @@
 
       stSkitStageEl.setAttribute('style', SKIT_BACKDROPS[ep.skitBackdrop] || SKIT_BACKDROPS.kitchenDay);
       stSkitStepBadgeEl.textContent = `Scena ${storySkitIndex + 1} / ${beats.length}`;
+
+      // Subtle cinematic camera pan/zoom across beats on the 16:9 cartoon scene
+      if (!storyVideoActive) {
+        const camFrames = [
+          'scale(1.0) translate(0%, 0%)',
+          'scale(1.08) translate(-2%, -1%)',
+          'scale(1.05) translate(1.8%, -0.5%)',
+        ];
+        stSkitPosterEl.style.transform = camFrames[storySkitIndex % camFrames.length];
+      }
 
       stSkitDotsEl.innerHTML = '';
       beats.forEach((_, i) => {
@@ -3926,7 +3997,8 @@
         stSkitReplayBtn.classList.add('hidden');
       }
 
-      if (speakNow) {
+      // Skip browser TTS auto-speak when native Google Flow video audio is actively playing
+      if (speakNow && !storyVideoActive) {
         const extraVictory = (isLast && storySkitNewBadge)
           ? ` Evviva! Hai completato tutta la storia e sbloccato il trofeo ${storySkitNewBadge.name}!`
           : '';
@@ -3988,6 +4060,7 @@
       stResultCardEl.classList.remove('hidden');
       stVictoryBoxEl.classList.add('hidden');
 
+      setupStorySkitMedia(ep);
       storySkitIndex = 0;
       renderStorySkitBeat(true);
     }
@@ -4137,6 +4210,12 @@
       if (!activeStoryEpisode || !activeStoryEpisode.skit) return;
       storySkitIndex = 0;
       playCoinSound();
+      if (storyVideoActive && stSkitVideoEl) {
+        try {
+          stSkitVideoEl.currentTime = 0;
+          stSkitVideoEl.play().catch(() => {});
+        } catch (_) {}
+      }
       renderStorySkitBeat(true);
     });
     document.getElementById('st-replay-btn').addEventListener('click', () => {
