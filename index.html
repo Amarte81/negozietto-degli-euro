@@ -76,35 +76,6 @@
       cursor: not-allowed;
       transform: none !important;
     }
-    .wallet-slot {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px;
-    }
-    .qty-badge {
-      position: absolute;
-      top: -4px;
-      right: -4px;
-      min-width: 24px;
-      height: 22px;
-      padding: 0 6px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 900;
-      line-height: 22px;
-      text-align: center;
-      background: var(--primary);
-      color: var(--primary-foreground);
-      border: 2px solid var(--background);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
-      pointer-events: none;
-    }
-    .qty-badge.is-empty {
-      background: var(--muted-foreground);
-      opacity: 0.65;
-    }
 
     /* Proportional real-life Euro coin sizes */
     .coin-10  { width: 54px; height: 54px; }
@@ -1021,27 +992,28 @@
         : `${baseTitle} (quantità limitata)`;
 
       containerEl.innerHTML = '';
+      let renderedCount = 0;
       initialWallet.denoms.forEach(cents => {
         const left = remCounts.get(cents) || 0;
-        const slot = document.createElement('div');
-        slot.className = 'wallet-slot';
-
-        const btn = createMoneyButton(cents, false);
-        btn.disabled = left <= 0 || isSolved;
-        btn.setAttribute('aria-label', left > 0 ? `Aggiungi ${formatShort(cents)} (${left} disponibili)` : `${formatShort(cents)} esaurito`);
-        btn.addEventListener('click', () => {
-          if (isSolved || left <= 0) return;
-          onPickCoin(cents);
-        });
-
-        const badge = document.createElement('span');
-        badge.className = `qty-badge ${left <= 0 ? 'is-empty' : ''}`;
-        badge.textContent = left > 0 ? `×${left}` : '0';
-
-        slot.appendChild(btn);
-        slot.appendChild(badge);
-        containerEl.appendChild(slot);
+        for (let i = 0; i < left; i++) {
+          const btn = createMoneyButton(cents, false);
+          btn.disabled = isSolved;
+          btn.setAttribute('aria-label', `Aggiungi ${formatShort(cents)}`);
+          btn.addEventListener('click', () => {
+            if (isSolved) return;
+            onPickCoin(cents);
+          });
+          containerEl.appendChild(btn);
+          renderedCount++;
+        }
       });
+
+      if (renderedCount === 0) {
+        const emptyMsg = document.createElement('span');
+        emptyMsg.className = 'text-sm text-[var(--muted-foreground)] font-semibold py-2';
+        emptyMsg.textContent = '👛 Portafoglio vuoto — tutte le monete e banconote sono sul bancone!';
+        containerEl.appendChild(emptyMsg);
+      }
     }
 
     // ---- Persistent Badges (localStorage) ----
