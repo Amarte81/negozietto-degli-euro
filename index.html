@@ -26,6 +26,15 @@
     .shake { animation: gentleShake 0.38s ease-in-out; }
     .bounce-slow { animation: celebrateBounce 1.2s ease-in-out infinite; }
 
+    button, canvas {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    canvas {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
     /* Original Euro coins & banknotes */
     .money-btn {
       display: inline-flex;
@@ -35,16 +44,19 @@
       border: 0;
       background: transparent;
       user-select: none;
+      -webkit-user-select: none;
       cursor: pointer;
       transition: transform 0.14s ease, filter 0.14s ease;
       filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.28));
     }
-    .money-btn:hover {
-      transform: translateY(-3px) scale(1.05);
-      filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.32));
+    @media (hover: hover) {
+      .money-btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.32));
+      }
     }
     .money-btn:active {
-      transform: translateY(1px) scale(0.96);
+      transform: translateY(1px) scale(0.95);
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
     }
     .money-btn img {
@@ -2505,32 +2517,38 @@
 
       getCanvasCoords(e) {
         const rect = this.canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const pt = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
         return {
-          x: ((clientX - rect.left) / rect.width) * this.W,
-          y: ((clientY - rect.top) / rect.height) * this.H,
+          x: ((pt.clientX - rect.left) / rect.width) * this.W,
+          y: ((pt.clientY - rect.top) / rect.height) * this.H,
         };
       }
 
-      hitTest(mx, my) {
-        // 1. Check floating product badges on shelves
+      hitTest(mx, my, isTouch = false) {
+        // 1. Check floating product badges + price pills (generous finger radius on touch)
+        const itemRadius = isTouch ? 44 : 36;
         const positions = this.getItemScreenPositions();
+        let bestItem = null;
+        let bestDist = itemRadius;
         for (const pos of positions) {
-          const dx = mx - pos.x;
-          const dy = my - pos.y;
-          if (dx * dx + dy * dy <= 34 * 34) {
-            return { type: 'item', pos };
+          // Center slightly lowered (+6) to cover both emoji badge and price pill below it
+          const d = Math.hypot(mx - pos.x, my - (pos.y + 6));
+          if (d <= bestDist) {
+            bestDist = d;
+            bestItem = pos;
           }
         }
+        if (bestItem) return { type: 'item', pos: bestItem };
+
         // 2. Check cash register counter
         const cp = this.getCheckoutHitPos();
         const tile = this.screenToTile(mx, my);
-        if (Math.hypot(mx - cp.x, my - cp.y) <= 50 ||
+        const counterRadius = isTouch ? 60 : 50;
+        if (Math.hypot(mx - cp.x, my - cp.y) <= counterRadius ||
             (tile && tile.col >= this.counter.col0 && tile.col < this.counter.col1 && tile.row >= this.counter.row0 && tile.row < this.counter.row1)) {
           return { type: 'checkout' };
         }
-        // 3. Check if clicked directly on a shelf tile -> select that slot's item!
+        // 3. Check if tapped directly on a shelf tile -> select that slot's item!
         if (tile) {
           const onSlot = positions.find(p => p.slot.col === tile.col && p.slot.row === tile.row);
           if (onSlot) return { type: 'item', pos: onSlot };
@@ -2582,23 +2600,53 @@
       }
 
       bindEvents() {
-        this.canvas.addEventListener('mousemove', (e) => {
+        let downInfo = null;
+
+        this.canvas.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
           const { x, y } = this.getCanvasCoords(e);
-          const hit = this.hitTest(x, y);
+          const hit = this.hitTest(x, y, false);
           this.hoverIndex = hit && hit.type === 'item' ? hit.pos.idx : -1;
           this.hoverCheckout = !!(hit && hit.type === 'checkout' && this.mode === 'party' && this.checkoutReady);
           this.hoverTile = hit && hit.type === 'tile' ? hit.tile : null;
           this.canvas.style.cursor = (this.hoverIndex !== -1 || this.hoverCheckout || this.hoverTile) ? 'pointer' : 'default';
         });
-        this.canvas.addEventListener('mouseleave', () => {
+
+        const clearHover = () => {
           this.hoverIndex = -1;
           this.hoverCheckout = false;
           this.hoverTile = null;
+        };
+        this.canvas.addEventListener('pointerleave', clearHover);
+        this.canvas.addEventListener('pointercancel', () => {
+          downInfo = null;
+          clearHover();
         });
-        this.canvas.addEventListener('click', (e) => {
+
+        this.canvas.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          getAudioCtx(); // Unlock Web Audio immediately on first touch (iOS/Android)
+          downInfo = {
+            id: e.pointerId,
+            clientX: e.clientX,
+            clientY: e.clientY,
+            isTouch: e.pointerType !== 'mouse',
+          };
+        });
+
+        this.canvas.addEventListener('pointerup', (e) => {
+          if (!downInfo || downInfo.id !== e.pointerId) return;
+          const moved = Math.hypot(e.clientX - downInfo.clientX, e.clientY - downInfo.clientY);
+          const isTouch = downInfo.isTouch;
+          downInfo = null;
+          // Ignore if user was scrolling/dragging the page on mobile
+          if (moved > 18) return;
+
           const { x, y } = this.getCanvasCoords(e);
-          const hit = this.hitTest(x, y);
+          const hit = this.hitTest(x, y, isTouch);
+          if (isTouch) clearHover();
           if (!hit) return;
+
           if (hit.type === 'item') this.handleSelectItem(hit.pos);
           else if (hit.type === 'checkout') this.handleSelectCheckout();
           else if (hit.type === 'tile' && !this.busy) {
