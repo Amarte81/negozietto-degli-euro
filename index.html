@@ -434,8 +434,13 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <span id="gp-combo-pill" class="hidden text-xs font-black px-2 py-0.5 rounded-full bg-orange-500 text-white">🔥×2</span>
+        <button id="gp-story-help-btn" type="button"
+          class="hidden toy-btn toy-btn-purple text-xs font-extrabold px-2.5 py-1 rounded-full cursor-pointer flex items-center gap-1"
+          title="Mostra le istruzioni complete dell'episodio">
+          ❓ <span class="hidden sm:inline">Istruzioni</span>
+        </button>
         <button id="gp-stars-btn" type="button"
           class="toy-btn toy-btn-amber text-xs font-black px-2.5 py-1 rounded-full cursor-pointer tabular-nums flex items-center gap-1"
           title="Apri Negozio Premi">
@@ -1353,69 +1358,78 @@
         </div>
       </div>
 
-      <!-- Character Dialogue Compact Strip -->
-      <div id="st-dialogue-card" class="toy-card rounded-2xl px-3 py-2 flex items-center gap-2.5 shrink-0">
-        <div id="st-character-art" class="shrink-0 flex items-center justify-center scale-75 sm:scale-90 -my-2"></div>
+      <!-- Character Dialogue Compact Strip (clickable to reopen full speech & instructions!) -->
+      <div id="st-dialogue-card" role="button" tabindex="0" title="Tocca per aprire le istruzioni complete"
+        class="toy-card rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex items-center gap-2 sm:gap-2.5 shrink-0 cursor-pointer hover:border-[var(--primary)] transition">
+        <div id="st-character-art" class="shrink-0 flex items-center justify-center scale-[0.65] sm:scale-90 -my-3.5 sm:-my-2.5"></div>
         <div class="flex-1 min-w-0">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span id="st-character-name" class="text-xs sm:text-sm font-black text-[var(--primary)]"></span>
-            <span id="st-mode-pill" class="text-[10px] sm:text-xs font-bold px-2 py-0.2 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+          <div class="flex items-start justify-between gap-1.5">
+            <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 min-w-0 overflow-hidden">
+              <span id="st-character-name" class="text-xs sm:text-sm font-black text-[var(--primary)] truncate"></span>
+              <span id="st-mode-pill" class="text-[10px] sm:text-xs font-extrabold px-2 py-0.2 rounded-full bg-amber-100 border border-amber-300 text-amber-950 truncate max-w-full"></span>
+            </div>
+            <span class="toy-btn toy-btn-purple text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">
+              ❓ Leggi
+            </span>
           </div>
-          <p id="st-speech-text" class="text-xs sm:text-sm font-bold leading-tight line-clamp-2"></p>
+          <p id="st-speech-text" class="text-[11px] sm:text-sm font-bold text-slate-800 leading-tight sm:leading-snug line-clamp-1 sm:line-clamp-3 mt-0.5"></p>
         </div>
       </div>
 
       <!-- PHASE 1: LISTA DELLA SPESA & SUPERMERCATO (Adaptive 2-Column 16:9 / Compact 9:16 Zero-Scroll) -->
-      <div id="st-kitchen-panel" class="hidden toy-card rounded-3xl p-2.5 sm:p-4 flex-1 min-h-0 flex flex-col overflow-hidden">
+      <div id="st-kitchen-panel" class="hidden toy-card rounded-3xl p-2 sm:p-4 flex-1 min-h-0 flex flex-col overflow-hidden">
         <div class="gp-split">
           <!-- Left / Top: Budget + Lista della Spesa Notepad + Checkout CTA -->
-          <div class="flex flex-col justify-between gap-2 shrink-0 min-h-0">
-            <div class="grid grid-cols-3 gap-1.5">
-              <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-1.5 sm:p-2 text-center">
-                <div class="text-[10px] font-bold text-[var(--muted-foreground)]">Budget</div>
-                <div id="st-budget-val" class="text-sm sm:text-lg font-black tabular-nums text-[var(--primary)]">12 €</div>
+          <div class="flex flex-col justify-between gap-1 sm:gap-2 shrink-0 min-h-0">
+            <div class="grid grid-cols-3 gap-1 sm:gap-1.5">
+              <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] px-1.5 py-1 sm:p-2 text-center">
+                <div class="text-[10px] font-bold text-[var(--muted-foreground)] leading-none">Budget</div>
+                <div id="st-budget-val" class="text-xs sm:text-lg font-black tabular-nums text-[var(--primary)] leading-tight">12 €</div>
               </div>
-              <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-1.5 sm:p-2 text-center">
-                <div class="text-[10px] font-bold text-[var(--muted-foreground)]">Carrello</div>
-                <div id="st-spent-val" class="text-sm sm:text-lg font-black tabular-nums">0 €</div>
+              <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] px-1.5 py-1 sm:p-2 text-center">
+                <div class="text-[10px] font-bold text-[var(--muted-foreground)] leading-none">Carrello</div>
+                <div id="st-spent-val" class="text-xs sm:text-lg font-black tabular-nums leading-tight">0 €</div>
               </div>
-              <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-1.5 sm:p-2 text-center">
-                <div class="text-[10px] font-bold text-[var(--muted-foreground)]">Restano</div>
-                <div id="st-left-val" class="text-sm sm:text-lg font-black tabular-nums text-[var(--success)]">12 €</div>
+              <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] px-1.5 py-1 sm:p-2 text-center">
+                <div class="text-[10px] font-bold text-[var(--muted-foreground)] leading-none">Restano</div>
+                <div id="st-left-val" class="text-xs sm:text-lg font-black tabular-nums text-[var(--success)] leading-tight">12 €</div>
               </div>
             </div>
 
-            <!-- Credible Shopping List Notepad (Lista della Spesa) -->
-            <div class="rounded-2xl border-2 border-dashed border-[var(--warning)] bg-[var(--background)] p-2.5 space-y-1.5">
-              <div class="flex items-center justify-between gap-1.5 border-b border-[var(--border)] pb-1">
+            <!-- Credible Shopping List Notepad (Lista della Spesa — clear instructions & unclipped items) -->
+            <div class="rounded-2xl border-2 border-dashed border-[var(--warning)] bg-[var(--background)] px-2 py-1.5 sm:p-2.5 space-y-1">
+              <div class="flex items-center justify-between gap-1.5 border-b border-[var(--border)] pb-0.5 sm:pb-1">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="text-base" aria-hidden="true">📝</span>
-                  <div id="st-recipe-name" class="text-xs sm:text-sm font-black leading-tight truncate"></div>
+                  <span class="text-sm sm:text-base shrink-0" aria-hidden="true">📝</span>
+                  <div class="min-w-0">
+                    <div id="st-recipe-name" class="text-[11px] sm:text-sm font-black leading-tight truncate"></div>
+                    <div class="text-[10px] sm:text-[11px] font-extrabold text-amber-800 leading-tight">Scegli 1 prodotto per voce entro il budget:</div>
+                  </div>
                 </div>
-                <span id="st-list-progress" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">
+                <span id="st-list-progress" class="text-[10px] sm:text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">
                   0 / 3
                 </span>
               </div>
-              <ul id="st-shopping-list" class="grid grid-cols-2 gap-1 text-[11px] sm:text-xs"></ul>
+              <ul id="st-shopping-list" class="grid grid-cols-2 sm:grid-cols-1 gap-1 text-[10px] sm:text-xs"></ul>
             </div>
 
             <!-- Hidden basket container preserved for JS compatibility + Warn + CTA -->
             <div class="hidden"><div id="st-selected-tray"></div></div>
-            <div id="st-kitchen-warn" class="hidden rounded-xl px-2.5 py-1 text-xs font-bold border border-[var(--warning)] bg-amber-50 text-amber-900 text-center"></div>
+            <div id="st-kitchen-warn" class="hidden rounded-xl px-2.5 py-0.5 text-[11px] sm:text-xs font-bold border border-[var(--warning)] bg-amber-50 text-amber-900 text-center"></div>
 
             <button id="st-cook-btn" type="button" disabled
-              class="toy-btn toy-btn-amber w-full px-5 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-base disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+              class="toy-btn toy-btn-amber w-full px-4 py-1.5 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-base disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
               🛒 Vai alla Cassa e Cucina!
             </button>
           </div>
 
-          <!-- Right / Main: 6 Supermarket Ingredients Grid -->
-          <div class="flex-1 min-h-0 flex flex-col gap-1 overflow-hidden">
-            <div class="flex items-center justify-between shrink-0">
-              <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">🛒 Scaffale Supermercato</span>
-              <span class="text-[11px] font-semibold text-[var(--muted-foreground)] hidden sm:inline">Tocca gli ingredienti della lista!</span>
+          <!-- Right / Main: Supermarket Ingredients Grid -->
+          <div class="flex-1 min-h-0 flex flex-col gap-0.5 sm:gap-1 overflow-hidden">
+            <div class="flex items-center justify-between gap-1 shrink-0">
+              <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wide text-[var(--muted-foreground)] whitespace-nowrap">🛒 Scaffale Supermercato</span>
+              <span class="text-[10px] sm:text-[11px] font-semibold text-[var(--muted-foreground)] truncate">Tocca gli ingredienti!</span>
             </div>
-            <div id="st-menu-grid" class="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 grid-rows-3 sm:grid-rows-2 gap-1.5 sm:gap-2 overflow-hidden"></div>
+            <div id="st-menu-grid" class="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 auto-rows-fr gap-1 sm:gap-2 overflow-hidden"></div>
           </div>
         </div>
       </div>
@@ -1423,25 +1437,32 @@
       <!-- PHASE 2: STORY PAYMENT / CHANGE COUNTER (Adaptive 2-Column 16:9 / Compact 9:16 Zero-Scroll) -->
       <div id="st-counter-panel" class="hidden toy-card rounded-3xl p-2.5 sm:p-4 flex-1 min-h-0 flex flex-col overflow-hidden">
         <div class="gp-split">
-          <!-- Left / Top: Order Summary + Bill Banner -->
-          <div class="flex flex-col justify-center gap-2 shrink-0 min-h-0">
-            <div class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-2.5 sm:p-3 space-y-2">
+          <!-- Left / Top: Order Summary + Bill Banner + Always-Visible Counter Instruction -->
+          <div class="flex flex-col justify-center gap-1.5 sm:gap-2 shrink-0 min-h-0">
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-2 sm:p-3 space-y-1.5 sm:space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">🧺 Spesa per la Ricetta</div>
-                  <div id="st-order-dishes" class="text-xs sm:text-sm font-extrabold line-clamp-2"></div>
+                  <div id="st-order-dishes" class="text-xs sm:text-sm font-extrabold line-clamp-1 sm:line-clamp-2"></div>
                 </div>
-                <button id="st-edit-menu-btn" type="button"
-                  class="toy-btn toy-btn-white text-[11px] font-extrabold px-2.5 py-1 rounded-full cursor-pointer shrink-0">
-                  ✏️ Spesa
-                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button id="st-counter-help-btn" type="button"
+                    class="toy-btn toy-btn-purple text-[11px] font-extrabold px-2 py-1 rounded-full cursor-pointer"
+                    title="Rileggi le istruzioni">
+                    ❓ Istruzioni
+                  </button>
+                  <button id="st-edit-menu-btn" type="button"
+                    class="toy-btn toy-btn-white text-[11px] font-extrabold px-2 py-1 rounded-full cursor-pointer">
+                    ✏️ Spesa
+                  </button>
+                </div>
               </div>
-              <div id="st-bill-summary" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white border border-[var(--border)] p-2.5"></div>
+              <div id="st-bill-summary" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white border border-[var(--border)] p-2 sm:p-2.5"></div>
             </div>
 
-            <div class="rounded-2xl bg-amber-50/80 border border-[#efe3cf] p-2.5 hidden sm:flex items-center justify-between gap-2">
-              <span id="st-counter-prompt" class="text-xs sm:text-sm font-extrabold"></span>
-              <span id="st-counter-target-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0"></span>
+            <div class="rounded-2xl bg-amber-50/90 border border-amber-300 px-2.5 py-1.5 sm:p-2.5 flex items-center justify-between gap-2">
+              <span id="st-counter-prompt" class="text-[11px] sm:text-sm font-extrabold text-amber-950 leading-tight"></span>
+              <span id="st-counter-target-badge" class="text-[11px] sm:text-xs font-extrabold px-2 sm:px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0"></span>
             </div>
           </div>
 
@@ -1590,6 +1611,69 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- =========================================================
+       STORY MODE INTRO SPEECH BUBBLE & INSTRUCTIONS MODAL (❓ Istruzioni)
+       ========================================================= -->
+  <div id="story-instructions-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs p-2 sm:p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="stim-title">
+    <div class="toy-card rounded-3xl max-w-xl w-full max-h-[94dvh] flex flex-col overflow-hidden pop-in">
+      <div class="awning-bar shrink-0" aria-hidden="true"></div>
+
+      <!-- Pinned Header: Character Art + Name + Episode Badges + Close -->
+      <div class="px-3.5 pt-3 pb-2 sm:px-5 sm:pt-4 sm:pb-2.5 border-b border-[#efe3cf] flex items-start justify-between gap-2.5 shrink-0 bg-white">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div id="stim-art" class="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-50 border-2 border-amber-300 flex items-center justify-center shadow-sm overflow-hidden"></div>
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="stim-meal-pill" class="text-[10px] sm:text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-white whitespace-nowrap">☀️ Pranzo</span>
+              <span id="stim-ep-pill" class="text-[10px] sm:text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 whitespace-nowrap">Episodio 1 / 4</span>
+            </div>
+            <h2 id="stim-title" class="text-sm sm:text-lg font-black text-slate-900 leading-tight"></h2>
+            <div id="stim-char-name" class="text-xs font-black text-[var(--primary)] truncate"></div>
+          </div>
+        </div>
+        <button id="stim-close-btn" type="button" class="text-xs font-black px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 cursor-pointer shrink-0" aria-label="Chiudi istruzioni">✕</button>
+      </div>
+
+      <!-- Scrollable Body (fits without scroll on 1280x720 & 375x667!) -->
+      <div id="stim-scroll-body" class="px-3.5 py-2.5 sm:px-5 sm:py-3 space-y-2 sm:space-y-2.5 overflow-y-auto min-h-0 flex-1">
+        <!-- Full Unclipped Character Speech Bubble -->
+        <div class="relative rounded-2xl bg-amber-50/90 border-2 border-amber-300 px-3 py-2 sm:p-3 shadow-xs">
+          <p id="stim-speech" class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug"></p>
+        </div>
+
+        <!-- "📋 Cosa devi fare" Task Breakdown + Full Shopping List / Counter Summary -->
+        <div class="rounded-2xl bg-white border-2 border-[#e7d7bf] p-2.5 sm:p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2 border-b border-[#efe3cf] pb-1">
+            <span id="stim-task-heading" class="text-xs sm:text-sm font-black text-amber-950 leading-tight">📋 Cosa devi fare</span>
+            <span id="stim-mode-badge" class="text-[10px] sm:text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-600 text-white whitespace-nowrap shrink-0"></span>
+          </div>
+
+          <p id="stim-task-lead" class="text-xs font-bold text-slate-700 leading-snug"></p>
+
+          <!-- Full Shopping List / Selected Items (zero truncation!) -->
+          <div class="rounded-xl bg-[#fff8e7] border border-dashed border-amber-400 p-2 space-y-1.5">
+            <div id="stim-recipe-title" class="text-xs font-black text-slate-900 leading-tight"></div>
+            <ul id="stim-reqs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs font-extrabold text-slate-800"></ul>
+          </div>
+
+          <div id="stim-rule-box" class="rounded-xl bg-sky-50 border border-sky-200 px-2.5 py-1.5 text-xs font-extrabold text-sky-950 leading-snug"></div>
+        </div>
+      </div>
+
+      <!-- Pinned Footer Actions: Riascolta & Ho capito, iniziamo! (always visible!) -->
+      <div class="px-3.5 py-2.5 sm:px-5 sm:py-3 border-t border-[#efe3cf] bg-amber-50/50 flex items-center justify-between gap-2 shrink-0">
+        <button id="stim-speak-btn" type="button"
+          class="toy-btn toy-btn-white px-3.5 py-2 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center gap-1.5 shrink-0">
+          🔊 Riascolta
+        </button>
+        <button id="stim-start-btn" type="button"
+          class="toy-btn toy-btn-green flex-1 sm:flex-initial px-5 py-2 rounded-2xl font-extrabold text-xs sm:text-base cursor-pointer ml-auto">
+          ✅ Ho capito, iniziamo!
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- =========================================================
@@ -2510,6 +2594,13 @@
         if (lvlWrap) lvlWrap.classList.add('hidden');
       }
 
+      const storyHelpBtn = document.getElementById('gp-story-help-btn');
+      if (storyHelpBtn) {
+        const resultEl = document.getElementById('st-result-card');
+        const inSkit = Boolean(resultEl && !resultEl.classList.contains('hidden'));
+        storyHelpBtn.classList.toggle('hidden', !(currentScreen === 'story-stage' && !inSkit));
+      }
+
       const vMenu = document.getElementById('gp-voice-menu-btn');
       const sMenu = document.getElementById('gp-sound-menu-btn');
       const tMenu = document.getElementById('gp-total-menu-btn');
@@ -2533,6 +2624,7 @@
       }
       currentScreen = screen;
       closeGameplayMenu();
+      if (typeof closeStoryInstructionsModal === 'function') closeStoryInstructionsModal();
       stopSpeech();
       if (screen !== 'story-stage' && typeof stopStorySkitVideo === 'function') stopStorySkitVideo();
 
@@ -4855,6 +4947,100 @@
       });
     }
 
+    function closeStoryInstructionsModal() {
+      const modal = document.getElementById('story-instructions-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function openStoryInstructionsModal(autoSpeak = false) {
+      const ep = activeStoryEpisode;
+      const camp = STORY_CAMPAIGNS[activeStoryCampaignId];
+      const modal = document.getElementById('story-instructions-modal');
+      if (!ep || !camp || !modal) return;
+
+      const isPranzo = ep.meal === 'pranzo';
+      const inCounterPhase = !stCounterPanelEl.classList.contains('hidden');
+      const picked = ep.menu.filter(item => storySelectedIds.has(item.id));
+
+      document.getElementById('stim-art').innerHTML = `<div class="scale-95">${STORY_ART[ep.artKey]}</div>`;
+      const mealPill = document.getElementById('stim-meal-pill');
+      mealPill.textContent = isPranzo ? '☀️ Pranzo' : '🌙 Cena';
+      mealPill.className = isPranzo
+        ? 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--warning)] text-white'
+        : 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]';
+      document.getElementById('stim-ep-pill').textContent = `Episodio ${ep.num} / ${camp.episodes.length}`;
+      document.getElementById('stim-title').textContent = ep.title;
+      document.getElementById('stim-char-name').textContent = `${ep.charName} · ${camp.shortLabel}`;
+      document.getElementById('stim-speech').textContent = `«${ep.speech}»`;
+
+      const modeBadge = document.getElementById('stim-mode-badge');
+      modeBadge.textContent = ep.payMode === 'pay'
+        ? '💶 Paga Esatto'
+        : `💵 Resto da ${formatEuro(ep.paidBill)}`;
+
+      const taskHeading = document.getElementById('stim-task-heading');
+      const taskLead = document.getElementById('stim-task-lead');
+      const recipeTitle = document.getElementById('stim-recipe-title');
+      const reqsList = document.getElementById('stim-reqs-list');
+      const ruleBox = document.getElementById('stim-rule-box');
+      const startBtn = document.getElementById('stim-start-btn');
+
+      reqsList.innerHTML = '';
+
+      if (!inCounterPhase) {
+        taskHeading.textContent = '📋 Fase 1 · Cosa devi fare al Supermercato';
+        taskLead.textContent = `Scegli sugli scaffali 1 ingrediente per ciascuna voce della Lista della Spesa qui sotto, senza superare il budget massimo di ${formatEuro(ep.budget)}:`;
+        recipeTitle.textContent = `📝 Lista della Spesa — ${ep.recipeName}`;
+
+        ep.reqs.forEach(req => {
+          const matched = picked.find(it => it.cat === req.cat);
+          const li = document.createElement('li');
+          li.className = matched
+            ? 'rounded-lg bg-emerald-50 border border-emerald-400 px-2.5 py-1.5 flex items-center justify-between gap-2'
+            : 'rounded-lg bg-white border border-[#e7d7bf] px-2.5 py-1.5 flex items-center justify-between gap-2';
+          li.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-sm shrink-0">${matched ? '✅' : '⬜'}</span>
+              <span class="leading-snug">${req.emoji} ${req.label}</span>
+            </div>
+            ${matched ? `<span class="text-[11px] font-black text-emerald-800 shrink-0">${matched.name} (${formatEuro(matched.price)})</span>` : ''}
+          `;
+          reqsList.appendChild(li);
+        });
+
+        ruleBox.textContent = ep.payMode === 'pay'
+          ? `💰 Budget massimo: ${formatEuro(ep.budget)}. Quando hai preso tutti gli ingredienti della lista, vai alla cassa e paga il totale esatto!`
+          : `💰 Budget massimo: ${formatEuro(ep.budget)}. Poi alla cassa ${ep.charName} pagherà con ${formatEuro(ep.paidBill)} e tu preparerai il resto esatto!`;
+        startBtn.textContent = picked.length > 0 ? '✅ Torna alla Spesa!' : '✅ Ho capito, iniziamo!';
+      } else {
+        taskHeading.textContent = '💶 Fase 2 · Cosa devi fare alla Cassa';
+        taskLead.textContent = ep.payMode === 'pay'
+          ? `Hai completato la spesa! Metti sul bancone monete e banconote per pagare esattamente ${formatEuro(storyTargetCents)}:`
+          : `${ep.charName} paga una spesa da ${formatEuro(storyOrderTotalCents)} con una banconota da ${formatEuro(ep.paidBill)}. Prepara sul bancone il resto esatto!`;
+        recipeTitle.textContent = `🧺 Ingredienti scelti — Totale: ${formatEuro(storyOrderTotalCents)}`;
+
+        picked.forEach(it => {
+          const li = document.createElement('li');
+          li.className = 'rounded-lg bg-white border border-[#e7d7bf] px-2.5 py-1.5 flex items-center justify-between gap-2';
+          li.innerHTML = `
+            <span>${it.emoji} ${it.name}</span>
+            <span class="font-black text-[var(--primary)] tabular-nums shrink-0">${formatEuro(it.price)}</span>
+          `;
+          reqsList.appendChild(li);
+        });
+
+        ruleBox.textContent = ep.payMode === 'pay'
+          ? `🎯 Da mettere sul bancone: ${formatEuro(storyTargetCents)} (hai risparmiato ${formatEuro(ep.budget - storyOrderTotalCents)} sul budget di ${formatEuro(ep.budget)}!).`
+          : `🎯 Trucco del conta a salire: parti da ${formatEuro(storyOrderTotalCents)} e aggiungi monete/banconote fino ad arrivare a ${formatEuro(ep.paidBill)} (resto: ${formatEuro(storyTargetCents)}).`;
+        startBtn.textContent = '✅ Torna alla Cassa!';
+      }
+
+      modal.classList.remove('hidden');
+      const scrollBody = document.getElementById('stim-scroll-body');
+      if (scrollBody) scrollBody.scrollTop = 0;
+      if (autoSpeak) speakText(storySpeechScript, true);
+    }
+
     function startStoryEpisode(campaignId, episodeId) {
       activeStoryCampaignId = campaignId;
       const camp = STORY_CAMPAIGNS[campaignId];
@@ -4878,8 +5064,8 @@
       stCharacterArtEl.innerHTML = STORY_ART[ep.artKey];
       stCharacterNameEl.textContent = ep.charName;
       stModePillEl.textContent = ep.payMode === 'pay'
-        ? '💶 Paga la Spesa Esatta'
-        : `💵 Paga con ${formatEuro(ep.paidBill)} → Dai il Resto`;
+        ? '💶 Paga Esatto'
+        : `💵 Resto da ${formatEuro(ep.paidBill)}`;
       stSpeechTextEl.textContent = `«${ep.speech}»`;
 
       storySpeechScript = `${ep.charName} dice: ${ep.speech}`;
@@ -4892,6 +5078,8 @@
 
       showScreen('story-stage');
       renderStoryKitchen();
+      // Auto-open the full Character Intro & Shopping List speech bubble ONLY once at episode start (Phase 1)
+      openStoryInstructionsModal(false);
       speakText(storySpeechScript);
     }
 
@@ -4906,9 +5094,9 @@
       stBudgetValEl.textContent = formatEuro(ep.budget);
       stSpentValEl.textContent = formatEuro(spent);
       stLeftValEl.textContent = formatEuro(left);
-      stLeftValEl.className = `text-sm sm:text-lg font-black tabular-nums ${overBudget ? 'text-[var(--error)]' : 'text-[var(--success)]'}`;
+      stLeftValEl.className = `text-xs sm:text-lg font-black tabular-nums leading-tight ${overBudget ? 'text-[var(--error)]' : 'text-[var(--success)]'}`;
 
-      // Credible Shopping List Notepad (compact 2-col for zero-scroll)
+      // Credible Shopping List Notepad (unclipped full labels!)
       stRecipeNameEl.textContent = ep.recipeName;
       stShoppingListEl.innerHTML = '';
       let metCount = 0;
@@ -4918,11 +5106,11 @@
         if (met) metCount++;
         const li = document.createElement('li');
         li.className = met
-          ? 'rounded-xl border border-[var(--success)] bg-[var(--card)] px-2 py-1 flex items-center gap-1.5 transition min-w-0'
-          : 'rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 py-1 flex items-center gap-1.5 transition min-w-0';
+          ? 'rounded-xl border border-[var(--success)] bg-emerald-50/80 px-1.5 sm:px-2 py-0.5 sm:py-1 flex items-center gap-1 transition min-w-0'
+          : 'rounded-xl border border-[var(--border)] bg-[var(--card)] px-1.5 sm:px-2 py-0.5 sm:py-1 flex items-center gap-1 transition min-w-0';
         li.innerHTML = `
-          <span class="text-xs shrink-0">${met ? '✅' : '⬜'}</span>
-          <span class="text-[11px] font-extrabold truncate ${met ? 'line-through opacity-75 text-emerald-800' : ''}">${req.emoji} ${req.label.split(' (')[0]}</span>
+          <span class="text-[11px] sm:text-xs shrink-0">${met ? '✅' : '⬜'}</span>
+          <span class="text-[10px] sm:text-xs font-extrabold leading-tight ${met ? 'line-through opacity-80 text-emerald-800' : 'text-slate-800'}">${req.emoji} ${req.label}</span>
         `;
         stShoppingListEl.appendChild(li);
       });
@@ -4930,27 +5118,32 @@
       const allReqsMet = metCount === ep.reqs.length;
       stListProgressEl.textContent = `${metCount}/${ep.reqs.length}`;
       stListProgressEl.className = allReqsMet
-        ? 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--success)] text-white shrink-0'
-        : 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0';
+        ? 'text-[10px] sm:text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--success)] text-white shrink-0'
+        : 'text-[10px] sm:text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0';
 
-      // Supermarket Shelf Grid
+      // Supermarket Shelf Grid (horizontal compact cards on <640px mobile so 6 & 8 items fit 375x667 cleanly; vertical 2-line cards on sm+)
       stMenuGridEl.innerHTML = '';
+      stMenuGridEl.className = ep.menu.length > 6
+        ? 'flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-4 auto-rows-fr gap-1 sm:gap-2 overflow-hidden'
+        : 'flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 auto-rows-fr gap-1.5 sm:gap-2 overflow-hidden';
       const catLabelMap = new Map(ep.reqs.map(r => [r.cat, `${r.emoji}`]));
       ep.menu.forEach(item => {
         const selected = storySelectedIds.has(item.id);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = selected
-          ? 'rounded-2xl border-2 border-[var(--warning)] bg-[var(--card)] p-1.5 sm:p-2.5 flex flex-col items-center justify-center gap-0.5 sm:gap-1 text-center shadow-sm transition cursor-pointer min-h-0 overflow-hidden'
-          : 'rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] p-1.5 sm:p-2.5 flex flex-col items-center justify-center gap-0.5 sm:gap-1 text-center hover:border-[var(--primary)] transition cursor-pointer min-h-0 overflow-hidden';
+          ? 'rounded-xl sm:rounded-2xl border-2 border-[var(--warning)] bg-[var(--card)] px-1.5 py-1 sm:p-2.5 flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-1 text-left sm:text-center shadow-sm transition cursor-pointer min-h-0 min-w-0 overflow-hidden'
+          : 'rounded-xl sm:rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] px-1.5 py-1 sm:p-2.5 flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-1 text-left sm:text-center hover:border-[var(--primary)] transition cursor-pointer min-h-0 min-w-0 overflow-hidden';
         btn.innerHTML = `
-          <div class="w-full flex items-center justify-between px-0.5">
+          <div class="hidden sm:flex w-full items-center justify-between px-0.5 shrink-0">
             <span class="text-[10px]">${catLabelMap.get(item.cat) || ''}</span>
             <span class="text-[10px] font-extrabold">${selected ? '✅' : '➕'}</span>
           </div>
-          <span class="text-2xl sm:text-3xl leading-none">${item.emoji}</span>
-          <span class="text-[11px] sm:text-xs font-extrabold leading-tight truncate w-full">${item.name}</span>
-          <span class="text-[11px] font-black px-2 py-0.2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">${formatEuro(item.price)}</span>
+          <div class="flex items-center gap-1 min-w-0 flex-1 sm:flex-initial sm:flex-col sm:w-full">
+            <span class="text-lg sm:text-3xl leading-none shrink-0">${item.emoji}</span>
+            <span class="text-[10px] sm:text-xs font-extrabold leading-tight line-clamp-2 sm:w-full">${item.name}</span>
+          </div>
+          <span class="text-[10px] sm:text-[11px] font-black px-1.5 sm:px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums whitespace-nowrap shrink-0">${selected ? '✅ ' : ''}${formatEuro(item.price)}</span>
         `;
         btn.addEventListener('click', () => {
           if (storySelectedIds.has(item.id)) {
@@ -5351,6 +5544,8 @@
       stCounterPanelEl.classList.add('hidden');
       stResultCardEl.classList.remove('hidden');
       stVictoryBoxEl.classList.add('hidden');
+      closeStoryInstructionsModal();
+      syncGameplayPillBar();
 
       setupStorySkitMedia(ep);
       storySkitIndex = 0;
@@ -5474,6 +5669,45 @@
     });
     document.getElementById('st-back-btn').addEventListener('click', () => showScreen('story-hub'));
     document.getElementById('st-speak-btn').addEventListener('click', () => speakText(storySpeechScript, true));
+    document.getElementById('gp-story-help-btn').addEventListener('click', () => {
+      playCoinSound();
+      closeGameplayMenu();
+      openStoryInstructionsModal(false);
+    });
+    document.getElementById('st-counter-help-btn').addEventListener('click', () => {
+      playCoinSound();
+      openStoryInstructionsModal(false);
+    });
+    stDialogueCardEl.addEventListener('click', () => {
+      playCoinSound();
+      openStoryInstructionsModal(false);
+    });
+    stDialogueCardEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        playCoinSound();
+        openStoryInstructionsModal(false);
+      }
+    });
+    document.getElementById('stim-close-btn').addEventListener('click', () => {
+      playCoinSound();
+      closeStoryInstructionsModal();
+    });
+    document.getElementById('stim-start-btn').addEventListener('click', () => {
+      playCoinSound();
+      closeStoryInstructionsModal();
+    });
+    document.getElementById('stim-speak-btn').addEventListener('click', () => {
+      speakText(storySpeechScript, true);
+    });
+    document.getElementById('story-instructions-modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('story-instructions-modal')) {
+        closeStoryInstructionsModal();
+      }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeStoryInstructionsModal();
+    });
     stCookBtn.addEventListener('click', () => {
       if (stCookBtn.disabled) return;
       playCoinSound();
@@ -5485,7 +5719,11 @@
       stCounterPanelEl.classList.add('hidden');
       stDialogueCardEl.classList.remove('hidden');
       stKitchenPanelEl.classList.remove('hidden');
+      if (activeStoryEpisode) {
+        storySpeechScript = `${activeStoryEpisode.charName} dice: ${activeStoryEpisode.speech}`;
+      }
       renderStoryKitchen();
+      syncGameplayPillBar();
     });
     document.getElementById('st-clear-btn').addEventListener('click', () => {
       if (storySolved || storyTrayCoins.length === 0) return;
