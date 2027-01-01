@@ -283,6 +283,16 @@
     #header-menu-toggle {
       display: none;
     }
+    #header-setup-wrap {
+      position: relative;
+    }
+    #header-setup-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 17.5rem;
+      z-index: 50;
+    }
     @media (orientation: portrait) {
       #header-menu-toggle {
         display: inline-flex;
@@ -295,6 +305,15 @@
       }
       #main-header.menu-open #header-menu-panel {
         display: flex;
+      }
+      #header-setup-wrap {
+        width: 100%;
+      }
+      #header-setup-menu {
+        position: static;
+        width: 100%;
+        margin-top: 0.5rem;
+        box-shadow: none;
       }
     }
     body.in-gameplay #gameplay-pill-bar {
@@ -519,8 +538,8 @@
     </nav>
 
     <!-- Persistent Top Header (Toy-Shop Awning Style, visible on Home & Hubs) -->
-    <header id="main-header" class="toy-card rounded-3xl overflow-hidden">
-      <div class="awning-bar" aria-hidden="true"></div>
+    <header id="main-header" class="toy-card rounded-3xl relative z-30">
+      <div class="awning-bar rounded-t-[20px]" aria-hidden="true"></div>
       <div class="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
           <button id="home-logo-btn" type="button"
@@ -557,41 +576,64 @@
             📖 Spiegami
           </button>
 
-          <button id="voice-btn" type="button"
-            class="toy-btn toy-btn-white text-xs font-bold px-3 py-1.5 rounded-full cursor-pointer"
-            aria-label="Attiva o disattiva la voce">
-            🗣️ Voce: SÌ
-          </button>
+          <!-- Dedicated Setup / Settings Submenu -->
+          <div id="header-setup-wrap">
+            <button id="header-setup-toggle" type="button"
+              class="toy-btn toy-btn-white text-xs font-extrabold px-3 py-1.5 rounded-full cursor-pointer inline-flex items-center gap-1.5"
+              aria-expanded="false" aria-controls="header-setup-menu" aria-label="Apri o chiudi le impostazioni">
+              <span>⚙️ Setup</span>
+              <span id="header-setup-caret" aria-hidden="true" class="text-[10px] leading-none">▾</span>
+            </button>
 
-          <button id="toggle-total-btn" type="button"
-            class="toy-btn toy-btn-white text-xs font-bold px-3 py-1.5 rounded-full cursor-pointer flex items-center gap-1.5"
-            title="Mostra o nascondi il totale sul bancone per allenare il calcolo a mente">
-            <span id="toggle-total-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-            <span id="toggle-total-label">Totale: Visibile</span>
-          </button>
+            <div id="header-setup-menu" class="hidden toy-card rounded-2xl p-3 space-y-2.5 shadow-xl bg-white">
+              <div class="flex items-center justify-between border-b border-[#efe3cf] pb-1.5">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">⚙️ Impostazioni &amp; App</span>
+                <button id="header-setup-close" type="button"
+                  class="text-xs font-black px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 cursor-pointer"
+                  aria-label="Chiudi impostazioni">✕</button>
+              </div>
 
-          <button id="sound-btn" type="button"
-            class="toy-btn toy-btn-white text-xs font-bold px-3 py-1.5 rounded-full cursor-pointer"
-            aria-label="Attiva o disattiva suoni">
-            🔊 Suoni
-          </button>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="voice-btn" type="button"
+                  class="toy-btn toy-btn-white text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer text-center"
+                  aria-label="Attiva o disattiva la voce">
+                  🗣️ Voce: SÌ
+                </button>
 
-          <button id="install-app-btn" type="button"
-            class="toy-btn toy-btn-green text-xs font-extrabold px-3 py-1.5 rounded-full cursor-pointer flex items-center gap-1"
-            title="Installa Il Negozietto degli Euro come App su telefono, tablet o PC">
-            📲 <span id="install-app-label">Installa App</span>
-          </button>
+                <button id="sound-btn" type="button"
+                  class="toy-btn toy-btn-white text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer text-center"
+                  aria-label="Attiva o disattiva suoni">
+                  🔊 Suoni
+                </button>
 
-          <button id="download-btn" type="button"
-            class="toy-btn toy-btn-white text-xs font-bold px-3 py-1.5 rounded-full cursor-pointer"
-            title="Scarica il gioco in un singolo file HTML offline">
-            ⬇️ Scarica
-          </button>
+                <button id="toggle-total-btn" type="button"
+                  class="col-span-2 toy-btn toy-btn-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer flex items-center justify-center gap-1.5"
+                  title="Mostra o nascondi il totale sul bancone per allenare il calcolo a mente">
+                  <span id="toggle-total-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                  <span id="toggle-total-label">Totale: Visibile</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-[#efe3cf]">
+                <button id="install-app-btn" type="button"
+                  class="toy-btn toy-btn-green text-xs font-extrabold px-2.5 py-2 rounded-xl cursor-pointer flex items-center justify-center gap-1"
+                  title="Installa Il Negozietto degli Euro come App su telefono, tablet o PC">
+                  📲 <span id="install-app-label">Installa App</span>
+                </button>
+
+                <button id="download-btn" type="button"
+                  class="toy-btn toy-btn-white text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer text-center"
+                  title="Scarica il gioco in un singolo file HTML offline">
+                  ⬇️ Scarica
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- Player Progress HUD: Avatar, Rank, XP Bar, Stars & Combo Streak -->
-      <div class="px-3 sm:px-4 py-2.5 bg-gradient-to-r from-amber-50 via-yellow-50 to-sky-50 border-t-2 border-[#efe3cf] flex flex-wrap items-center justify-between gap-2.5">
+      <div class="px-3 sm:px-4 py-2.5 bg-gradient-to-r from-amber-50 via-yellow-50 to-sky-50 border-t-2 border-[#efe3cf] rounded-b-[20px] flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
           <div id="hud-avatar-wrap" class="w-9 h-9 rounded-xl bg-white border-2 border-amber-300 flex items-center justify-center text-xl shadow-sm relative shrink-0" title="Il tuo avatar">
             <span id="hud-avatar-emoji">👧</span>
@@ -2739,6 +2781,26 @@
       if (btn) btn.setAttribute('aria-expanded', 'false');
     }
 
+    function closeHeaderSetupMenu() {
+      const setupMenu = document.getElementById('header-setup-menu');
+      const setupToggle = document.getElementById('header-setup-toggle');
+      const caretEl = document.getElementById('header-setup-caret');
+      if (setupMenu) setupMenu.classList.add('hidden');
+      if (setupToggle) setupToggle.setAttribute('aria-expanded', 'false');
+      if (caretEl) caretEl.textContent = '▾';
+    }
+
+    function toggleHeaderSetupMenu() {
+      const setupMenu = document.getElementById('header-setup-menu');
+      const setupToggle = document.getElementById('header-setup-toggle');
+      const caretEl = document.getElementById('header-setup-caret');
+      if (!setupMenu || !setupToggle) return;
+      const opening = setupMenu.classList.contains('hidden');
+      setupMenu.classList.toggle('hidden', !opening);
+      setupToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      if (caretEl) caretEl.textContent = opening ? '▴' : '▾';
+    }
+
     function closeHeaderMenu() {
       const header = document.getElementById('main-header');
       const toggleBtn = document.getElementById('header-menu-toggle');
@@ -2748,6 +2810,7 @@
       if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
       if (iconEl) iconEl.textContent = '☰';
       if (labelEl) labelEl.textContent = 'Menu';
+      closeHeaderSetupMenu();
     }
 
     function toggleHeaderMenu() {
@@ -6158,8 +6221,28 @@
         toggleHeaderMenu();
       });
     }
+    const headerSetupToggleBtn = document.getElementById('header-setup-toggle');
+    const headerSetupCloseBtn = document.getElementById('header-setup-close');
+    if (headerSetupToggleBtn) {
+      headerSetupToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playCoinSound();
+        toggleHeaderSetupMenu();
+      });
+    }
+    if (headerSetupCloseBtn) {
+      headerSetupCloseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeHeaderSetupMenu();
+      });
+    }
     document.addEventListener('click', (e) => {
       const header = document.getElementById('main-header');
+      const setupWrap = document.getElementById('header-setup-wrap');
+      const setupMenu = document.getElementById('header-setup-menu');
+      if (setupMenu && !setupMenu.classList.contains('hidden') && setupWrap && !setupWrap.contains(e.target)) {
+        closeHeaderSetupMenu();
+      }
       if (header && header.classList.contains('menu-open') && !header.contains(e.target)) {
         closeHeaderMenu();
       }
