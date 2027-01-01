@@ -244,15 +244,248 @@
       pointer-events: none;
       z-index: 50;
     }
+
+    /* =========================================================
+       ZERO-SCROLL 100dvh GAMEPLAY ARCHITECTURE (16:9 & 9:16)
+       ========================================================= */
+    body.in-gameplay {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+    }
+    body.in-gameplay #app-shell {
+      max-width: 1180px;
+      height: 100%;
+      padding: 6px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+    body.in-gameplay #app-shell > * + * {
+      margin-top: 0 !important;
+    }
+    body.in-gameplay #main-header {
+      display: none !important;
+    }
+    body.in-gameplay #gameplay-pill-bar {
+      display: flex !important;
+      flex-shrink: 0;
+    }
+    body.in-gameplay #training-view:not(.hidden),
+    body.in-gameplay #mission-stage:not(.hidden),
+    body.in-gameplay #story-stage:not(.hidden) {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
+    body.in-gameplay #training-view > * + *,
+    body.in-gameplay #mission-stage > * + *,
+    body.in-gameplay #story-stage > * + * {
+      margin-top: 0 !important;
+    }
+
+    /* Hide redundant sub-headers in 100dvh gameplay (moved into floating pill & ⚙️ menu) */
+    body.in-gameplay #training-top-panel,
+    body.in-gameplay #mission-top-bar,
+    body.in-gameplay #story-top-bar {
+      display: none !important;
+    }
+
+    /* Adaptive 2-column widescreen (>= 820px landscape) vs compact 9:16 vertical stack */
+    .gp-split {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+    @media (min-width: 820px) and (min-aspect-ratio: 11/10) {
+      .gp-split {
+        display: grid;
+        grid-template-columns: minmax(270px, 5fr) minmax(330px, 7fr);
+        gap: 12px;
+        align-items: stretch;
+      }
+      .gp-split-equal {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Fit 3D isometric canvases cleanly inside remaining viewport height without clipping or scroll */
+    body.in-gameplay #iso-training-wrap,
+    body.in-gameplay #iso-party-wrap {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      container-type: size;
+    }
+    body.in-gameplay #iso-training-canvas,
+    body.in-gameplay #iso-party-canvas {
+      aspect-ratio: 720 / 410;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+    }
+    @supports (width: 1cqw) {
+      body.in-gameplay #iso-training-canvas,
+      body.in-gameplay #iso-party-canvas {
+        width: min(100cqw, calc(100cqh * 720 / 410));
+        height: min(100cqh, calc(100cqw * 410 / 720));
+      }
+    }
+    @media (max-width: 819px) {
+      body.in-gameplay #st-skit-media-wrap {
+        max-height: 22dvh;
+        width: auto;
+        margin: 0 auto;
+      }
+    }
+
+    /* Responsive coin & banknote scaling on compact viewports (9:16 phones & short screens) */
+    @media (max-height: 760px), (max-width: 640px) {
+      body.in-gameplay .coin-5   { width: 44px; height: 44px; }
+      body.in-gameplay .coin-10  { width: 42px; height: 42px; }
+      body.in-gameplay .coin-20  { width: 47px; height: 47px; }
+      body.in-gameplay .coin-50  { width: 52px; height: 52px; }
+      body.in-gameplay .coin-100 { width: 50px; height: 50px; }
+      body.in-gameplay .coin-200 { width: 56px; height: 56px; }
+      body.in-gameplay .bill-500  { width: 92px; height: 48px; }
+      body.in-gameplay .bill-1000 { width: 98px; height: 51px; }
+      body.in-gameplay .bill-2000 { width: 104px; height: 54px; }
+      body.in-gameplay .bill-5000 { width: 110px; height: 57px; }
+
+      body.in-gameplay .tray-item.coin-5   { width: 38px; height: 38px; }
+      body.in-gameplay .tray-item.coin-10  { width: 36px; height: 36px; }
+      body.in-gameplay .tray-item.coin-20  { width: 40px; height: 40px; }
+      body.in-gameplay .tray-item.coin-50  { width: 44px; height: 44px; }
+      body.in-gameplay .tray-item.coin-100 { width: 43px; height: 43px; }
+      body.in-gameplay .tray-item.coin-200 { width: 48px; height: 48px; }
+      body.in-gameplay .tray-item.bill-500  { width: 78px; height: 41px; }
+      body.in-gameplay .tray-item.bill-1000 { width: 84px; height: 44px; }
+      body.in-gameplay .tray-item.bill-2000 { width: 88px; height: 46px; }
+      body.in-gameplay .tray-item.bill-5000 { width: 94px; height: 49px; }
+    }
+    @media (max-height: 680px) and (max-width: 480px) {
+      body.in-gameplay .coin-5   { width: 38px; height: 38px; }
+      body.in-gameplay .coin-10  { width: 37px; height: 37px; }
+      body.in-gameplay .coin-20  { width: 41px; height: 41px; }
+      body.in-gameplay .coin-50  { width: 45px; height: 45px; }
+      body.in-gameplay .coin-100 { width: 44px; height: 44px; }
+      body.in-gameplay .coin-200 { width: 48px; height: 48px; }
+      body.in-gameplay .bill-500  { width: 80px; height: 41px; }
+      body.in-gameplay .bill-1000 { width: 85px; height: 44px; }
+      body.in-gameplay .bill-2000 { width: 90px; height: 46px; }
+      body.in-gameplay .bill-5000 { width: 94px; height: 49px; }
+    }
+
+    /* Floating feedback speech-bubble overlay over the counter (zero layout shift!) */
+    .counter-feedback-overlay {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 6px;
+      z-index: 30;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
   </style>
   <style id="standalone-theme">:root{--background:#fff8e7;--card:#ffffff;--border:#e7d7bf;--foreground:#1e293b;--muted-foreground:#64748b;--primary:#2563eb;--primary-foreground:#ffffff;--success:#22c55e;--warning:#f59e0b;--error:#ef4444;}</style>
 </head>
 <body class="text-[var(--foreground)] antialiased p-0 m-0">
   <canvas id="confetti-canvas"></canvas>
 
-  <div class="max-w-3xl mx-auto px-3 sm:px-5 py-4 space-y-4">
-    <!-- Persistent Top Header (Toy-Shop Awning Style) -->
-    <header class="toy-card rounded-3xl overflow-hidden">
+  <div id="app-shell" class="max-w-3xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <!-- =========================================================
+         FLOATING GAMEPLAY PILL BAR + ⚙️ DROPDOWN MENU (100dvh MODE)
+         ========================================================= -->
+    <nav id="gameplay-pill-bar" class="hidden relative z-40 toy-card rounded-full px-2.5 py-1.5 items-center justify-between gap-1.5">
+      <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 overflow-hidden">
+        <button id="gp-back-btn" type="button"
+          class="toy-btn toy-btn-white text-xs font-extrabold px-2.5 py-1 rounded-full cursor-pointer shrink-0 flex items-center gap-1"
+          title="Torna indietro">
+          <span id="gp-back-icon">🏠</span>
+          <span id="gp-back-label" class="hidden sm:inline">Home</span>
+        </button>
+        <div id="gp-context-pill" class="text-[11px] sm:text-sm font-extrabold px-2 sm:px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-950 truncate min-w-0">
+          🛍️ Allenamento
+        </div>
+        <div id="gp-progress-pill" class="hidden sm:inline-flex items-center gap-1 text-xs font-black px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 shrink-0 tabular-nums">
+          1 / 5
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="gp-combo-pill" class="hidden text-xs font-black px-2 py-0.5 rounded-full bg-orange-500 text-white">🔥×2</span>
+        <button id="gp-stars-btn" type="button"
+          class="toy-btn toy-btn-amber text-xs font-black px-2.5 py-1 rounded-full cursor-pointer tabular-nums flex items-center gap-1"
+          title="Apri Negozio Premi">
+          ⭐ <span id="gp-stars-val">0</span>
+        </button>
+        <button id="gp-speak-btn" type="button"
+          class="toy-btn toy-btn-blue text-xs font-extrabold px-2.5 py-1 rounded-full cursor-pointer"
+          title="Ascolta a voce">
+          🔊 <span class="hidden sm:inline">Ascolta</span>
+        </button>
+        <button id="gp-menu-btn" type="button"
+          class="toy-btn toy-btn-white text-xs font-extrabold px-2.5 py-1 rounded-full cursor-pointer"
+          aria-expanded="false" aria-controls="gp-dropdown-menu" title="Menu e Impostazioni">
+          ⚙️ <span class="hidden md:inline">Menu</span>
+        </button>
+      </div>
+
+      <!-- ⚙️ Dropdown Overlay Menu -->
+      <div id="gp-dropdown-menu" class="hidden absolute right-0 top-full mt-2 w-72 sm:w-80 toy-card rounded-3xl p-3.5 space-y-3 z-50 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-[#efe3cf] pb-2">
+          <div class="flex items-center gap-2">
+            <span id="gp-menu-avatar" class="text-xl">👧</span>
+            <div>
+              <div id="gp-menu-rank" class="text-xs font-black text-amber-900">🌱 Apprendista</div>
+              <div id="gp-menu-xp" class="text-[11px] font-bold text-slate-500 tabular-nums">0 / 80 XP</div>
+            </div>
+          </div>
+          <button id="gp-menu-close" type="button" class="text-xs font-black px-2 py-1 rounded-full bg-slate-100 hover:bg-slate-200 cursor-pointer">✕</button>
+        </div>
+
+        <!-- Quick Level Switcher (shown during Training) -->
+        <div id="gp-menu-levels-wrap" class="space-y-1.5">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Cambia Livello Allenamento</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button data-gp-level="0" type="button" class="gp-lvl-btn text-left text-xs font-extrabold px-2.5 py-1.5 rounded-xl border cursor-pointer">🌱 0. Primi (≤10€)</button>
+            <button data-gp-level="1" type="button" class="gp-lvl-btn text-left text-xs font-extrabold px-2.5 py-1.5 rounded-xl border cursor-pointer">🛍️ 1. Paga Esatto</button>
+            <button data-gp-level="2" type="button" class="gp-lvl-btn text-left text-xs font-extrabold px-2.5 py-1.5 rounded-xl border cursor-pointer">🧑‍💼 2. Resto (50c)</button>
+            <button data-gp-level="3" type="button" class="gp-lvl-btn text-left text-xs font-extrabold px-2.5 py-1.5 rounded-xl border cursor-pointer">🪙 3. Centesimi (5c)</button>
+          </div>
+        </div>
+
+        <!-- Quick Settings & Actions -->
+        <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-[#efe3cf]">
+          <button id="gp-fullscreen-btn" type="button" class="toy-btn toy-btn-blue text-xs font-extrabold px-2.5 py-2 rounded-xl cursor-pointer">⛶ Schermo Intero</button>
+          <button id="gp-rewards-menu-btn" type="button" class="toy-btn toy-btn-purple text-xs font-extrabold px-2.5 py-2 rounded-xl cursor-pointer">🎁 Negozio Premi</button>
+          <button id="gp-voice-menu-btn" type="button" class="toy-btn toy-btn-white text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer">🗣️ Voce: SÌ</button>
+          <button id="gp-sound-menu-btn" type="button" class="toy-btn toy-btn-white text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer">🔊 Suoni: SÌ</button>
+          <button id="gp-total-menu-btn" type="button" class="toy-btn toy-btn-white text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer">👁️ Totale: SÌ</button>
+          <button id="gp-tutorial-menu-btn" type="button" class="toy-btn toy-btn-amber text-xs font-extrabold px-2.5 py-2 rounded-xl cursor-pointer">📖 Spiegami</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#efe3cf]">
+          <button id="gp-home-menu-btn" type="button" class="toy-btn toy-btn-white flex-1 text-xs font-extrabold py-1.5 rounded-xl cursor-pointer">🏠 Torna alla Home</button>
+          <button id="gp-download-menu-btn" type="button" class="toy-btn toy-btn-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">⬇️ Scarica</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Persistent Top Header (Toy-Shop Awning Style, visible on Home & Hubs) -->
+    <header id="main-header" class="toy-card rounded-3xl overflow-hidden">
       <div class="awning-bar" aria-hidden="true"></div>
       <div class="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -508,8 +741,8 @@
          SCREEN 2: ALLENAMENTO (4 LIVELLI PROGRESSIVI)
          ========================================================= -->
     <div id="training-view" class="hidden space-y-4">
-      <!-- Level Selector & Stars Progress -->
-      <section class="toy-card rounded-3xl p-3 space-y-3">
+      <!-- Level Selector & Stars Progress (hidden in 100dvh gameplay; accessible via ⚙️ Menu & pill bar) -->
+      <section id="training-top-panel" class="toy-card rounded-3xl p-3 space-y-3">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="tablist" aria-label="Scegli il livello">
           <button data-level="0" type="button" class="level-tab text-left px-3 py-2.5 rounded-xl border transition cursor-pointer">
             <div class="flex items-center justify-between">
@@ -562,179 +795,187 @@
         </div>
       </section>
 
-      <!-- Interactive Shop Shelf (Vetrina Isometrica 3D + Griglia Semplice) -->
-      <section id="shop-shelf" class="toy-card rounded-3xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 id="shelf-title" class="text-lg sm:text-xl font-bold flex items-center gap-2 text-slate-900">
+      <!-- Interactive Shop Shelf (Vetrina Isometrica 3D + Griglia Semplice — Zero-Scroll Flex) -->
+      <section id="shop-shelf" class="toy-card rounded-3xl p-2.5 sm:p-4 flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+          <div class="min-w-0">
+            <h2 id="shelf-title" class="text-sm sm:text-lg font-bold flex items-center gap-1.5 text-slate-900 leading-tight truncate">
               <span>🛍️</span> Scegli cosa vuoi comprare!
             </h2>
-            <p id="shelf-subtitle" class="text-xs sm:text-sm font-semibold text-slate-600">
+            <p id="shelf-subtitle" class="text-[11px] sm:text-xs font-semibold text-slate-600 hidden sm:block truncate">
               Tocca un prodotto sugli scaffali 3D (o usa le frecce) per farlo prendere al tuo personaggio!
             </p>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 shrink-0">
             <button id="shelf-view-toggle" type="button"
-              class="toy-btn toy-btn-white text-xs font-extrabold px-3 py-1.5 rounded-full cursor-pointer">
+              class="toy-btn toy-btn-white text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full cursor-pointer">
               📋 Vista Semplice
             </button>
             <button id="shuffle-shelf-btn" type="button"
-              class="toy-btn toy-btn-amber text-xs font-extrabold px-3 py-1.5 rounded-full cursor-pointer">
-              🔀 Altri prodotti
+              class="toy-btn toy-btn-amber text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full cursor-pointer">
+              🔀 Altri
             </button>
           </div>
         </div>
 
-        <!-- Cartoon Avatar Selector (dynamically includes unlocked Prize Shop avatars) -->
-        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-amber-50/90 border-2 border-[#efe3cf]">
-          <div id="avatar-picker-row" class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-xs font-extrabold text-amber-900 mr-1">Personaggio:</span>
+        <!-- Cartoon Avatar Selector (compact single-strip) -->
+        <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-2xl bg-amber-50/90 border border-[#efe3cf] shrink-0 overflow-x-auto">
+          <div id="avatar-picker-row" class="flex items-center gap-1 flex-nowrap">
+            <span class="text-[11px] font-extrabold text-amber-900 mr-0.5">Avatar:</span>
           </div>
-          <span class="text-xs font-bold text-slate-500 hidden sm:inline">🖱️ Tocca sugli scaffali · ⌨️ Frecce</span>
+          <span class="text-[11px] font-bold text-slate-500 hidden lg:inline shrink-0">🖱️ Tocca · ⌨️ Frecce</span>
         </div>
 
         <!-- Isometric Cartoon Canvas View -->
         <div id="iso-training-wrap" class="rounded-2xl overflow-hidden border-2 border-[#e7d7bf] bg-[var(--background)] relative shadow-inner">
-          <canvas id="iso-training-canvas" width="720" height="410" style="aspect-ratio: 720 / 410;" class="w-full h-auto block cursor-pointer touch-manipulation" aria-label="Negozietto isometrico interattivo con scaffali e prodotti"></canvas>
+          <canvas id="iso-training-canvas" width="720" height="410" style="aspect-ratio: 720 / 410;" class="block cursor-pointer touch-manipulation" aria-label="Negozietto isometrico interattivo con scaffali e prodotti"></canvas>
         </div>
 
-        <!-- Classic Simple Grid View (toggled) -->
-        <div id="shelf-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        <!-- Classic Simple Grid View (toggled — 2x3 auto-fit inside remaining height) -->
+        <div id="shelf-grid" class="hidden flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 grid-rows-3 sm:grid-rows-2 gap-2 overflow-hidden"></div>
       </section>
 
-      <!-- Main Game Stage (Cassa / Bancone) -->
-      <main id="game-stage" class="hidden toy-card rounded-3xl p-4 sm:p-5 space-y-4">
-        <!-- Scenario Banner -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-          <div class="sm:col-span-7 bg-[var(--background)] border border-[var(--border)] rounded-2xl p-3.5 flex items-center gap-3.5">
-            <div id="char-avatar" class="w-16 h-16 shrink-0 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-4xl shadow-sm">
-              👧
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span id="role-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">
-                    Sei il Cliente
-                  </span>
-                  <span id="char-name" class="text-xs font-semibold text-[var(--muted-foreground)]">Sofia</span>
+      <!-- Main Game Stage (Cassa / Bancone — Adaptive 2-Column 16:9 & Compact 9:16 Zero-Scroll) -->
+      <main id="game-stage" class="hidden toy-card rounded-3xl p-2.5 sm:p-4 flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div class="gp-split">
+          <!-- LEFT COLUMN (or Top Compact Strip on 9:16): Customer + Product & Price -->
+          <div class="flex flex-col justify-between gap-2 shrink-0 min-h-0">
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-2.5 sm:p-3 flex items-center gap-2.5">
+              <div id="char-avatar" class="w-11 h-11 sm:w-14 sm:h-14 shrink-0 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-2xl sm:text-3xl shadow-sm">
+                👧
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                  <div class="flex items-center gap-1.5">
+                    <span id="role-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">
+                      Sei il Cliente
+                    </span>
+                    <span id="char-name" class="text-[11px] font-semibold text-[var(--muted-foreground)]">Sofia</span>
+                  </div>
+                  <button id="speak-challenge-btn" type="button"
+                    class="text-[11px] font-bold px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)] hover:opacity-90 transition cursor-pointer hidden sm:flex items-center gap-1"
+                    title="Ascolta la richiesta a voce">
+                    🔊 Ascolta
+                  </button>
                 </div>
-                <button id="speak-challenge-btn" type="button"
-                  class="text-xs font-bold px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] hover:opacity-90 transition cursor-pointer flex items-center gap-1"
-                  title="Ascolta la richiesta a voce">
-                  🔊 Ascolta
+                <p id="speech-text" class="text-xs sm:text-sm font-bold mt-1 leading-snug line-clamp-2"></p>
+                <p id="tip-text" class="text-[11px] text-[var(--muted-foreground)] mt-0.5 hidden md:block"></p>
+              </div>
+            </div>
+
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-2.5 sm:p-3.5 flex flex-col justify-center gap-2 sm:flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span id="item-emoji" class="text-3xl sm:text-5xl leading-none">🍦</span>
+                  <div class="min-w-0">
+                    <div id="item-name" class="font-extrabold text-xs sm:text-base truncate">Gelato</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)]">Prezzo</div>
+                  </div>
+                </div>
+                <div id="price-tag" class="text-xl sm:text-3xl font-black tabular-nums px-2.5 py-1 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)] text-[var(--foreground)] shrink-0">
+                  3 €
+                </div>
+              </div>
+
+              <div id="paid-row" class="hidden pt-1.5 border-t border-[var(--border)] flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-bold text-[var(--muted-foreground)]">Il cliente paga con:</span>
+                <div id="paid-bill-visual" class="flex items-center gap-1.5 scale-90 sm:scale-100 origin-right"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN (or Main Workspace on 9:16): Counter + Floating Feedback + Wallet + Actions -->
+          <div class="relative flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+            <!-- Floating Feedback Overlay (never shifts layout!) -->
+            <div id="feedback-box" class="hidden counter-feedback-overlay rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2 border-2 bg-white cursor-pointer" role="status" aria-live="polite" title="Tocca per chiudere">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="feedback-icon" class="text-lg shrink-0">💡</span>
+                <span id="feedback-text" class="leading-snug"></span>
+              </div>
+              <span class="text-xs font-black text-slate-400 px-1 shrink-0">✕</span>
+            </div>
+
+            <!-- Interactive Counter -->
+            <div class="flex-1 min-h-0 flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-1.5 shrink-0">
+                <h2 id="tray-title" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-[var(--muted-foreground)] truncate">
+                  Sul bancone <span class="hidden sm:inline">(tocca per togliere)</span>
+                </h2>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <div id="tray-total-pill" class="text-xs sm:text-sm font-extrabold tabular-nums px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)]">
+                    Totale: <span id="tray-total" class="text-[var(--primary)]">0 €</span>
+                  </div>
+                  <button id="clear-btn" type="button"
+                    class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition cursor-pointer">
+                    🧹 Svuota
+                  </button>
+                </div>
+              </div>
+
+              <div id="tray"
+                class="flex-1 min-h-[62px] rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] p-2 flex flex-wrap content-center items-center justify-center gap-1.5 sm:gap-2 transition overflow-hidden">
+              </div>
+            </div>
+
+            <!-- Wallet (max 8-9 individual pieces, zero multipliers) -->
+            <div class="flex-1 min-h-0 flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-1.5 shrink-0">
+                <h2 id="wallet-title" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-[var(--muted-foreground)] truncate">
+                  Il tuo Portafoglio
+                </h2>
+                <span id="cents-reminder" class="hidden text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] shrink-0">
+                  💡 50c+50c=1€
+                </span>
+              </div>
+
+              <div id="wallet" class="flex-1 min-h-[66px] flex flex-wrap content-center items-center justify-center gap-1.5 sm:gap-2.5 p-2 rounded-2xl bg-[var(--background)] border border-[var(--border)] overflow-hidden"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center justify-between gap-2 shrink-0 pt-0.5">
+              <div class="flex items-center gap-1.5">
+                <button id="back-to-shelf-btn" type="button"
+                  class="toy-btn toy-btn-white px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center gap-1">
+                  🛍️ <span class="hidden sm:inline">Cambia</span>
+                </button>
+                <button id="hint-btn" type="button"
+                  class="toy-btn toy-btn-amber px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer flex items-center gap-1">
+                  💡 Aiuto
                 </button>
               </div>
-              <p id="speech-text" class="text-sm sm:text-base font-bold mt-1.5 leading-snug"></p>
-              <p id="tip-text" class="text-xs text-[var(--muted-foreground)] mt-1"></p>
-            </div>
-          </div>
 
-          <div class="sm:col-span-5 bg-[var(--background)] border border-[var(--border)] rounded-2xl p-3.5 flex flex-col justify-center gap-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span id="item-emoji" class="text-4xl leading-none">🍦</span>
-                <div class="min-w-0">
-                  <div id="item-name" class="font-extrabold text-sm sm:text-base truncate">Gelato</div>
-                  <div class="text-xs text-[var(--muted-foreground)]">Prezzo</div>
-                </div>
-              </div>
-              <div id="price-tag" class="text-2xl sm:text-3xl font-black tabular-nums px-3 py-1 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)] text-[var(--foreground)]">
-                3 €
+              <div class="flex items-center gap-2 flex-1 justify-end">
+                <button id="check-btn" type="button"
+                  class="toy-btn toy-btn-blue flex-1 sm:flex-initial px-5 sm:px-7 py-2 sm:py-2.5 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer">
+                  ✅ Paga!
+                </button>
+                <button id="next-btn" type="button"
+                  class="hidden toy-btn toy-btn-green flex-1 sm:flex-initial px-5 sm:px-7 py-2 sm:py-2.5 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer">
+                  Prossimo ➡️
+                </button>
               </div>
             </div>
-
-            <div id="paid-row" class="hidden pt-2 border-t border-[var(--border)] flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-[var(--muted-foreground)]">Il cliente ti dà:</span>
-              <div id="paid-bill-visual" class="flex items-center gap-2"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Interactive Counter -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h2 id="tray-title" class="text-sm font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">
-              Sul bancone (clicca una moneta per toglierla)
-            </h2>
-            <div class="flex items-center gap-2">
-              <div id="tray-total-pill" class="text-sm font-extrabold tabular-nums px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)]">
-                Totale: <span id="tray-total" class="text-[var(--primary)]">0 €</span>
-              </div>
-              <button id="clear-btn" type="button"
-                class="text-xs font-bold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition cursor-pointer">
-                🧹 Svuota
-              </button>
-            </div>
-          </div>
-
-          <div id="tray"
-            class="min-h-[104px] rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] p-3 flex flex-wrap items-center justify-center gap-2.5 transition">
-          </div>
-        </div>
-
-        <!-- Feedback Banner -->
-        <div id="feedback-box" class="hidden rounded-xl px-4 py-3 text-sm font-bold flex items-center gap-2.5 border" role="status" aria-live="polite">
-          <span id="feedback-icon" class="text-xl shrink-0">💡</span>
-          <span id="feedback-text" class="leading-snug"></span>
-        </div>
-
-        <!-- Wallet -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h2 id="wallet-title" class="text-sm font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">
-              Il tuo Portafoglio
-            </h2>
-            <span id="cents-reminder" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
-              💡 50c + 50c = 1 €
-            </span>
-          </div>
-
-          <div id="wallet" class="flex flex-wrap items-center justify-center gap-3 p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)]"></div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-          <div class="flex items-center gap-2">
-            <button id="back-to-shelf-btn" type="button"
-              class="toy-btn toy-btn-white px-3.5 py-3 rounded-2xl font-extrabold text-sm cursor-pointer flex items-center gap-1.5">
-              🛍️ Cambia
-            </button>
-            <button id="hint-btn" type="button"
-              class="toy-btn toy-btn-amber px-4 py-3 rounded-2xl font-extrabold text-sm cursor-pointer flex items-center gap-2">
-              💡 Aiuto
-            </button>
-          </div>
-
-          <div class="flex items-center gap-2.5 flex-1 sm:flex-initial justify-end">
-            <button id="check-btn" type="button"
-              class="toy-btn toy-btn-blue w-full sm:w-auto px-7 py-3 rounded-2xl font-extrabold text-base cursor-pointer">
-              ✅ Paga!
-            </button>
-            <button id="next-btn" type="button"
-              class="hidden toy-btn toy-btn-green w-full sm:w-auto px-7 py-3 rounded-2xl font-extrabold text-base cursor-pointer">
-              Scegli il prossimo ➡️
-            </button>
           </div>
         </div>
       </main>
 
-      <!-- Training Victory Card -->
-      <section id="victory-card" class="hidden bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-6 text-center space-y-4">
-        <div class="text-6xl bounce-slow" aria-hidden="true">🏆</div>
+      <!-- Training Victory Card (fits 100dvh cleanly) -->
+      <section id="victory-card" class="hidden toy-card rounded-3xl p-4 sm:p-6 flex-1 min-h-0 flex flex-col items-center justify-center text-center gap-3 overflow-hidden">
+        <div class="text-5xl sm:text-6xl bounce-slow" aria-hidden="true">🏆</div>
         <div class="space-y-1">
-          <h2 id="victory-title" class="text-2xl font-black">Fantastico! Livello completato!</h2>
-          <p id="victory-subtitle" class="text-sm text-[var(--muted-foreground)] font-medium"></p>
+          <h2 id="victory-title" class="text-xl sm:text-2xl font-black">Fantastico! Livello completato!</h2>
+          <p id="victory-subtitle" class="text-xs sm:text-sm text-[var(--muted-foreground)] font-medium"></p>
         </div>
-        <div class="text-3xl tracking-widest">⭐⭐⭐⭐⭐</div>
-        <div id="victory-bag" class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-[var(--background)] border border-[var(--border)] text-2xl"></div>
-        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <div class="text-2xl sm:text-3xl tracking-widest">⭐⭐⭐⭐⭐</div>
+        <div id="victory-bag" class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] text-xl sm:text-2xl"></div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
           <button id="replay-btn" type="button"
-            class="px-5 py-3 rounded-xl font-bold text-sm border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
-            🔄 Gioca ancora questo livello
+            class="toy-btn toy-btn-white px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer">
+            🔄 Gioca ancora
           </button>
           <button id="next-level-btn" type="button"
-            class="px-6 py-3 rounded-xl font-extrabold text-sm bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95 transition cursor-pointer">
-            🚀 Vai al livello successivo
+            class="toy-btn toy-btn-blue px-5 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer">
+            🚀 Livello successivo
           </button>
         </div>
       </section>
@@ -774,8 +1015,8 @@
          SCREEN 4: ACTIVE MISSION STAGE
          ========================================================= -->
     <section id="mission-stage" class="hidden space-y-4">
-      <!-- Mission Top Bar -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Mission Top Bar (hidden in 100dvh gameplay; replaced by floating pill bar) -->
+      <div id="mission-top-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5">
           <span id="m-icon" class="text-3xl leading-none">🎉</span>
           <div>
@@ -800,202 +1041,220 @@
         </div>
       </div>
 
-      <!-- SUB-VIEW A: FESTA & BUDGET (Phase 1: Pick items within budget) -->
-      <div id="m-party-builder" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 text-center">
-            <div class="text-xs font-bold text-[var(--muted-foreground)]">Budget Massimo</div>
-            <div id="party-budget-val" class="text-2xl font-black tabular-nums text-[var(--primary)]">15 €</div>
-          </div>
-          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 text-center">
-            <div class="text-xs font-bold text-[var(--muted-foreground)]">Totale Carrello</div>
-            <div id="party-spent-val" class="text-2xl font-black tabular-nums">0 €</div>
-          </div>
-          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 text-center">
-            <div class="text-xs font-bold text-[var(--muted-foreground)]">Ti restano</div>
-            <div id="party-left-val" class="text-2xl font-black tabular-nums text-[var(--success)]">15 €</div>
-          </div>
-        </div>
-
-        <!-- Category requirements pills + View Toggle -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div id="party-reqs" class="flex flex-wrap items-center gap-2"></div>
-          <button id="party-view-toggle" type="button"
-            class="text-xs font-bold px-3 py-1.5 rounded-full border border-[var(--primary)] bg-[var(--background)] hover:opacity-85 transition cursor-pointer">
-            📋 Vista Semplice
-          </button>
-        </div>
-
-        <!-- Isometric Cartoon Canvas View for Party Mission -->
-        <div id="iso-party-wrap" class="rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--background)] relative">
-          <canvas id="iso-party-canvas" width="720" height="410" style="aspect-ratio: 720 / 410;" class="w-full h-auto block cursor-pointer touch-manipulation" aria-label="Negozietto isometrico per scegliere i prodotti della festa"></canvas>
-        </div>
-
-        <!-- Classic Simple Grid View (toggled) -->
-        <div id="party-items-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-
-        <div id="party-warn" class="hidden rounded-xl px-4 py-2.5 text-sm font-bold border border-[var(--warning)] bg-[var(--background)] text-center"></div>
-
-        <div class="flex justify-end">
-          <button id="party-checkout-btn" type="button" disabled
-            class="w-full sm:w-auto px-7 py-3 rounded-xl font-extrabold text-base bg-[var(--primary)] text-[var(--primary-foreground)] disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-95 transition cursor-pointer shadow-sm">
-            🛒 Vai alla Cassa!
-          </button>
-        </div>
-      </div>
-
-      <!-- SUB-VIEW B: NEGOZIANTE SUPER (Customer header for 2 items + big bill) -->
-      <div id="m-cashier-banner" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span id="mc-avatar" class="text-3xl">👧</span>
-            <div>
-              <div class="text-xs font-bold text-[var(--muted-foreground)]" id="mc-step-label">Cliente 1 di 3</div>
-              <div class="text-sm sm:text-base font-extrabold" id="mc-speech"></div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-[var(--muted-foreground)]">Paga con:</span>
-            <div id="mc-paid-visual"></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div id="mc-item-1" class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 flex items-center justify-between gap-2"></div>
-          <div id="mc-item-2" class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 flex items-center justify-between gap-2"></div>
-        </div>
-      </div>
-
-      <!-- SUB-VIEW C: SALVADANAIO OBIETTIVO (3-day savings simulator) -->
-      <div id="m-piggy-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-3.5 flex items-center gap-3">
-            <span id="piggy-goal-emoji" class="text-5xl leading-none">🛹</span>
-            <div>
-              <div class="text-xs font-bold text-[var(--muted-foreground)]">Il tuo Obiettivo</div>
-              <div id="piggy-goal-name" class="text-lg font-black">Skateboard</div>
-              <div id="piggy-goal-price" class="text-sm font-extrabold text-[var(--primary)]">Prezzo: 15 €</div>
-            </div>
-          </div>
-
-          <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-3.5 flex flex-col justify-center gap-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-[var(--muted-foreground)]">🐷 Nel Salvadanaio</span>
-              <span id="piggy-day-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">Giorno 1 / 3</span>
-            </div>
-            <div id="piggy-balance" class="text-3xl font-black tabular-nums text-[var(--success)]">0 €</div>
-            <div class="w-full h-2.5 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
-              <div id="piggy-bar" class="h-full bg-[var(--success)] transition-all duration-300" style="width:0%"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Daily story & choices -->
-        <div id="piggy-story-box" class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-4 space-y-3">
-          <div id="piggy-income-banner" class="text-sm font-extrabold text-[var(--success)]"></div>
-          <p id="piggy-question" class="text-sm sm:text-base font-bold leading-snug"></p>
-          <div id="piggy-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"></div>
-        </div>
-
-        <!-- Day 3 summary (success -> go pay, fail -> retry) -->
-        <div id="piggy-result-box" class="hidden rounded-2xl bg-[var(--background)] border-2 border-[var(--primary)] p-5 text-center space-y-3">
-          <div id="piggy-result-emoji" class="text-5xl">🎉</div>
-          <h3 id="piggy-result-title" class="text-xl font-black"></h3>
-          <p id="piggy-result-text" class="text-sm text-[var(--muted-foreground)] font-medium"></p>
-          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-            <button id="piggy-retry-btn" type="button"
-              class="hidden px-5 py-3 rounded-xl font-bold text-sm border border-[var(--border)] bg-[var(--card)] hover:opacity-90 transition cursor-pointer">
-              🔄 Riprova i 3 giorni
-            </button>
-            <button id="piggy-buy-btn" type="button"
-              class="hidden px-7 py-3 rounded-xl font-extrabold text-base bg-[var(--success)] text-white hover:opacity-95 transition cursor-pointer shadow-sm">
-              🛒 Vai alla Cassa a comprarlo!
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SHARED MISSION PAYMENT / CHANGE COUNTER -->
-      <div id="m-counter-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
-        <div id="m-counter-summary" class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div id="m-counter-prompt" class="text-sm sm:text-base font-extrabold"></div>
-          <div id="m-counter-target-badge" class="text-xl font-black tabular-nums px-3 py-1 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)]"></div>
-        </div>
-
-        <!-- Tray -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h3 class="text-sm font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">
-              Sul bancone (clicca una moneta per toglierla)
-            </h3>
-            <div class="flex items-center gap-2">
-              <div id="m-tray-total-pill" class="text-sm font-extrabold tabular-nums px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)]">
-                Totale: <span id="m-tray-total" class="text-[var(--primary)]">0 €</span>
+      <!-- SUB-VIEW A: FESTA & BUDGET (Phase 1: Adaptive 2-Column 16:9 / Compact 9:16 Zero-Scroll) -->
+      <div id="m-party-builder" class="hidden toy-card rounded-3xl p-2.5 sm:p-4 flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div class="gp-split">
+          <!-- Left / Top: Budget stats + Requirements + Checkout CTA -->
+          <div class="flex flex-col justify-between gap-2 shrink-0 min-h-0">
+            <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+              <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-2 text-center">
+                <div class="text-[10px] sm:text-xs font-bold text-[var(--muted-foreground)]">Budget</div>
+                <div id="party-budget-val" class="text-base sm:text-xl font-black tabular-nums text-[var(--primary)]">15 €</div>
               </div>
-              <button id="m-clear-btn" type="button"
-                class="text-xs font-bold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition cursor-pointer">
-                🧹 Svuota
+              <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-2 text-center">
+                <div class="text-[10px] sm:text-xs font-bold text-[var(--muted-foreground)]">Carrello</div>
+                <div id="party-spent-val" class="text-base sm:text-xl font-black tabular-nums">0 €</div>
+              </div>
+              <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-2 text-center">
+                <div class="text-[10px] sm:text-xs font-bold text-[var(--muted-foreground)]">Restano</div>
+                <div id="party-left-val" class="text-base sm:text-xl font-black tabular-nums text-[var(--success)]">15 €</div>
+              </div>
+            </div>
+
+            <!-- Category requirements pills + View Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-1.5 bg-amber-50/80 border border-[#efe3cf] rounded-2xl p-2">
+              <div id="party-reqs" class="flex flex-wrap items-center gap-1.5"></div>
+              <button id="party-view-toggle" type="button"
+                class="toy-btn toy-btn-white text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full cursor-pointer shrink-0">
+                📋 Vista Semplice
               </button>
             </div>
-          </div>
-          <div id="m-tray"
-            class="min-h-[104px] rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] p-3 flex flex-wrap items-center justify-center gap-2.5 transition">
-          </div>
-        </div>
 
-        <!-- Mission Feedback -->
-        <div id="m-feedback-box" class="hidden rounded-xl px-4 py-3 text-sm font-bold flex items-center gap-2.5 border" role="status" aria-live="polite">
-          <span id="m-feedback-icon" class="text-xl shrink-0">💡</span>
-          <span id="m-feedback-text" class="leading-snug"></span>
-        </div>
+            <div id="party-warn" class="hidden rounded-xl px-3 py-1.5 text-xs font-bold border border-[var(--warning)] bg-amber-50 text-amber-900 text-center"></div>
 
-        <!-- Mission Wallet -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 id="m-wallet-title" class="text-sm font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">
-              Le tue Monete e Banconote
-            </h3>
-          </div>
-          <div id="m-wallet" class="flex flex-wrap items-center justify-center gap-3 p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)]"></div>
-        </div>
-
-        <!-- Mission Counter Buttons -->
-        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-          <button id="m-hint-btn" type="button"
-            class="px-4 py-3 rounded-xl font-bold text-sm border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
-            💡 Aiuto
-          </button>
-
-          <div class="flex items-center gap-2.5 flex-1 sm:flex-initial justify-end">
-            <button id="m-check-btn" type="button"
-              class="w-full sm:w-auto px-7 py-3 rounded-xl font-extrabold text-base bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95 active:scale-[0.98] transition cursor-pointer shadow-sm">
-              ✅ Conferma!
+            <button id="party-checkout-btn" type="button" disabled
+              class="toy-btn toy-btn-blue w-full px-5 py-2.5 sm:py-3 rounded-2xl font-extrabold text-xs sm:text-base disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+              🛒 Vai alla Cassa!
             </button>
-            <button id="m-next-btn" type="button"
-              class="hidden w-full sm:w-auto px-7 py-3 rounded-xl font-extrabold text-base bg-[var(--success)] text-white hover:opacity-95 active:scale-[0.98] transition cursor-pointer shadow-sm">
-              Avanti ➡️
-            </button>
+          </div>
+
+          <!-- Right / Main: 3D Shop Canvas OR 2x3 Grid -->
+          <div class="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div id="iso-party-wrap" class="rounded-2xl overflow-hidden border-2 border-[#e7d7bf] bg-[var(--background)] relative shadow-inner">
+              <canvas id="iso-party-canvas" width="720" height="410" style="aspect-ratio: 720 / 410;" class="block cursor-pointer touch-manipulation" aria-label="Negozietto isometrico per scegliere i prodotti della festa"></canvas>
+            </div>
+
+            <div id="party-items-grid" class="hidden flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 grid-rows-3 sm:grid-rows-2 gap-2 overflow-hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW C: SALVADANAIO OBIETTIVO (3-day savings simulator — Adaptive Zero-Scroll) -->
+      <div id="m-piggy-panel" class="hidden toy-card rounded-3xl p-3 sm:p-4 flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div class="gp-split gp-split-equal">
+          <!-- Left / Top: Goal + Piggy Bank meter -->
+          <div class="flex flex-col justify-center gap-2.5 shrink-0">
+            <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-3 flex items-center gap-3">
+              <span id="piggy-goal-emoji" class="text-4xl sm:text-5xl leading-none">🛹</span>
+              <div>
+                <div class="text-[11px] font-bold text-[var(--muted-foreground)]">Il tuo Obiettivo</div>
+                <div id="piggy-goal-name" class="text-base sm:text-lg font-black">Skateboard</div>
+                <div id="piggy-goal-price" class="text-xs sm:text-sm font-extrabold text-[var(--primary)]">Prezzo: 15 €</div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-3 flex flex-col justify-center gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[var(--muted-foreground)]">🐷 Nel Salvadanaio</span>
+                <span id="piggy-day-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">Giorno 1 / 3</span>
+              </div>
+              <div id="piggy-balance" class="text-2xl sm:text-3xl font-black tabular-nums text-[var(--success)]">0 €</div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+                <div id="piggy-bar" class="h-full bg-[var(--success)] transition-all duration-300" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right / Bottom: Daily story & choices OR Day 3 summary -->
+          <div class="flex-1 min-h-0 flex flex-col justify-center overflow-hidden">
+            <div id="piggy-story-box" class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-3 sm:p-4 space-y-2.5">
+              <div id="piggy-income-banner" class="text-xs sm:text-sm font-extrabold text-[var(--success)]"></div>
+              <p id="piggy-question" class="text-xs sm:text-base font-bold leading-snug"></p>
+              <div id="piggy-choices" class="grid grid-cols-1 gap-2 pt-1"></div>
+            </div>
+
+            <div id="piggy-result-box" class="hidden rounded-2xl bg-[var(--background)] border-2 border-[var(--primary)] p-4 text-center space-y-2.5">
+              <div id="piggy-result-emoji" class="text-4xl sm:text-5xl">🎉</div>
+              <h3 id="piggy-result-title" class="text-lg sm:text-xl font-black"></h3>
+              <p id="piggy-result-text" class="text-xs sm:text-sm text-[var(--muted-foreground)] font-medium"></p>
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button id="piggy-retry-btn" type="button"
+                  class="hidden toy-btn toy-btn-white px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer">
+                  🔄 Riprova i 3 giorni
+                </button>
+                <button id="piggy-buy-btn" type="button"
+                  class="hidden toy-btn toy-btn-green px-6 py-2.5 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer">
+                  🛒 Vai alla Cassa!
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHARED MISSION PAYMENT / CHANGE COUNTER (Adaptive 2-Column when paired with Cashier or Summary) -->
+      <div id="m-counter-panel" class="hidden toy-card rounded-3xl p-2.5 sm:p-4 flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div class="gp-split">
+          <!-- Left / Top: Cashier Customer 2-Item Card (if Cashier) + Counter Summary Prompt -->
+          <div class="flex flex-col justify-center gap-2 shrink-0 min-h-0">
+            <div id="m-cashier-banner" class="hidden bg-[var(--background)] border border-[var(--border)] rounded-2xl p-2.5 sm:p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                  <span id="mc-avatar" class="text-2xl sm:text-3xl shrink-0">👧</span>
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-bold text-[var(--muted-foreground)]" id="mc-step-label">Cliente 1 di 3</div>
+                    <div class="text-xs sm:text-sm font-extrabold leading-tight line-clamp-2" id="mc-speech"></div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-[11px] font-bold text-[var(--muted-foreground)]">Paga con:</span>
+                  <div id="mc-paid-visual" class="scale-90 origin-right"></div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
+                <div id="mc-item-1" class="rounded-xl bg-white border border-[var(--border)] px-2 py-1.5 sm:p-2 flex items-center justify-between gap-1 min-w-0 overflow-hidden"></div>
+                <div id="mc-item-2" class="rounded-xl bg-white border border-[var(--border)] px-2 py-1.5 sm:p-2 flex items-center justify-between gap-1 min-w-0 overflow-hidden"></div>
+              </div>
+            </div>
+
+            <div id="m-counter-summary" class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-2.5 sm:p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div id="m-counter-prompt" class="text-xs sm:text-base font-extrabold leading-snug flex-1 min-w-0"></div>
+              <div id="m-counter-target-badge" class="text-base sm:text-2xl font-black tabular-nums px-2.5 py-1 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)] shrink-0"></div>
+            </div>
+          </div>
+
+          <!-- Right / Main Workspace: Tray + Overlay Feedback + Wallet + Buttons -->
+          <div class="relative flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+            <!-- Floating Mission Feedback Overlay -->
+            <div id="m-feedback-box" class="hidden counter-feedback-overlay rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2 border-2 bg-white cursor-pointer" role="status" aria-live="polite" title="Tocca per chiudere">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="m-feedback-icon" class="text-lg shrink-0">💡</span>
+                <span id="m-feedback-text" class="leading-snug"></span>
+              </div>
+              <span class="text-xs font-black text-slate-400 px-1 shrink-0">✕</span>
+            </div>
+
+            <!-- Tray -->
+            <div class="flex-1 min-h-0 flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-1.5 shrink-0">
+                <h3 class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-[var(--muted-foreground)] truncate">
+                  Sul bancone <span class="hidden sm:inline">(tocca per togliere)</span>
+                </h3>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <div id="m-tray-total-pill" class="text-xs sm:text-sm font-extrabold tabular-nums px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)]">
+                    Totale: <span id="m-tray-total" class="text-[var(--primary)]">0 €</span>
+                  </div>
+                  <button id="m-clear-btn" type="button"
+                    class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition cursor-pointer">
+                    🧹 Svuota
+                  </button>
+                </div>
+              </div>
+              <div id="m-tray"
+                class="flex-1 min-h-[60px] rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] p-2 flex flex-wrap content-center items-center justify-center gap-1.5 sm:gap-2 transition overflow-hidden">
+              </div>
+            </div>
+
+            <!-- Mission Wallet -->
+            <div class="flex-1 min-h-0 flex flex-col gap-1">
+              <div class="flex items-center justify-between shrink-0">
+                <h3 id="m-wallet-title" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-[var(--muted-foreground)] truncate">
+                  Le tue Monete e Banconote
+                </h3>
+              </div>
+              <div id="m-wallet" class="flex-1 min-h-[64px] flex flex-wrap content-center items-center justify-center gap-1.5 sm:gap-2.5 p-2 rounded-2xl bg-[var(--background)] border border-[var(--border)] overflow-hidden"></div>
+            </div>
+
+            <!-- Mission Counter Buttons -->
+            <div class="flex items-center justify-between gap-2 shrink-0 pt-0.5">
+              <button id="m-hint-btn" type="button"
+                class="toy-btn toy-btn-amber px-3.5 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer">
+                💡 Aiuto
+              </button>
+
+              <div class="flex items-center gap-2 flex-1 justify-end">
+                <button id="m-check-btn" type="button"
+                  class="toy-btn toy-btn-blue flex-1 sm:flex-initial px-5 sm:px-7 py-2 sm:py-2.5 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer">
+                  ✅ Conferma!
+                </button>
+                <button id="m-next-btn" type="button"
+                  class="hidden toy-btn toy-btn-green flex-1 sm:flex-initial px-5 sm:px-7 py-2 sm:py-2.5 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer">
+                  Avanti ➡️
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- MISSION VICTORY CARD -->
-      <div id="m-victory-card" class="hidden bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-6 text-center space-y-4">
-        <div id="mv-badge-emoji" class="text-6xl bounce-slow" aria-hidden="true">🏅</div>
+      <div id="m-victory-card" class="hidden toy-card rounded-3xl p-5 text-center flex-1 min-h-0 flex flex-col items-center justify-center gap-3 overflow-hidden">
+        <div id="mv-badge-emoji" class="text-5xl sm:text-6xl bounce-slow" aria-hidden="true">🏅</div>
         <div class="space-y-1">
           <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--success)] text-white">
             Trofeo Sbloccato!
           </span>
-          <h3 id="mv-title" class="text-2xl font-black pt-1">Re della Festa</h3>
-          <p id="mv-subtitle" class="text-sm text-[var(--muted-foreground)] font-medium"></p>
+          <h3 id="mv-title" class="text-xl sm:text-2xl font-black pt-1">Re della Festa</h3>
+          <p id="mv-subtitle" class="text-xs sm:text-sm text-[var(--muted-foreground)] font-medium"></p>
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
           <button id="mv-replay-btn" type="button"
-            class="px-5 py-3 rounded-xl font-bold text-sm border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
-            🔄 Rigiochiamo questa missione
+            class="toy-btn toy-btn-white px-4 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer">
+            🔄 Rigioca missione
           </button>
           <button id="mv-hub-btn" type="button"
-            class="px-6 py-3 rounded-xl font-extrabold text-sm bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95 transition cursor-pointer">
+            class="toy-btn toy-btn-blue px-5 py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer">
             🚀 Tutte le Missioni
           </button>
         </div>
@@ -1048,8 +1307,8 @@
          SCREEN 6: ACTIVE STORY STAGE (COOKING + PAYMENT / CHANGE)
          ========================================================= -->
     <section id="story-stage" class="hidden space-y-4">
-      <!-- Story Top Bar -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Story Top Bar (hidden in 100dvh gameplay; replaced by floating pill bar) -->
+      <div id="story-top-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5">
           <span id="st-meal-icon" class="text-3xl leading-none">☀️</span>
           <div>
@@ -1077,142 +1336,141 @@
         </div>
       </div>
 
-      <!-- Character Dialogue Card -->
-      <div id="st-dialogue-card" class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
-        <div id="st-character-art" class="shrink-0 flex items-center justify-center"></div>
-        <div class="flex-1 space-y-1.5 text-center sm:text-left">
-          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-            <span id="st-character-name" class="text-sm sm:text-base font-black text-[var(--primary)]"></span>
-            <span id="st-mode-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+      <!-- Character Dialogue Compact Strip -->
+      <div id="st-dialogue-card" class="toy-card rounded-2xl px-3 py-2 flex items-center gap-2.5 shrink-0">
+        <div id="st-character-art" class="shrink-0 flex items-center justify-center scale-75 sm:scale-90 -my-2"></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="st-character-name" class="text-xs sm:text-sm font-black text-[var(--primary)]"></span>
+            <span id="st-mode-pill" class="text-[10px] sm:text-xs font-bold px-2 py-0.2 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
           </div>
-          <p id="st-speech-text" class="text-sm sm:text-base font-bold leading-snug"></p>
+          <p id="st-speech-text" class="text-xs sm:text-sm font-bold leading-tight line-clamp-2"></p>
         </div>
       </div>
 
-      <!-- PHASE 1: LISTA DELLA SPESA & SUPERMERCATO -->
-      <div id="st-kitchen-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
-        <!-- Budget Stats -->
-        <div class="grid grid-cols-3 gap-2.5">
-          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 sm:p-3 text-center">
-            <div class="text-[11px] sm:text-xs font-bold text-[var(--muted-foreground)]">Budget Spesa</div>
-            <div id="st-budget-val" class="text-lg sm:text-2xl font-black tabular-nums text-[var(--primary)]">12 €</div>
-          </div>
-          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 sm:p-3 text-center">
-            <div class="text-[11px] sm:text-xs font-bold text-[var(--muted-foreground)]">Totale Carrello</div>
-            <div id="st-spent-val" class="text-lg sm:text-2xl font-black tabular-nums">0 €</div>
-          </div>
-          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 sm:p-3 text-center">
-            <div class="text-[11px] sm:text-xs font-bold text-[var(--muted-foreground)]">Ti restano</div>
-            <div id="st-left-val" class="text-lg sm:text-2xl font-black tabular-nums text-[var(--success)]">12 €</div>
-          </div>
-        </div>
-
-        <!-- Credible Shopping List Notepad (Lista della Spesa) -->
-        <div class="rounded-2xl border-2 border-dashed border-[var(--warning)] bg-[var(--background)] p-3.5 sm:p-4 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
-            <div class="flex items-center gap-2">
-              <span class="text-xl" aria-hidden="true">📝</span>
-              <div>
-                <div class="text-xs font-extrabold uppercase tracking-wide text-[var(--warning)]">Lista della Spesa</div>
-                <div id="st-recipe-name" class="text-sm sm:text-base font-black leading-tight"></div>
+      <!-- PHASE 1: LISTA DELLA SPESA & SUPERMERCATO (Adaptive 2-Column 16:9 / Compact 9:16 Zero-Scroll) -->
+      <div id="st-kitchen-panel" class="hidden toy-card rounded-3xl p-2.5 sm:p-4 flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div class="gp-split">
+          <!-- Left / Top: Budget + Lista della Spesa Notepad + Checkout CTA -->
+          <div class="flex flex-col justify-between gap-2 shrink-0 min-h-0">
+            <div class="grid grid-cols-3 gap-1.5">
+              <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-1.5 sm:p-2 text-center">
+                <div class="text-[10px] font-bold text-[var(--muted-foreground)]">Budget</div>
+                <div id="st-budget-val" class="text-sm sm:text-lg font-black tabular-nums text-[var(--primary)]">12 €</div>
+              </div>
+              <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-1.5 sm:p-2 text-center">
+                <div class="text-[10px] font-bold text-[var(--muted-foreground)]">Carrello</div>
+                <div id="st-spent-val" class="text-sm sm:text-lg font-black tabular-nums">0 €</div>
+              </div>
+              <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-1.5 sm:p-2 text-center">
+                <div class="text-[10px] font-bold text-[var(--muted-foreground)]">Restano</div>
+                <div id="st-left-val" class="text-sm sm:text-lg font-black tabular-nums text-[var(--success)]">12 €</div>
               </div>
             </div>
-            <span id="st-list-progress" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
-              0 / 3 presi
-            </span>
+
+            <!-- Credible Shopping List Notepad (Lista della Spesa) -->
+            <div class="rounded-2xl border-2 border-dashed border-[var(--warning)] bg-[var(--background)] p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-1.5 border-b border-[var(--border)] pb-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-base" aria-hidden="true">📝</span>
+                  <div id="st-recipe-name" class="text-xs sm:text-sm font-black leading-tight truncate"></div>
+                </div>
+                <span id="st-list-progress" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0">
+                  0 / 3
+                </span>
+              </div>
+              <ul id="st-shopping-list" class="grid grid-cols-2 gap-1 text-[11px] sm:text-xs"></ul>
+            </div>
+
+            <!-- Hidden basket container preserved for JS compatibility + Warn + CTA -->
+            <div class="hidden"><div id="st-selected-tray"></div></div>
+            <div id="st-kitchen-warn" class="hidden rounded-xl px-2.5 py-1 text-xs font-bold border border-[var(--warning)] bg-amber-50 text-amber-900 text-center"></div>
+
+            <button id="st-cook-btn" type="button" disabled
+              class="toy-btn toy-btn-amber w-full px-5 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-base disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+              🛒 Vai alla Cassa e Cucina!
+            </button>
           </div>
-          <ul id="st-shopping-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></ul>
-        </div>
 
-        <!-- Supermarket Shelf Header -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">🛒 Scaffale del Supermercato</span>
-          <span class="text-xs font-semibold text-[var(--muted-foreground)]">Tocca gli ingredienti per metterli nel carrello!</span>
-        </div>
-
-        <!-- Supermarket Ingredients Grid -->
-        <div id="st-menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-
-        <!-- Live Shopping Basket Preview -->
-        <div class="rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] p-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">🧺 Nel Carrello:</span>
-            <div id="st-selected-tray" class="flex flex-wrap items-center gap-1.5"></div>
+          <!-- Right / Main: 6 Supermarket Ingredients Grid -->
+          <div class="flex-1 min-h-0 flex flex-col gap-1 overflow-hidden">
+            <div class="flex items-center justify-between shrink-0">
+              <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">🛒 Scaffale Supermercato</span>
+              <span class="text-[11px] font-semibold text-[var(--muted-foreground)] hidden sm:inline">Tocca gli ingredienti della lista!</span>
+            </div>
+            <div id="st-menu-grid" class="flex-1 min-h-0 grid grid-cols-2 sm:grid-cols-3 grid-rows-3 sm:grid-rows-2 gap-1.5 sm:gap-2 overflow-hidden"></div>
           </div>
-        </div>
-
-        <div id="st-kitchen-warn" class="hidden rounded-xl px-4 py-2.5 text-sm font-bold border border-[var(--warning)] bg-[var(--background)] text-center"></div>
-
-        <div class="flex justify-end">
-          <button id="st-cook-btn" type="button" disabled
-            class="w-full sm:w-auto px-7 py-3 rounded-xl font-extrabold text-base bg-[var(--warning)] text-white disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-95 active:scale-[0.98] transition cursor-pointer shadow-sm">
-            🛒 Vai alla Cassa e Cucina!
-          </button>
         </div>
       </div>
 
-      <!-- PHASE 2: STORY PAYMENT / CHANGE COUNTER -->
-      <div id="st-counter-panel" class="hidden space-y-4">
-        <!-- Order Summary + Bill Banner -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">🧺 Spesa per la Ricetta</div>
-              <div id="st-order-dishes" class="text-sm sm:text-base font-extrabold"></div>
+      <!-- PHASE 2: STORY PAYMENT / CHANGE COUNTER (Adaptive 2-Column 16:9 / Compact 9:16 Zero-Scroll) -->
+      <div id="st-counter-panel" class="hidden toy-card rounded-3xl p-2.5 sm:p-4 flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div class="gp-split">
+          <!-- Left / Top: Order Summary + Bill Banner -->
+          <div class="flex flex-col justify-center gap-2 shrink-0 min-h-0">
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-2.5 sm:p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">🧺 Spesa per la Ricetta</div>
+                  <div id="st-order-dishes" class="text-xs sm:text-sm font-extrabold line-clamp-2"></div>
+                </div>
+                <button id="st-edit-menu-btn" type="button"
+                  class="toy-btn toy-btn-white text-[11px] font-extrabold px-2.5 py-1 rounded-full cursor-pointer shrink-0">
+                  ✏️ Spesa
+                </button>
+              </div>
+              <div id="st-bill-summary" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white border border-[var(--border)] p-2.5"></div>
             </div>
-            <button id="st-edit-menu-btn" type="button"
-              class="text-xs font-bold px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
-              ✏️ Cambia spesa
-            </button>
-          </div>
-          <div id="st-bill-summary" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[var(--background)] border border-[var(--border)] p-3">
-            <!-- Rendered dynamically (Total to pay OR Paid with big bill -> give change) -->
-          </div>
-        </div>
 
-        <!-- Counter Workspace -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span id="st-counter-prompt" class="text-sm sm:text-base font-extrabold"></span>
-              <span id="st-counter-target-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]"></span>
-            </div>
-            <div id="st-tray-total-pill" class="px-3.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center gap-2">
-              <span class="text-xs font-bold text-[var(--muted-foreground)]">Sul bancone:</span>
-              <span id="st-tray-total" class="text-lg font-black tabular-nums">0 €</span>
+            <div class="rounded-2xl bg-amber-50/80 border border-[#efe3cf] p-2.5 hidden sm:flex items-center justify-between gap-2">
+              <span id="st-counter-prompt" class="text-xs sm:text-sm font-extrabold"></span>
+              <span id="st-counter-target-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0"></span>
             </div>
           </div>
 
-          <div id="st-tray"
-            class="min-h-[96px] rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] p-3 flex flex-wrap items-center justify-center gap-2.5">
-          </div>
+          <!-- Right / Main: Counter Tray + Floating Feedback + Wallet + Actions -->
+          <div class="relative flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+            <div id="st-feedback-box" class="hidden counter-feedback-overlay rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold border-2 bg-white flex items-center justify-between gap-2 cursor-pointer" title="Tocca per chiudere">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="st-feedback-icon" class="text-lg shrink-0"></span>
+                <span id="st-feedback-text" class="leading-snug"></span>
+              </div>
+              <span class="text-xs font-black text-slate-400 px-1 shrink-0">✕</span>
+            </div>
 
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <h3 id="st-wallet-title" class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">
+            <div class="flex-1 min-h-0 flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-1.5 shrink-0">
+                <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-[var(--muted-foreground)]">Sul bancone</span>
+                <div class="flex items-center gap-1.5">
+                  <div id="st-tray-total-pill" class="px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm font-extrabold tabular-nums">
+                    Totale: <span id="st-tray-total" class="text-[var(--primary)]">0 €</span>
+                  </div>
+                  <button id="st-clear-btn" type="button"
+                    class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition cursor-pointer">
+                    🗑️ Svuota
+                  </button>
+                </div>
+              </div>
+
+              <div id="st-tray"
+                class="flex-1 min-h-[58px] rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--background)] p-2 flex flex-wrap content-center items-center justify-center gap-1.5 sm:gap-2 overflow-hidden">
+              </div>
+            </div>
+
+            <div class="flex-1 min-h-0 flex flex-col gap-1">
+              <h3 id="st-wallet-title" class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wide text-[var(--muted-foreground)] truncate shrink-0">
                 Le tue Monete e Banconote
               </h3>
-              <button id="st-clear-btn" type="button"
-                class="text-xs font-bold px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition cursor-pointer">
-                🗑️ Svuota
-              </button>
+              <div id="st-wallet" class="flex-1 min-h-[62px] flex flex-wrap content-center items-center justify-center gap-1.5 sm:gap-2.5 p-2 rounded-2xl bg-[var(--background)] border border-[var(--border)] overflow-hidden"></div>
             </div>
-            <div id="st-wallet" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 pt-1"></div>
-          </div>
 
-          <div id="st-feedback-box" class="hidden rounded-xl px-4 py-3 text-sm sm:text-base font-bold border flex items-center gap-2.5">
-            <span id="st-feedback-icon" class="text-xl shrink-0"></span>
-            <span id="st-feedback-text"></span>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-            <button id="st-hint-btn" type="button"
-              class="px-4 py-2.5 rounded-xl font-bold text-sm border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
-              💡 Aiuto
-            </button>
-            <div class="flex items-center gap-2.5 ml-auto">
+            <div class="flex items-center justify-between gap-2 shrink-0 pt-0.5">
+              <button id="st-hint-btn" type="button"
+                class="toy-btn toy-btn-amber px-3.5 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer">
+                💡 Aiuto
+              </button>
               <button id="st-check-btn" type="button"
-                class="px-7 py-3 rounded-xl font-extrabold text-base bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95 active:scale-[0.98] transition cursor-pointer shadow-sm">
+                class="toy-btn toy-btn-blue flex-1 sm:flex-initial px-6 py-2 sm:py-2.5 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer ml-auto">
                 ✅ Servi il Piatto!
               </button>
             </div>
@@ -1220,95 +1478,97 @@
         </div>
       </div>
 
-      <!-- PHASE 3: MINI SCENETTA A TAVOLA + EPISODE COMPLETE -->
-      <div id="st-result-card" class="hidden space-y-4">
-        <!-- Interactive Mini Scenetta Theater -->
-        <div class="bg-[var(--card)] border-2 border-[var(--warning)] rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-xl" aria-hidden="true">🎬</span>
-              <h3 class="text-base sm:text-lg font-black">Mini Scenetta a Tavola!</h3>
-            </div>
-            <div class="flex items-center gap-2">
-              <div id="st-skit-dots" class="flex items-center gap-1.5"></div>
-              <span id="st-skit-step-badge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
-                Scena 1 / 3
-              </span>
-            </div>
+      <!-- PHASE 3: MINI SCENETTA A TAVOLA + EPISODE COMPLETE (Adaptive 2-Column 16:9 / Compact 9:16 Zero-Scroll) -->
+      <div id="st-result-card" class="hidden toy-card rounded-3xl p-2.5 sm:p-4 flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-lg" aria-hidden="true">🎬</span>
+            <h3 class="text-sm sm:text-base font-black">Mini Scenetta a Tavola!</h3>
           </div>
+          <div class="flex items-center gap-1.5">
+            <div id="st-skit-dots" class="flex items-center gap-1"></div>
+            <span id="st-skit-step-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
+              Scena 1 / 3
+            </span>
+          </div>
+        </div>
 
-          <!-- Comic Stage (16:9 Cartoon Cinema + Animated Dialogue) -->
-          <div id="st-skit-stage" class="rounded-2xl border-2 border-[var(--border)] p-3.5 sm:p-4 space-y-3.5 transition-all">
-            <!-- 16:9 Illustrated Cartoon Frame / External Google Flow Video Player -->
-            <div id="st-skit-media-wrap" class="relative w-full aspect-video rounded-xl overflow-hidden border-2 border-[var(--border)] bg-slate-900 shadow-sm">
+        <div id="st-skit-stage" class="gp-split gp-split-equal rounded-2xl border-2 border-[var(--border)] p-2 sm:p-3 transition-all">
+          <!-- Left / Top: 16:9 Illustrated Cartoon Frame / Video -->
+          <div class="flex items-center justify-center min-h-0 overflow-hidden shrink-0 sm:shrink">
+            <div id="st-skit-media-wrap" class="relative w-full max-h-full aspect-video rounded-xl overflow-hidden border-2 border-[var(--border)] bg-amber-100 shadow-sm flex items-center justify-center">
+              <div id="st-skit-fallback" class="hidden w-full h-full flex flex-col items-center justify-center gap-1 p-3 text-center bg-gradient-to-br from-amber-100 via-sky-50 to-emerald-100">
+                <div id="st-skit-fallback-art" class="scale-90"></div>
+                <span id="st-skit-fallback-title" class="text-xs font-black text-slate-800"></span>
+              </div>
               <img id="st-skit-poster" src="" alt="Scena del cartone animato"
                 class="w-full h-full object-cover transition-transform duration-700 ease-out" />
               <video id="st-skit-video" controls playsinline preload="metadata"
                 class="hidden w-full h-full object-cover bg-black"></video>
               <span id="st-skit-media-badge"
-                class="absolute top-2.5 left-2.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-black/70 text-white backdrop-blur-sm">
+                class="absolute top-1.5 left-1.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/70 text-white backdrop-blur-sm">
                 🎨 Scena Illustrata
               </span>
             </div>
+          </div>
 
-            <!-- Action Narration + Speech Bubble with Animated Speaker Portrait -->
-            <div class="rounded-2xl bg-[var(--card)] border-2 border-[var(--border)] p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row items-center gap-3.5 pop-in" id="st-skit-bubble">
-              <div id="st-skit-actor-wrap" class="shrink-0 flex flex-col items-center gap-1">
-                <div id="st-skit-actor-art"></div>
-                <span id="st-skit-speaker-pill" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] shadow-sm"></span>
+          <!-- Right / Bottom: Dialogue Bubble + Controls (and Victory Celebration at end of skit) -->
+          <div class="flex-1 min-h-0 flex flex-col justify-between gap-1.5 sm:gap-2 overflow-hidden">
+            <div class="rounded-2xl bg-[var(--card)] border-2 border-[var(--border)] p-2 sm:p-3.5 shadow-sm flex items-center gap-2 flex-1 min-h-0 overflow-hidden pop-in" id="st-skit-bubble">
+              <div id="st-skit-actor-wrap" class="shrink-0 flex flex-col items-center gap-0.5">
+                <div id="st-skit-actor-art" class="scale-[0.65] sm:scale-90 -my-3 sm:-my-2"></div>
+                <span id="st-skit-speaker-pill" class="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] shadow-sm"></span>
               </div>
-              <div class="flex-1 space-y-1.5 text-center sm:text-left">
-                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
-                  <span id="st-skit-prop-emoji" class="text-xl leading-none">🍽️</span>
-                  <span id="st-skit-dish-label" class="text-xs font-extrabold text-[var(--primary)]"></span>
+              <div class="flex-1 min-w-0 space-y-0.5 sm:space-y-1">
+                <div class="flex flex-wrap items-center gap-1">
+                  <span id="st-skit-prop-emoji" class="text-sm sm:text-base leading-none">🍽️</span>
+                  <span id="st-skit-dish-label" class="text-[11px] font-extrabold text-[var(--primary)] truncate"></span>
                 </div>
-                <p id="st-skit-action" class="text-xs sm:text-sm italic font-semibold text-[var(--muted-foreground)]"></p>
-                <p id="st-skit-line" class="text-sm sm:text-base font-extrabold leading-snug"></p>
+                <p id="st-skit-action" class="text-[11px] sm:text-xs italic font-semibold text-[var(--muted-foreground)] leading-tight"></p>
+                <p id="st-skit-line" class="text-xs sm:text-sm font-extrabold leading-tight sm:leading-snug"></p>
               </div>
             </div>
-          </div>
 
-          <!-- Skit Controls -->
-          <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <button id="st-skit-speak-btn" type="button"
-              class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
-              🔊 Riascolta battuta
-            </button>
-            <div class="flex items-center gap-2 ml-auto">
-              <button id="st-skit-replay-btn" type="button"
-                class="hidden px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
-                🎬 Rivedi Scenetta
+            <!-- Skit Controls (hidden on final beat when victory box appears so dialogue bubble stays roomy on 375x667) -->
+            <div id="st-skit-controls-row" class="flex items-center justify-between gap-2 shrink-0">
+              <button id="st-skit-speak-btn" type="button"
+                class="toy-btn toy-btn-white px-3 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs cursor-pointer">
+                🔊 Battuta
               </button>
-              <button id="st-skit-next-btn" type="button"
-                class="px-6 py-2.5 rounded-xl font-extrabold text-sm bg-[var(--warning)] text-white hover:opacity-95 active:scale-[0.98] transition cursor-pointer shadow-sm">
-                ▶️ Continua Scenetta
-              </button>
+              <div class="flex items-center gap-1.5 ml-auto">
+                <button id="st-skit-next-btn" type="button"
+                  class="toy-btn toy-btn-amber px-4 sm:px-5 py-1.5 sm:py-2 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer">
+                  ▶️ Continua
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
 
-        <!-- Episode Complete Celebration Card (revealed at the end of the Mini Scenetta) -->
-        <div id="st-victory-box" class="hidden bg-[var(--card)] border-2 border-[var(--success)] rounded-2xl p-5 sm:p-6 text-center space-y-3 pop-in">
-          <div class="space-y-1">
-            <span id="st-result-pill" class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--success)] text-white">
-              ⭐ Episodio Completato!
-            </span>
-            <h3 id="st-result-title" class="text-2xl font-black pt-1">Buon appetito!</h3>
-            <p id="st-result-summary" class="text-xs sm:text-sm font-semibold text-[var(--muted-foreground)]"></p>
-          </div>
-          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <button id="st-replay-btn" type="button"
-              class="px-5 py-3 rounded-xl font-bold text-sm border border-[var(--border)] bg-[var(--background)] hover:opacity-90 transition cursor-pointer">
-              🔄 Rigiochiamo
-            </button>
-            <button id="st-next-ep-btn" type="button"
-              class="px-6 py-3 rounded-xl font-extrabold text-sm bg-[var(--success)] text-white hover:opacity-95 transition cursor-pointer shadow-sm">
-              ➡️ Episodio Successivo
-            </button>
-            <button id="st-to-hub-btn" type="button"
-              class="px-5 py-3 rounded-xl font-extrabold text-sm bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-95 transition cursor-pointer">
-              📖 Tutti gli Episodi
-            </button>
+            <!-- Compact Episode Complete Celebration Bar -->
+            <div id="st-victory-box" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-400 px-2.5 py-2 text-center space-y-1 shrink-0 pop-in">
+              <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                <span id="st-result-pill" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-white">⭐ Completato!</span>
+                <h3 id="st-result-title" class="text-xs sm:text-sm font-black text-emerald-950">Buon appetito!</h3>
+              </div>
+              <p id="st-result-summary" class="text-[11px] font-semibold text-emerald-900/85 leading-tight"></p>
+              <div class="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
+                <button id="st-skit-replay-btn" type="button"
+                  class="toy-btn toy-btn-white px-2 py-1 rounded-xl font-extrabold text-[11px] cursor-pointer">
+                  🎬 Scenetta
+                </button>
+                <button id="st-replay-btn" type="button"
+                  class="toy-btn toy-btn-white px-2 py-1 rounded-xl font-extrabold text-[11px] cursor-pointer">
+                  🔄 Rigioca
+                </button>
+                <button id="st-next-ep-btn" type="button"
+                  class="toy-btn toy-btn-green px-2.5 py-1 rounded-xl font-extrabold text-[11px] cursor-pointer">
+                  ➡️ Prossimo
+                </button>
+                <button id="st-to-hub-btn" type="button"
+                  class="toy-btn toy-btn-blue px-2 py-1 rounded-xl font-extrabold text-[11px] cursor-pointer">
+                  📖 Episodi
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1490,45 +1750,61 @@
       return min + Math.floor(Math.random() * (max - min + 1));
     }
 
-    // ---- Limited Wallet Engine (always solvable + strictly greater than target, optional maxTotalCents cap) ----
+    // ---- Limited Wallet Engine (always solvable + strictly greater than target, capped at <= 8-9 pieces for single-screen zero-scroll) ----
     function generateLimitedWallet(targetCents, allowedDenoms, maxTotalCents = Infinity) {
       const desc = [...allowedDenoms].sort((a, b) => b - a);
-      const counts = new Map();
-      const add = (c, n = 1) => counts.set(c, (counts.get(c) || 0) + n);
+      const MAX_WALLET_PIECES = 8;
 
-      // Step 1: Build a guaranteed exact solution summing to targetCents with randomized decomposition
-      let rem = targetCents;
-      for (let i = 0; i < desc.length && rem > 0; i++) {
-        const d = desc[i];
-        if (d > rem) continue;
-        const maxTake = Math.floor(rem / d);
-        const hasSmaller = i < desc.length - 1;
-        let take = maxTake;
-        if (hasSmaller && maxTake >= 1 && Math.random() < 0.5) {
-          const nextD = desc[i + 1];
-          if (d / nextD <= 5) take = Math.max(0, maxTake - randInt(1, Math.min(2, maxTake)));
+      function buildExactSolution(allowSplit) {
+        const map = new Map();
+        const inc = (c, n = 1) => map.set(c, (map.get(c) || 0) + n);
+        let rem = targetCents;
+        for (let i = 0; i < desc.length && rem > 0; i++) {
+          const d = desc[i];
+          if (d > rem) continue;
+          const maxTake = Math.floor(rem / d);
+          const hasSmaller = i < desc.length - 1;
+          let take = maxTake;
+          if (allowSplit && hasSmaller && maxTake >= 1 && Math.random() < 0.45) {
+            const nextD = desc[i + 1];
+            if (d / nextD <= 3) take = Math.max(0, maxTake - 1);
+          }
+          if (take > 0) {
+            inc(d, take);
+            rem -= d * take;
+          }
         }
-        if (take > 0) {
-          add(d, take);
-          rem -= d * take;
+        for (const d of desc) {
+          if (rem >= d) {
+            const take = Math.floor(rem / d);
+            inc(d, take);
+            rem -= d * take;
+          }
         }
-      }
-      // Guarantee exact completion of any remainder
-      for (const d of desc) {
-        if (rem >= d) {
-          const take = Math.floor(rem / d);
-          add(d, take);
-          rem -= d * take;
-        }
+        let pieces = 0;
+        map.forEach(n => { pieces += n; });
+        return { map, pieces };
       }
 
-      // Step 2: Add random extra pieces so wallet total is ALWAYS strictly > targetCents AND <= maxTotalCents
+      // Try varied split first; if it uses > 6 pieces, fall back to compact greedy solution so extras still fit in <= 8-9 pieces
+      let sol = buildExactSolution(true);
+      if (sol.pieces > 6) sol = buildExactSolution(false);
+
+      const counts = sol.map;
+      let pieceCount = sol.pieces;
+      const add = (c, n = 1) => {
+        counts.set(c, (counts.get(c) || 0) + n);
+        pieceCount += n;
+      };
+
+      // Step 2: Add random extra pieces so wallet total is ALWAYS strictly > targetCents AND <= maxTotalCents, capped at MAX_WALLET_PIECES (max 9 if needed for > target)
       let total = targetCents;
-      const extraCount = randInt(2, 5);
+      const maxExtras = Math.max(1, MAX_WALLET_PIECES - pieceCount);
+      const extraCount = Math.min(maxExtras, randInt(2, 3));
       const sensibleExtras = desc.filter(d => d <= Math.max(targetCents, 500));
       const basePool = sensibleExtras.length > 0 ? sensibleExtras : desc;
 
-      for (let k = 0; k < extraCount; k++) {
+      for (let k = 0; k < extraCount && pieceCount < MAX_WALLET_PIECES; k++) {
         const fitting = basePool.filter(d => total + d <= maxTotalCents && (counts.get(d) || 0) < 4);
         if (fitting.length === 0) break;
         const pick = fitting[Math.floor(Math.random() * fitting.length)];
@@ -1536,12 +1812,22 @@
         total += pick;
       }
 
-      // Hard invariant: total wallet value MUST be strictly greater than targetCents (and <= maxTotalCents if room)
+      // Hard invariant: total wallet value MUST be strictly greater than targetCents (allows 9th piece if solution alone took 8)
+      if (total <= targetCents && pieceCount < 9) {
+        const fittingAny = desc.filter(d => total + d <= maxTotalCents);
+        if (fittingAny.length > 0) {
+          const pick = fittingAny[fittingAny.length - 1];
+          add(pick, 1);
+          total += pick;
+        }
+      }
+      // Ultra-rare case (e.g. 39,85 € without 50€ bill takes 9 greedy pieces): replace wallet with a single larger bill + exact change or allow 1 small distractor
       if (total <= targetCents) {
-        const smallest = desc[desc.length - 1];
-        if (total + smallest <= maxTotalCents) {
-          add(smallest, 1);
-          total += smallest;
+        const fittingAny = desc.filter(d => total + d <= maxTotalCents);
+        if (fittingAny.length > 0) {
+          const pick = fittingAny[fittingAny.length - 1];
+          add(pick, 1);
+          total += pick;
         }
       }
 
@@ -1859,6 +2145,25 @@
           hudCombo.classList.add('hidden');
         }
       }
+
+      // Sync Floating Gameplay Pill Bar & ⚙️ Dropdown Menu
+      const gpStars = document.getElementById('gp-stars-val');
+      const gpCombo = document.getElementById('gp-combo-pill');
+      const gpMenuAv = document.getElementById('gp-menu-avatar');
+      const gpMenuRank = document.getElementById('gp-menu-rank');
+      const gpMenuXp = document.getElementById('gp-menu-xp');
+      if (gpStars) gpStars.textContent = String(playerProfile.stars);
+      if (gpCombo) {
+        if (comboStreak >= 2) {
+          gpCombo.textContent = `🔥×${comboStreak}`;
+          gpCombo.classList.remove('hidden');
+        } else {
+          gpCombo.classList.add('hidden');
+        }
+      }
+      if (gpMenuAv) gpMenuAv.textContent = av.emoji;
+      if (gpMenuRank) gpMenuRank.textContent = `${cur.emoji} ${cur.title}`;
+      if (gpMenuXp) gpMenuXp.textContent = next ? `${playerProfile.xp} / ${next.minXp} XP` : `${playerProfile.xp} XP · MAX!`;
     }
 
     function awardProgress(baseXp, baseStars, anchorEl = null, incrementCombo = true) {
@@ -2076,13 +2381,90 @@
       });
     }
 
+    function syncGameplayPillBar() {
+      const ctxEl = document.getElementById('gp-context-pill');
+      const progEl = document.getElementById('gp-progress-pill');
+      const backIcon = document.getElementById('gp-back-icon');
+      const backLabel = document.getElementById('gp-back-label');
+      const lvlWrap = document.getElementById('gp-menu-levels-wrap');
+      if (!ctxEl || !progEl) return;
+
+      if (currentScreen === 'training') {
+        const lvlNames = {
+          0: '🌱 0. Primi Numeri',
+          1: '🛍️ 1. Paga Esatto',
+          2: '🧑‍💼 2. Dai il Resto',
+          3: '🪙 3. I Centesimi',
+        };
+        ctxEl.textContent = lvlNames[currentLevel] || '🛍️ Allenamento';
+        progEl.textContent = `⭐ ${boughtItems.length} / 5`;
+        progEl.className = 'hidden sm:inline-flex items-center gap-1 text-xs font-black px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 shrink-0 tabular-nums';
+        if (backIcon) backIcon.textContent = '🏠';
+        if (backLabel) backLabel.textContent = 'Home';
+        if (lvlWrap) lvlWrap.classList.remove('hidden');
+        document.querySelectorAll('.gp-lvl-btn').forEach(b => {
+          const active = Number(b.dataset.gpLevel) === currentLevel;
+          b.className = active
+            ? 'gp-lvl-btn text-left text-xs font-extrabold px-2.5 py-1.5 rounded-xl border-2 border-blue-600 bg-blue-600 text-white cursor-pointer'
+            : 'gp-lvl-btn text-left text-xs font-extrabold px-2.5 py-1.5 rounded-xl border border-[#e7d7bf] bg-amber-50/70 text-slate-800 hover:bg-amber-100 cursor-pointer';
+        });
+      } else if (currentScreen === 'mission-stage') {
+        const mTitleNode = document.getElementById('m-title');
+        const mIconNode = document.getElementById('m-icon');
+        const titleTxt = (mTitleNode && mTitleNode.textContent) ? mTitleNode.textContent : 'Missione';
+        const iconTxt = (mIconNode && mIconNode.textContent) ? mIconNode.textContent : '🚀';
+        ctxEl.textContent = `${iconTxt} ${titleTxt}`;
+        progEl.textContent = missionTier === 'junior' ? '🧒 Junior' : '🧑‍🚀 Pro';
+        progEl.className = 'hidden sm:inline-flex items-center gap-1 text-xs font-black px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 shrink-0 tabular-nums';
+        if (backIcon) backIcon.textContent = '⬅️';
+        if (backLabel) backLabel.textContent = 'Missioni';
+        if (lvlWrap) lvlWrap.classList.add('hidden');
+      } else if (currentScreen === 'story-stage') {
+        const stTitleNode = document.getElementById('st-title');
+        const stIconNode = document.getElementById('st-meal-icon');
+        const stStepNode = document.getElementById('st-step-pill');
+        const stTitle = (stTitleNode && stTitleNode.textContent) ? stTitleNode.textContent : 'Storia';
+        const stIcon = (stIconNode && stIconNode.textContent) ? stIconNode.textContent : '🍽️';
+        const stStep = (stStepNode && stStepNode.textContent) ? stStepNode.textContent : '';
+        ctxEl.textContent = `${stIcon} ${stTitle}`;
+        progEl.textContent = stStep;
+        progEl.className = stStep
+          ? 'hidden sm:inline-flex items-center gap-1 text-xs font-black px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 shrink-0 tabular-nums'
+          : 'hidden';
+        if (backIcon) backIcon.textContent = '⬅️';
+        if (backLabel) backLabel.textContent = 'Episodi';
+        if (lvlWrap) lvlWrap.classList.add('hidden');
+      }
+
+      const vMenu = document.getElementById('gp-voice-menu-btn');
+      const sMenu = document.getElementById('gp-sound-menu-btn');
+      const tMenu = document.getElementById('gp-total-menu-btn');
+      const fsBtn = document.getElementById('gp-fullscreen-btn');
+      if (vMenu) vMenu.textContent = voiceEnabled ? '🗣️ Voce: SÌ' : '🔇 Voce: NO';
+      if (sMenu) sMenu.textContent = soundEnabled ? '🔊 Suoni: SÌ' : '🔕 Suoni: NO';
+      if (tMenu) tMenu.textContent = showRunningTotal ? '👁️ Totale: SÌ' : '🙈 Totale: NO';
+      if (fsBtn) fsBtn.textContent = document.fullscreenElement ? '🗗 Esci Schermo Int.' : '⛶ Schermo Intero';
+    }
+
+    function closeGameplayMenu() {
+      const menu = document.getElementById('gp-dropdown-menu');
+      const btn = document.getElementById('gp-menu-btn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
     function showScreen(screen) {
       if (screen === 'rewards' && currentScreen !== 'rewards') {
         prevScreenBeforeRewards = currentScreen;
       }
       currentScreen = screen;
+      closeGameplayMenu();
       stopSpeech();
       if (screen !== 'story-stage' && typeof stopStorySkitVideo === 'function') stopStorySkitVideo();
+
+      const isGameplay = screen === 'training' || screen === 'mission-stage' || screen === 'story-stage';
+      document.body.classList.toggle('in-gameplay', isGameplay);
+
       homeScreenEl.classList.toggle('hidden', screen !== 'home');
       rewardsScreenEl.classList.toggle('hidden', screen !== 'rewards');
       trainingViewEl.classList.toggle('hidden', screen !== 'training');
@@ -2098,6 +2480,7 @@
       if (screen === 'rewards') renderPrizeShop();
       if (screen === 'missions-hub') renderMissionsHub();
       if (screen === 'story-hub' && typeof renderStoryHub === 'function') renderStoryHub();
+      if (isGameplay) syncGameplayPillBar();
     }
 
     function renderHomeBadges() {
@@ -2323,13 +2706,13 @@
     }
 
     function showFeedback(type, icon, text) {
-      feedbackBoxEl.classList.remove('hidden');
       feedbackIconEl.textContent = icon;
       feedbackTextEl.textContent = text;
-      feedbackBoxEl.className = 'rounded-xl px-4 py-3 text-sm font-bold flex items-center gap-2.5 border bg-[var(--background)] text-[var(--foreground)]';
+      feedbackBoxEl.className = 'counter-feedback-overlay rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2 border-2 bg-white text-[var(--foreground)] cursor-pointer';
       if (type === 'success') feedbackBoxEl.classList.add('border-[var(--success)]');
       else if (type === 'warning') feedbackBoxEl.classList.add('border-[var(--warning)]');
       else feedbackBoxEl.classList.add('border-[var(--primary)]');
+      feedbackBoxEl.classList.remove('hidden');
     }
     function hideFeedback() { feedbackBoxEl.classList.add('hidden'); }
 
@@ -2338,6 +2721,7 @@
     }
 
     function renderBag() {
+      if (typeof syncGameplayPillBar === 'function') syncGameplayPillBar();
       if (boughtItems.length === 0) { bagStripEl.classList.add('hidden'); return; }
       bagStripEl.classList.remove('hidden');
       bagLabelEl.textContent = currentLevel === 2 ? '✅ Venduti:' : '🛍️ Borsa:';
@@ -2395,15 +2779,15 @@
       shelfItems.forEach(item => {
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'pop-in group text-center p-3.5 rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] hover:-translate-y-0.5 active:scale-[0.98] transition cursor-pointer flex flex-col items-center justify-between gap-2 shadow-sm';
+        card.className = 'pop-in group text-center p-2 sm:p-3 rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] active:scale-[0.98] transition cursor-pointer flex flex-col items-center justify-center gap-1 shadow-sm min-h-0 overflow-hidden';
         const extraBadge = currentLevel === 2
-          ? `<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">Paga con ${formatEuro(item.paid)}</span>`
+          ? `<span class="text-[10px] font-bold px-2 py-0.2 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">Con ${formatEuro(item.paid)}</span>`
           : '';
         card.innerHTML = `
-          <div class="text-5xl leading-none group-hover:scale-110 transition-transform" aria-hidden="true">${item.emoji}</div>
-          <div class="font-extrabold text-sm leading-tight">${item.name}</div>
-          <div class="flex flex-col items-center gap-1">
-            <span class="text-base font-black tabular-nums px-3 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">${formatEuro(item.price)}</span>
+          <div class="text-3xl sm:text-4xl leading-none group-hover:scale-110 transition-transform" aria-hidden="true">${item.emoji}</div>
+          <div class="font-extrabold text-xs sm:text-sm leading-tight truncate w-full">${item.name}</div>
+          <div class="flex items-center justify-center gap-1 flex-wrap">
+            <span class="text-xs sm:text-sm font-black tabular-nums px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">${formatEuro(item.price)}</span>
             ${extraBadge}
           </div>
         `;
@@ -2826,13 +3210,13 @@
     }
 
     function showMissionFeedback(type, icon, text) {
-      mFeedbackBoxEl.classList.remove('hidden');
       mFeedbackIconEl.textContent = icon;
       mFeedbackTextEl.textContent = text;
-      mFeedbackBoxEl.className = 'rounded-xl px-4 py-3 text-sm font-bold flex items-center gap-2.5 border bg-[var(--background)] text-[var(--foreground)]';
+      mFeedbackBoxEl.className = 'counter-feedback-overlay rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2 border-2 bg-white text-[var(--foreground)] cursor-pointer';
       if (type === 'success') mFeedbackBoxEl.classList.add('border-[var(--success)]');
       else if (type === 'warning') mFeedbackBoxEl.classList.add('border-[var(--warning)]');
       else mFeedbackBoxEl.classList.add('border-[var(--primary)]');
+      mFeedbackBoxEl.classList.remove('hidden');
     }
     function hideMissionFeedback() { mFeedbackBoxEl.classList.add('hidden'); }
 
@@ -3050,7 +3434,7 @@
       document.getElementById('party-spent-val').textContent = formatEuro(spent);
       const leftEl = document.getElementById('party-left-val');
       leftEl.textContent = formatEuro(left);
-      leftEl.className = `text-2xl font-black tabular-nums ${left < 0 ? 'text-[var(--error)]' : 'text-[var(--success)]'}`;
+      leftEl.className = `text-base sm:text-xl font-black tabular-nums ${left < 0 ? 'text-[var(--error)]' : 'text-[var(--success)]'}`;
 
       const reqsEl = document.getElementById('party-reqs');
       reqsEl.innerHTML = '';
@@ -3060,8 +3444,8 @@
         if (!has) allReqsMet = false;
         const pill = document.createElement('span');
         pill.className = has
-          ? 'text-xs font-extrabold px-3 py-1 rounded-full bg-[var(--success)] text-white'
-          : 'text-xs font-bold px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]';
+          ? 'text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--success)] text-white'
+          : 'text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-white border border-[var(--border)] text-[var(--muted-foreground)]';
         pill.textContent = (has ? '✅ ' : '⬜ ') + r.label;
         reqsEl.appendChild(pill);
       });
@@ -3073,12 +3457,12 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = chosen
-          ? 'p-3 rounded-2xl border-2 border-[var(--primary)] bg-[var(--background)] flex flex-col items-center gap-1.5 cursor-pointer shadow-sm transition'
-          : 'p-3 rounded-2xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] flex flex-col items-center gap-1.5 cursor-pointer transition';
+          ? 'p-2 rounded-2xl border-2 border-[var(--primary)] bg-[var(--background)] flex flex-col items-center justify-center gap-1 cursor-pointer shadow-sm transition min-h-0 overflow-hidden'
+          : 'p-2 rounded-2xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] flex flex-col items-center justify-center gap-1 cursor-pointer transition min-h-0 overflow-hidden';
         btn.innerHTML = `
-          <div class="text-4xl leading-none">${item.emoji}</div>
-          <div class="text-xs sm:text-sm font-extrabold leading-tight text-center">${item.name}</div>
-          <span class="text-sm font-black tabular-nums px-2.5 py-0.5 rounded-full ${chosen ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--card)] border border-[var(--border)]'}">${formatEuro(item.price)}</span>
+          <div class="text-3xl sm:text-4xl leading-none">${item.emoji}</div>
+          <div class="text-xs font-extrabold leading-tight text-center truncate w-full">${item.name}</div>
+          <span class="text-xs font-black tabular-nums px-2 py-0.5 rounded-full ${chosen ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--card)] border border-[var(--border)]'}">${formatEuro(item.price)}</span>
         `;
         btn.addEventListener('click', () => {
           if (chosen) { partySelected.delete(item.id); playRemoveSound(); }
@@ -3212,8 +3596,8 @@
       document.getElementById('mc-avatar').textContent = r.char.emoji;
       document.getElementById('mc-step-label').textContent = `Cliente ${cashierIdx + 1} di ${rounds.length}`;
       document.getElementById('mc-speech').textContent = `${r.char.name} compra questi 2 prodotti e paga con ${formatEuro(r.paid)}. Quanto resto gli dai?`;
-      document.getElementById('mc-item-1').innerHTML = `<div class="flex items-center gap-2"><span class="text-3xl">${r.a.emoji}</span><span class="font-extrabold text-sm">${r.a.name}</span></div><span class="font-black text-base tabular-nums">${formatEuro(r.a.price)}</span>`;
-      document.getElementById('mc-item-2').innerHTML = `<div class="flex items-center gap-2"><span class="text-3xl">${r.b.emoji}</span><span class="font-extrabold text-sm">${r.b.name}</span></div><span class="font-black text-base tabular-nums">${formatEuro(r.b.price)}</span>`;
+      document.getElementById('mc-item-1').innerHTML = `<div class="flex items-center gap-1 sm:gap-2 min-w-0"><span class="text-xl sm:text-3xl shrink-0">${r.a.emoji}</span><span class="font-extrabold text-[11px] sm:text-sm truncate">${r.a.name}</span></div><span class="font-black text-xs sm:text-base tabular-nums whitespace-nowrap shrink-0 text-[var(--primary)]">${formatEuro(r.a.price)}</span>`;
+      document.getElementById('mc-item-2').innerHTML = `<div class="flex items-center gap-1 sm:gap-2 min-w-0"><span class="text-xl sm:text-3xl shrink-0">${r.b.emoji}</span><span class="font-extrabold text-[11px] sm:text-sm truncate">${r.b.name}</span></div><span class="font-black text-xs sm:text-base tabular-nums whitespace-nowrap shrink-0 text-[var(--primary)]">${formatEuro(r.b.price)}</span>`;
 
       const paidVis = document.getElementById('mc-paid-visual');
       paidVis.innerHTML = '';
@@ -3333,12 +3717,12 @@
       day.choices.forEach(ch => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'p-4 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] active:scale-[0.98] transition cursor-pointer text-left flex items-center gap-3';
+        btn.className = 'p-2.5 sm:p-3.5 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] active:scale-[0.98] transition cursor-pointer text-left flex items-center gap-2.5';
         btn.innerHTML = `
-          <span class="text-3xl shrink-0">${ch.emoji}</span>
-          <div>
-            <div class="font-extrabold text-sm">${ch.label}</div>
-            <div class="text-xs font-bold ${ch.cost === 0 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">
+          <span class="text-2xl sm:text-3xl shrink-0">${ch.emoji}</span>
+          <div class="min-w-0">
+            <div class="font-extrabold text-xs sm:text-sm leading-tight">${ch.label}</div>
+            <div class="text-[11px] sm:text-xs font-bold ${ch.cost === 0 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">
               ${ch.cost === 0 ? 'Spendi 0 € (Risparmi!)' : `Spendi -${formatEuro(ch.cost)}`}
             </div>
           </div>
@@ -4448,9 +4832,9 @@
       stBudgetValEl.textContent = formatEuro(ep.budget);
       stSpentValEl.textContent = formatEuro(spent);
       stLeftValEl.textContent = formatEuro(left);
-      stLeftValEl.className = `text-lg sm:text-2xl font-black tabular-nums ${overBudget ? 'text-[var(--error)]' : 'text-[var(--success)]'}`;
+      stLeftValEl.className = `text-sm sm:text-lg font-black tabular-nums ${overBudget ? 'text-[var(--error)]' : 'text-[var(--success)]'}`;
 
-      // Credible Shopping List Notepad (Lista della Spesa)
+      // Credible Shopping List Notepad (compact 2-col for zero-scroll)
       stRecipeNameEl.textContent = ep.recipeName;
       stShoppingListEl.innerHTML = '';
       let metCount = 0;
@@ -4460,47 +4844,39 @@
         if (met) metCount++;
         const li = document.createElement('li');
         li.className = met
-          ? 'rounded-xl border border-[var(--success)] bg-[var(--card)] px-3 py-2 flex flex-col gap-0.5 transition'
-          : 'rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 flex flex-col gap-0.5 transition';
-        const chosenText = met
-          ? `<div class="text-[11px] font-extrabold text-[var(--success)] pl-6 leading-snug">Preso: ${matchedItems.map(m => `${m.name.split(' (')[0]} (${formatEuro(m.price)})`).join(', ')}</div>`
-          : `<div class="text-[11px] font-semibold text-[var(--muted-foreground)] pl-6">Da prendere allo scaffale</div>`;
+          ? 'rounded-xl border border-[var(--success)] bg-[var(--card)] px-2 py-1 flex items-center gap-1.5 transition min-w-0'
+          : 'rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 py-1 flex items-center gap-1.5 transition min-w-0';
         li.innerHTML = `
-          <div class="flex items-center gap-2">
-            <span class="text-base shrink-0">${met ? '✅' : '⬜'}</span>
-            <span class="text-xs sm:text-sm font-extrabold leading-snug ${met ? 'line-through opacity-75' : ''}">${req.emoji} ${req.label}</span>
-          </div>
-          ${chosenText}
+          <span class="text-xs shrink-0">${met ? '✅' : '⬜'}</span>
+          <span class="text-[11px] font-extrabold truncate ${met ? 'line-through opacity-75 text-emerald-800' : ''}">${req.emoji} ${req.label.split(' (')[0]}</span>
         `;
         stShoppingListEl.appendChild(li);
       });
 
       const allReqsMet = metCount === ep.reqs.length;
-      stListProgressEl.textContent = allReqsMet
-        ? `✅ Lista completa (${metCount}/${ep.reqs.length})`
-        : `${metCount} / ${ep.reqs.length} presi`;
+      stListProgressEl.textContent = `${metCount}/${ep.reqs.length}`;
       stListProgressEl.className = allReqsMet
-        ? 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--success)] text-white'
-        : 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]';
+        ? 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--success)] text-white shrink-0'
+        : 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0';
 
       // Supermarket Shelf Grid
       stMenuGridEl.innerHTML = '';
-      const catLabelMap = new Map(ep.reqs.map(r => [r.cat, `${r.emoji} ${r.label.split(' (')[0]}`]));
+      const catLabelMap = new Map(ep.reqs.map(r => [r.cat, `${r.emoji}`]));
       ep.menu.forEach(item => {
         const selected = storySelectedIds.has(item.id);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = selected
-          ? 'rounded-2xl border-2 border-[var(--warning)] bg-[var(--card)] p-3 flex flex-col items-center gap-1.5 text-center shadow-sm transition cursor-pointer pop-in'
-          : 'rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] p-3 flex flex-col items-center gap-1.5 text-center hover:border-[var(--primary)] transition cursor-pointer';
+          ? 'rounded-2xl border-2 border-[var(--warning)] bg-[var(--card)] p-1.5 sm:p-2.5 flex flex-col items-center justify-center gap-0.5 sm:gap-1 text-center shadow-sm transition cursor-pointer min-h-0 overflow-hidden'
+          : 'rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] p-1.5 sm:p-2.5 flex flex-col items-center justify-center gap-0.5 sm:gap-1 text-center hover:border-[var(--primary)] transition cursor-pointer min-h-0 overflow-hidden';
         btn.innerHTML = `
-          <div class="w-full flex items-center justify-between gap-1">
-            <span class="text-[10px] font-extrabold uppercase text-[var(--muted-foreground)] truncate">${catLabelMap.get(item.cat) || item.cat}</span>
-            <span class="text-xs font-extrabold shrink-0">${selected ? '✅' : '➕'}</span>
+          <div class="w-full flex items-center justify-between px-0.5">
+            <span class="text-[10px]">${catLabelMap.get(item.cat) || ''}</span>
+            <span class="text-[10px] font-extrabold">${selected ? '✅' : '➕'}</span>
           </div>
-          <span class="text-4xl leading-none">${item.emoji}</span>
-          <span class="text-xs sm:text-sm font-extrabold leading-tight">${item.name}</span>
-          <span class="text-xs font-black px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">${formatEuro(item.price)}</span>
+          <span class="text-2xl sm:text-3xl leading-none">${item.emoji}</span>
+          <span class="text-[11px] sm:text-xs font-extrabold leading-tight truncate w-full">${item.name}</span>
+          <span class="text-[11px] font-black px-2 py-0.2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] tabular-nums">${formatEuro(item.price)}</span>
         `;
         btn.addEventListener('click', () => {
           if (storySelectedIds.has(item.id)) {
@@ -4515,22 +4891,9 @@
         stMenuGridEl.appendChild(btn);
       });
 
-      // Live Shopping Cart preview
-      stSelectedTrayEl.innerHTML = '';
-      if (picked.length === 0) {
-        stSelectedTrayEl.innerHTML = '<span class="text-xs text-[var(--muted-foreground)] font-medium">Il carrello è vuoto: prendi gli ingredienti dalla Lista della Spesa!</span>';
-      } else {
-        picked.forEach(it => {
-          const chip = document.createElement('span');
-          chip.className = 'inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)]';
-          chip.textContent = `${it.emoji} ${it.name} (${formatEuro(it.price)})`;
-          stSelectedTrayEl.appendChild(chip);
-        });
-      }
-
       // Warning & checkout button
       if (overBudget) {
-        stKitchenWarnEl.textContent = `⚠️ Hai superato il budget della spesa di ${formatEuro(-left)}! Togli un prodotto o scegli l'opzione più conveniente.`;
+        stKitchenWarnEl.textContent = `⚠️ Budget superato di ${formatEuro(-left)}!`;
         stKitchenWarnEl.classList.remove('hidden');
       } else {
         stKitchenWarnEl.classList.add('hidden');
@@ -4540,10 +4903,10 @@
     }
 
     function showStoryFeedback(type, icon, text) {
-      stFeedbackBoxEl.className = 'rounded-xl px-4 py-3 text-sm sm:text-base font-bold border flex items-center gap-2.5';
-      if (type === 'success') stFeedbackBoxEl.classList.add('border-[var(--success)]', 'bg-[var(--background)]');
-      else if (type === 'warning') stFeedbackBoxEl.classList.add('border-[var(--warning)]', 'bg-[var(--background)]');
-      else stFeedbackBoxEl.classList.add('border-[var(--primary)]', 'bg-[var(--background)]');
+      stFeedbackBoxEl.className = 'counter-feedback-overlay rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold border-2 bg-white flex items-center justify-between gap-2 cursor-pointer';
+      if (type === 'success') stFeedbackBoxEl.classList.add('border-[var(--success)]');
+      else if (type === 'warning') stFeedbackBoxEl.classList.add('border-[var(--warning)]');
+      else stFeedbackBoxEl.classList.add('border-[var(--primary)]');
       stFeedbackIconEl.textContent = icon;
       stFeedbackTextEl.textContent = text;
       stFeedbackBoxEl.classList.remove('hidden');
@@ -4611,6 +4974,7 @@
 
       storyInitialWallet = generateLimitedWallet(storyTargetCents, ep.wallet);
       hideStoryFeedback();
+      stDialogueCardEl.classList.add('hidden');
       stKitchenPanelEl.classList.add('hidden');
       stCounterPanelEl.classList.remove('hidden');
       renderStoryWallet();
@@ -4748,7 +5112,21 @@
       stopStorySkitVideo();
       const posterPath = `assets/story/${ep.id}.webp`;
       const videoPath = `assets/videos/${ep.id}.mp4`;
+      const fbWrap = document.getElementById('st-skit-fallback');
+      const fbArt = document.getElementById('st-skit-fallback-art');
+      const fbTitle = document.getElementById('st-skit-fallback-title');
+      if (fbWrap) fbWrap.classList.add('hidden');
+      if (fbArt) fbArt.innerHTML = STORY_ART[ep.artKey] || '';
+      if (fbTitle) fbTitle.textContent = `🍽️ ${ep.recipeName}`;
 
+      stSkitPosterEl.onerror = () => {
+        stSkitPosterEl.classList.add('hidden');
+        if (fbWrap) fbWrap.classList.remove('hidden');
+      };
+      stSkitPosterEl.onload = () => {
+        if (fbWrap) fbWrap.classList.add('hidden');
+        if (!storyVideoActive) stSkitPosterEl.classList.remove('hidden');
+      };
       stSkitPosterEl.src = posterPath;
       stSkitPosterEl.alt = `${ep.title} — ${ep.charName}`;
       stSkitPosterEl.style.transform = 'scale(1) translate(0%, 0%)';
@@ -4822,16 +5200,19 @@
       const cleanLine = beat.line.replace(/[«»]/g, '');
       storySpeechScript = `${beat.action} ${beat.speaker} dice: ${cleanLine}`;
 
+      const controlsRow = document.getElementById('st-skit-controls-row');
       if (isLast) {
         stSkitNextBtn.classList.add('hidden');
+        if (controlsRow) controlsRow.classList.add('hidden');
         stSkitReplayBtn.classList.remove('hidden');
         revealStoryVictoryBox();
       } else {
+        if (controlsRow) controlsRow.classList.remove('hidden');
+        stVictoryBoxEl.classList.add('hidden');
         stSkitNextBtn.classList.remove('hidden');
         stSkitNextBtn.textContent = storySkitIndex === beats.length - 2
           ? '🎬 Finale della Scenetta!'
           : '▶️ Continua Scenetta';
-        stSkitReplayBtn.classList.add('hidden');
       }
 
       // Skip browser TTS auto-speak when native Google Flow video audio is actively playing
@@ -5028,6 +5409,7 @@
       if (storySolved) return;
       playRemoveSound();
       stCounterPanelEl.classList.add('hidden');
+      stDialogueCardEl.classList.remove('hidden');
       stKitchenPanelEl.classList.remove('hidden');
       renderStoryKitchen();
     });
@@ -5132,11 +5514,13 @@
     soundBtn.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       soundBtn.textContent = soundEnabled ? '🔊 Suoni' : '🔇 Muto';
+      syncGameplayPillBar();
     });
     voiceBtn.addEventListener('click', () => {
       voiceEnabled = !voiceEnabled;
       voiceBtn.textContent = voiceEnabled ? '🗣️ Voce: SÌ' : '🔇 Voce: NO';
       if (!voiceEnabled) stopSpeech(); else speakText('Voce attiva!', true);
+      syncGameplayPillBar();
     });
     tutorialVoiceBtn.addEventListener('click', speakCurrentTutorial);
     speakChallengeBtn.addEventListener('click', () => speakText(currentSpeechScript, true));
@@ -5150,6 +5534,103 @@
       renderMissionWallet();
       renderStoryTray();
       renderStoryWallet();
+      syncGameplayPillBar();
+    });
+
+    // Click-to-dismiss on floating counter feedback overlays
+    feedbackBoxEl.addEventListener('click', hideFeedback);
+    mFeedbackBoxEl.addEventListener('click', hideMissionFeedback);
+    stFeedbackBoxEl.addEventListener('click', hideStoryFeedback);
+
+    // Floating Gameplay Pill-Bar & ⚙️ Dropdown Menu Listeners
+    document.getElementById('gp-back-btn').addEventListener('click', () => {
+      playCoinSound();
+      if (currentScreen === 'mission-stage') showScreen('missions-hub');
+      else if (currentScreen === 'story-stage') showScreen('story-hub');
+      else showScreen('home');
+    });
+    document.getElementById('gp-stars-btn').addEventListener('click', () => {
+      playCoinSound();
+      showScreen('rewards');
+    });
+    document.getElementById('gp-speak-btn').addEventListener('click', () => {
+      if (currentScreen === 'mission-stage') {
+        speakText(missionSpeechScript || 'Segui le istruzioni della missione!', true);
+      } else if (currentScreen === 'story-stage') {
+        speakText(storySpeechScript || 'Completa la lista della spesa e paga alla cassa!', true);
+      } else if (!gameStageEl.classList.contains('hidden') && currentSpeechScript) {
+        speakText(currentSpeechScript, true);
+      } else {
+        speakCurrentTutorial();
+      }
+    });
+    document.getElementById('gp-menu-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menu = document.getElementById('gp-dropdown-menu');
+      const btn = document.getElementById('gp-menu-btn');
+      const opening = menu.classList.contains('hidden');
+      if (opening) {
+        syncGameplayPillBar();
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        closeGameplayMenu();
+      }
+    });
+    document.getElementById('gp-menu-close').addEventListener('click', closeGameplayMenu);
+    document.getElementById('gp-dropdown-menu').addEventListener('click', (e) => e.stopPropagation());
+    document.addEventListener('click', (e) => {
+      const bar = document.getElementById('gameplay-pill-bar');
+      if (bar && !bar.contains(e.target)) closeGameplayMenu();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeGameplayMenu();
+    });
+    document.querySelectorAll('.gp-lvl-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playCoinSound();
+        closeGameplayMenu();
+        startLevel(Number(btn.dataset.gpLevel), true);
+        syncGameplayPillBar();
+      });
+    });
+    document.getElementById('gp-fullscreen-btn').addEventListener('click', () => {
+      closeGameplayMenu();
+      try {
+        if (document.fullscreenElement) {
+          document.exitFullscreen();
+        } else if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (_) {}
+    });
+    document.addEventListener('fullscreenchange', syncGameplayPillBar);
+    document.getElementById('gp-rewards-menu-btn').addEventListener('click', () => {
+      playCoinSound();
+      closeGameplayMenu();
+      showScreen('rewards');
+    });
+    document.getElementById('gp-voice-menu-btn').addEventListener('click', () => {
+      voiceBtn.click();
+    });
+    document.getElementById('gp-sound-menu-btn').addEventListener('click', () => {
+      soundBtn.click();
+    });
+    document.getElementById('gp-total-menu-btn').addEventListener('click', () => {
+      toggleTotalBtn.click();
+    });
+    document.getElementById('gp-tutorial-menu-btn').addEventListener('click', () => {
+      closeGameplayMenu();
+      speakCurrentTutorial();
+    });
+    document.getElementById('gp-home-menu-btn').addEventListener('click', () => {
+      playCoinSound();
+      closeGameplayMenu();
+      showScreen('home');
+    });
+    document.getElementById('gp-download-menu-btn').addEventListener('click', () => {
+      closeGameplayMenu();
+      document.getElementById('download-btn').click();
     });
 
     document.getElementById('download-btn').addEventListener('click', () => {
@@ -5188,7 +5669,7 @@
     function updateAvatarButtons() {
       const row = document.getElementById('avatar-picker-row');
       if (!row) return;
-      row.innerHTML = '<span class="text-xs font-extrabold text-amber-900 mr-1">Personaggio:</span>';
+      row.innerHTML = '<span class="text-[11px] font-extrabold text-amber-900 mr-0.5">Avatar:</span>';
       playerProfile.unlockedAvatars.forEach(id => {
         const av = AVATARS[id];
         if (!av) return;
@@ -5197,8 +5678,8 @@
         btn.type = 'button';
         btn.dataset.avatar = id;
         btn.className = active
-          ? 'avatar-pick-btn toy-btn toy-btn-blue text-xs font-extrabold px-2.5 py-1 rounded-full cursor-pointer'
-          : 'avatar-pick-btn toy-btn toy-btn-white text-xs font-extrabold px-2.5 py-1 rounded-full cursor-pointer';
+          ? 'avatar-pick-btn toy-btn toy-btn-blue text-[11px] font-extrabold px-2 py-0.5 rounded-full cursor-pointer shrink-0'
+          : 'avatar-pick-btn toy-btn toy-btn-white text-[11px] font-extrabold px-2 py-0.5 rounded-full cursor-pointer shrink-0';
         btn.textContent = `${av.emoji} ${av.name}`;
         btn.addEventListener('click', () => {
           selectedAvatar = id;
@@ -5211,7 +5692,7 @@
       });
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
-      moreBtn.className = 'toy-btn toy-btn-purple text-xs font-extrabold px-2.5 py-1 rounded-full cursor-pointer';
+      moreBtn.className = 'toy-btn toy-btn-purple text-[11px] font-extrabold px-2 py-0.5 rounded-full cursor-pointer shrink-0';
       moreBtn.textContent = '🎁 Altri...';
       moreBtn.addEventListener('click', () => showScreen('rewards'));
       row.appendChild(moreBtn);
