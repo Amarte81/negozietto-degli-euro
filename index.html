@@ -155,6 +155,26 @@
       border-bottom-color: #cbb89a !important;
     }
 
+    @keyframes attentionWobble {
+      0%, 100% { transform: rotate(0deg) scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      12% { transform: rotate(-3.5deg) scale(1.05); box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.28); }
+      24% { transform: rotate(3.5deg) scale(1.05); box-shadow: 0 0 0 10px rgba(245, 158, 11, 0.08); }
+      36% { transform: rotate(-2.5deg) scale(1.03); }
+      48% { transform: rotate(2.5deg) scale(1.03); }
+      60% { transform: rotate(0deg) scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+    .btn-attention-wobble {
+      animation: attentionWobble 1.65s ease-in-out infinite;
+      transform-origin: center;
+      will-change: transform;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-attention-wobble {
+        animation: none;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.55);
+      }
+    }
+
     .float-reward {
       position: fixed;
       z-index: 60;
@@ -3656,8 +3676,15 @@
         mCounterTargetBadgeEl.classList.add('hidden');
       }
 
-      if (mEditItemsBtn) mEditItemsBtn.classList.toggle('hidden', !onEditItems);
-      if (mChangeItemsCtaBtn) mChangeItemsCtaBtn.classList.toggle('hidden', !(overBudgetInfo && onEditItems));
+      const isOverBudgetEdit = Boolean(overBudgetInfo && onEditItems);
+      if (mEditItemsBtn) {
+        mEditItemsBtn.classList.toggle('hidden', !onEditItems);
+        mEditItemsBtn.classList.toggle('btn-attention-wobble', isOverBudgetEdit);
+      }
+      if (mChangeItemsCtaBtn) {
+        mChangeItemsCtaBtn.classList.toggle('hidden', !isOverBudgetEdit);
+        mChangeItemsCtaBtn.classList.toggle('btn-attention-wobble', isOverBudgetEdit);
+      }
 
       mCheckBtn.textContent = checkLabel || '✅ Conferma!';
       mNextBtn.textContent = nextLabel || 'Avanti ➡️';
@@ -5499,8 +5526,13 @@
       stOrderDishesEl.textContent = `${ep.recipeName} — ${picked.map(it => `${it.emoji} ${it.name}`).join(' + ')}`;
 
       const promptBox = document.getElementById('st-counter-prompt-box');
+      const editMenuBtn = document.getElementById('st-edit-menu-btn');
       const changeCtaBtn = document.getElementById('st-change-items-cta-btn');
-      if (changeCtaBtn) changeCtaBtn.classList.toggle('hidden', !isOverBudget);
+      if (editMenuBtn) editMenuBtn.classList.toggle('btn-attention-wobble', isOverBudget);
+      if (changeCtaBtn) {
+        changeCtaBtn.classList.toggle('hidden', !isOverBudget);
+        changeCtaBtn.classList.toggle('btn-attention-wobble', isOverBudget);
+      }
 
       if (isOverBudget) {
         storyTargetCents = storyOrderTotalCents;
