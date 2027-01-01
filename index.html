@@ -279,6 +279,24 @@
     body.in-gameplay #main-header {
       display: none !important;
     }
+    /* Collapsible Home/Hub header menu in vertical (portrait) orientation */
+    #header-menu-toggle {
+      display: none;
+    }
+    @media (orientation: portrait) {
+      #header-menu-toggle {
+        display: inline-flex;
+      }
+      #header-menu-panel {
+        display: none;
+        width: 100%;
+        padding-top: 0.625rem;
+        border-top: 2px dashed #efe3cf;
+      }
+      #main-header.menu-open #header-menu-panel {
+        display: flex;
+      }
+    }
     body.in-gameplay #gameplay-pill-bar {
       display: flex !important;
       flex-shrink: 0;
@@ -503,20 +521,27 @@
     <!-- Persistent Top Header (Toy-Shop Awning Style, visible on Home & Hubs) -->
     <header id="main-header" class="toy-card rounded-3xl overflow-hidden">
       <div class="awning-bar" aria-hidden="true"></div>
-      <div class="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
+      <div class="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
           <button id="home-logo-btn" type="button"
-            class="toy-btn toy-btn-amber w-12 h-12 rounded-2xl flex items-center justify-center text-2xl cursor-pointer"
+            class="toy-btn toy-btn-amber w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-2xl cursor-pointer shrink-0"
             title="Torna alla Home" aria-label="Torna alla Home">
             🏪
           </button>
-          <div>
-            <h1 class="text-lg sm:text-2xl font-bold leading-tight text-slate-900">Il Negozietto degli Euro</h1>
-            <p class="text-xs font-bold text-amber-700">Gioca, conta i centesimi e vinci premi!</p>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-2xl font-bold leading-tight text-slate-900 truncate">Il Negozietto degli Euro</h1>
+            <p class="text-[11px] sm:text-xs font-bold text-amber-700 truncate">Gioca, conta i centesimi e vinci premi!</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button id="header-menu-toggle" type="button"
+          class="toy-btn toy-btn-white text-xs font-extrabold px-3 py-2 rounded-2xl cursor-pointer items-center gap-1.5 shrink-0"
+          aria-expanded="false" aria-controls="header-menu-panel" aria-label="Apri o chiudi il menu">
+          <span id="header-menu-toggle-icon" aria-hidden="true">☰</span>
+          <span id="header-menu-toggle-label">Menu</span>
+        </button>
+
+        <div id="header-menu-panel" class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           <button id="nav-home-btn" type="button"
             class="hidden toy-btn toy-btn-white text-xs font-extrabold px-3 py-1.5 rounded-full cursor-pointer">
             🏠 Home
@@ -1840,13 +1865,18 @@
         window.speechSynthesis.onvoiceschanged = pickItalianVoice;
       }
     }
+    let pendingAutoSpeech = null;
+    let hasUserInteracted = false;
+
     function stopSpeech() {
+      pendingAutoSpeech = null;
       if (speechSupported) {
         try { window.speechSynthesis.cancel(); } catch (_) {}
       }
     }
-    function speakText(text, force = false) {
+    function speakText(text, force = false, deferIfBlocked = false) {
       if (!speechSupported || (!voiceEnabled && !force) || !text) return;
+      pendingAutoSpeech = null;
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
@@ -1854,9 +1884,42 @@
         if (italianVoice) utter.voice = italianVoice;
         utter.rate = 0.94;
         utter.pitch = 1.04;
+        let started = false;
+        utter.onstart = function () {
+          started = true;
+          pendingAutoSpeech = null;
+        };
+        if (deferIfBlocked && !hasUserInteracted) {
+          pendingAutoSpeech = text;
+          utter.onerror = function () {
+            if (!started && !hasUserInteracted && voiceEnabled) {
+              pendingAutoSpeech = text;
+            }
+          };
+        }
         window.speechSynthesis.speak(utter);
-      } catch (_) {}
+      } catch (_) {
+        if (deferIfBlocked && !hasUserInteracted && voiceEnabled) {
+          pendingAutoSpeech = text;
+        }
+      }
     }
+
+    function onFirstUserGesture() {
+      if (hasUserInteracted) return;
+      hasUserInteracted = true;
+      const queued = pendingAutoSpeech;
+      if (queued && voiceEnabled) {
+        // Wait briefly so if the click opened a new screen/speech, that speech wins instead of the old Home intro
+        setTimeout(function () {
+          if (pendingAutoSpeech === queued && voiceEnabled) {
+            speakText(queued, false, false);
+          }
+        }, 80);
+      }
+    }
+    document.addEventListener('pointerdown', onFirstUserGesture, { passive: true });
+    document.addEventListener('keydown', onFirstUserGesture, { passive: true });
 
     // ---- Money Helpers (always integer CENTS) ----
     function formatEuro(cents) {
@@ -2676,12 +2739,37 @@
       if (btn) btn.setAttribute('aria-expanded', 'false');
     }
 
+    function closeHeaderMenu() {
+      const header = document.getElementById('main-header');
+      const toggleBtn = document.getElementById('header-menu-toggle');
+      const iconEl = document.getElementById('header-menu-toggle-icon');
+      const labelEl = document.getElementById('header-menu-toggle-label');
+      if (header) header.classList.remove('menu-open');
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+      if (iconEl) iconEl.textContent = '☰';
+      if (labelEl) labelEl.textContent = 'Menu';
+    }
+
+    function toggleHeaderMenu() {
+      const header = document.getElementById('main-header');
+      const toggleBtn = document.getElementById('header-menu-toggle');
+      const iconEl = document.getElementById('header-menu-toggle-icon');
+      const labelEl = document.getElementById('header-menu-toggle-label');
+      if (!header || !toggleBtn) return;
+      const opening = !header.classList.contains('menu-open');
+      header.classList.toggle('menu-open', opening);
+      toggleBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      if (iconEl) iconEl.textContent = opening ? '✕' : '☰';
+      if (labelEl) labelEl.textContent = opening ? 'Chiudi' : 'Menu';
+    }
+
     function showScreen(screen) {
       if (screen === 'rewards' && currentScreen !== 'rewards') {
         prevScreenBeforeRewards = currentScreen;
       }
       currentScreen = screen;
       closeGameplayMenu();
+      closeHeaderMenu();
       if (typeof closeStoryInstructionsModal === 'function') closeStoryInstructionsModal();
       stopSpeech();
       if (screen !== 'story-stage' && typeof stopStorySkitVideo === 'function') stopStorySkitVideo();
@@ -2705,6 +2793,11 @@
       if (screen === 'missions-hub') renderMissionsHub();
       if (screen === 'story-hub' && typeof renderStoryHub === 'function') renderStoryHub();
       if (isGameplay) syncGameplayPillBar();
+
+      // Automatic voice explanation on Home, Hubs, and Rewards (gameplay screens auto-speak inside their own start functions)
+      if (!isGameplay && typeof speakCurrentTutorial === 'function') {
+        speakCurrentTutorial(false, screen === 'home' && !hasUserInteracted);
+      }
     }
 
     function renderHomeBadges() {
@@ -5765,17 +5858,19 @@
     }
 
     // ---- Context-Aware Voice Tutorial ----
-    function speakCurrentTutorial() {
+    function speakCurrentTutorial(force = true, deferIfBlocked = false) {
       if (currentScreen === 'home') {
-        speakText('Benvenuto al Negozietto degli Euro! Scegli Allenamento, Modalità Missioni oppure la nuova Modalità Storia per preparare pranzi e cene ai personaggi di Oggy e i Maledetti Scarafaggi e di Zig e Sharko!', true);
+        speakText('Benvenuto al Negozietto degli Euro! Scegli Primi Numeri, Allenamento, Missioni Speciali oppure Modalità Storia per preparare pranzi e cene ai personaggi di Oggy e i Maledetti Scarafaggi e di Zig e Sharko!', force, deferIfBlocked);
+      } else if (currentScreen === 'rewards') {
+        speakText('Benvenuto nel Negozio Premi! Qui puoi usare le tue stelle per sbloccare nuovi avatar, cappellini e temi per il negozio tre D!', force, deferIfBlocked);
       } else if (currentScreen === 'missions-hub') {
-        speakText('Qui trovi le 3 Missioni speciali! Puoi scegliere tra Junior, per 7 e 9 anni, oppure Pro, per 10 e 12 anni. Tocca una missione per iniziare e vincere il trofeo!', true);
+        speakText('Qui trovi le 3 Missioni speciali! Puoi scegliere tra Junior, per 7 e 9 anni, oppure Pro, per 10 e 12 anni. Tocca una missione per iniziare e vincere il trofeo!', force, deferIfBlocked);
       } else if (currentScreen === 'mission-stage') {
-        speakText(missionSpeechScript || 'Segui le istruzioni della missione e usa le monete e le banconote per completarla!', true);
+        speakText(missionSpeechScript || 'Segui le istruzioni della missione e usa le monete e le banconote per completarla!', force, deferIfBlocked);
       } else if (currentScreen === 'story-hub') {
-        speakText('Benvenuto nella Modalità Storia! Scegli tra Oggy e i Maledetti Scarafaggi oppure Zig e Sharko, poi tocca un episodio per preparare il pranzo o la cena!', true);
+        speakText('Benvenuto nella Modalità Storia! Scegli tra Oggy e i Maledetti Scarafaggi oppure Zig e Sharko, poi tocca un episodio per preparare il pranzo o la cena!', force, deferIfBlocked);
       } else if (currentScreen === 'story-stage') {
-        speakText(storySpeechScript || 'Scegli i piatti rispettando il budget, poi usa le monete e le banconote per pagare o dare il resto!', true);
+        speakText(storySpeechScript || 'Scegli i piatti rispettando il budget, poi usa le monete e le banconote per pagare o dare il resto!', force, deferIfBlocked);
       } else {
         const tutorials = {
           0: 'Benvenuto in Primi Numeri! Qui impariamo con piccoli importi entro 10 euro. Scegli un prodotto sugli scaffali, poi usa le monete da 1 euro, 2 euro e la banconota da 5 euro per pagare la somma esatta!',
@@ -5783,7 +5878,7 @@
           2: 'Nel livello 2 sei il negoziante! Scegli un prodotto in vetrina. Il cliente ti paga con una banconota grande: parti dal prezzo e conta a salire per preparare il resto!',
           3: 'Nel livello 3 impariamo i centesimi! Ricorda che due monete da 50 centesimi insieme fanno 1 euro. Metti sul bancone euro e centesimi esatti e premi Paga!',
         };
-        speakText(tutorials[currentLevel], true);
+        speakText(tutorials[currentLevel], force, deferIfBlocked);
       }
     }
 
@@ -6051,7 +6146,27 @@
       if (!voiceEnabled) stopSpeech(); else speakText('Voce attiva!', true);
       syncGameplayPillBar();
     });
-    tutorialVoiceBtn.addEventListener('click', speakCurrentTutorial);
+    tutorialVoiceBtn.addEventListener('click', () => {
+      closeHeaderMenu();
+      speakCurrentTutorial(true);
+    });
+    const headerMenuToggleBtn = document.getElementById('header-menu-toggle');
+    if (headerMenuToggleBtn) {
+      headerMenuToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playCoinSound();
+        toggleHeaderMenu();
+      });
+    }
+    document.addEventListener('click', (e) => {
+      const header = document.getElementById('main-header');
+      if (header && header.classList.contains('menu-open') && !header.contains(e.target)) {
+        closeHeaderMenu();
+      }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeHeaderMenu();
+    });
     speakChallengeBtn.addEventListener('click', () => speakText(currentSpeechScript, true));
     toggleTotalBtn.addEventListener('click', () => {
       showRunningTotal = !showRunningTotal;

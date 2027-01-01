@@ -1,5 +1,5 @@
 /* Service Worker - Il Negozietto degli Euro (Offline-First PWA) */
-const CACHE_NAME = 'negozietto-euro-pwa-v2';
+const CACHE_NAME = 'negozietto-euro-pwa-v3';
 
 const PRECACHE_ASSETS = [
   './',
