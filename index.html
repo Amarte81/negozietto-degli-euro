@@ -2,8 +2,18 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Il Negozietto degli Euro</title>
+  <meta name="description" content="Gioca al Negozietto 3D, impara euro e centesimi, affronta le missioni e prepara la spesa delle storie!" />
+  <meta name="theme-color" content="#38bdf8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Negozietto €" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/icons/favicon-64.png" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -477,9 +487,10 @@
           <button id="gp-tutorial-menu-btn" type="button" class="toy-btn toy-btn-amber text-xs font-extrabold px-2.5 py-2 rounded-xl cursor-pointer">📖 Spiegami</button>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#efe3cf]">
-          <button id="gp-home-menu-btn" type="button" class="toy-btn toy-btn-white flex-1 text-xs font-extrabold py-1.5 rounded-xl cursor-pointer">🏠 Torna alla Home</button>
-          <button id="gp-download-menu-btn" type="button" class="toy-btn toy-btn-white text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer">⬇️ Scarica</button>
+        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-[#efe3cf]">
+          <button id="gp-home-menu-btn" type="button" class="toy-btn toy-btn-white flex-1 text-xs font-extrabold py-1.5 rounded-xl cursor-pointer">🏠 Home</button>
+          <button id="gp-install-menu-btn" type="button" class="toy-btn toy-btn-green text-xs font-extrabold px-2.5 py-1.5 rounded-xl cursor-pointer">📲 Installa</button>
+          <button id="gp-download-menu-btn" type="button" class="toy-btn toy-btn-white text-xs font-bold px-2.5 py-1.5 rounded-xl cursor-pointer">⬇️ Scarica</button>
         </div>
       </div>
     </nav>
@@ -535,9 +546,15 @@
             🔊 Suoni
           </button>
 
+          <button id="install-app-btn" type="button"
+            class="toy-btn toy-btn-green text-xs font-extrabold px-3 py-1.5 rounded-full cursor-pointer flex items-center gap-1"
+            title="Installa Il Negozietto degli Euro come App su telefono, tablet o PC">
+            📲 <span id="install-app-label">Installa App</span>
+          </button>
+
           <button id="download-btn" type="button"
             class="toy-btn toy-btn-white text-xs font-bold px-3 py-1.5 rounded-full cursor-pointer"
-            title="Scarica il gioco sul tuo computer o tablet">
+            title="Scarica il gioco in un singolo file HTML offline">
             ⬇️ Scarica
           </button>
         </div>
@@ -1573,6 +1590,63 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- =========================================================
+       PWA BROWSER INSTALL MODAL (iOS Safari / Desktop / Android Guide)
+       ========================================================= -->
+  <div id="pwa-install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs p-3 sm:p-5 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title">
+    <div class="toy-card rounded-3xl max-w-md w-full overflow-hidden pop-in">
+      <div class="awning-bar" aria-hidden="true"></div>
+      <div class="p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img src="./assets/icons/icon-192.png" alt="Icona Negozietto degli Euro" class="w-12 h-12 rounded-2xl border-2 border-amber-300 shadow-sm shrink-0 bg-amber-50" />
+            <div>
+              <h2 id="pwa-modal-title" class="text-base sm:text-lg font-black text-slate-900 leading-tight">Installa Il Negozietto degli Euro</h2>
+              <p class="text-xs font-bold text-amber-700">Apri il gioco a schermo intero anche offline!</p>
+            </div>
+          </div>
+          <button id="pwa-modal-close" type="button" class="text-xs font-black px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 cursor-pointer shrink-0" aria-label="Chiudi finestra">✕</button>
+        </div>
+
+        <div id="pwa-modal-body" class="space-y-2.5 text-xs sm:text-sm text-slate-700 font-semibold">
+          <div id="pwa-guide-ios" class="hidden rounded-2xl bg-sky-50 border-2 border-sky-200 p-3 space-y-1.5">
+            <div class="font-black text-sky-900">🍎 Su iPhone o iPad (Safari):</div>
+            <ol class="list-decimal list-inside space-y-1 text-xs font-bold text-slate-700">
+              <li>Tocca il pulsante <strong>Condividi</strong> <span class="px-1.5 py-0.5 rounded bg-white border border-sky-200">⬆️</span> nella barra di Safari.</li>
+              <li>Scorri il menu e scegli <strong>«Aggiungi alla schermata Home»</strong> <span class="px-1.5 py-0.5 rounded bg-white border border-sky-200">➕</span>.</li>
+              <li>Tocca <strong>Aggiungi</strong> in alto a destra!</li>
+            </ol>
+          </div>
+
+          <div id="pwa-guide-chromium" class="rounded-2xl bg-amber-50 border-2 border-amber-200 p-3 space-y-1.5">
+            <div class="font-black text-amber-950">💻📱 Su Chrome, Edge o Android:</div>
+            <ol class="list-decimal list-inside space-y-1 text-xs font-bold text-slate-700">
+              <li>Guarda a destra nella barra degli indirizzi e clicca sull'icona <strong>Installa</strong> <span class="px-1.5 py-0.5 rounded bg-white border border-amber-300">📲</span> (oppure apri il menu <strong>⋮</strong> del browser).</li>
+              <li>Seleziona <strong>«Installa app»</strong> o <strong>«Aggiungi a schermata Home»</strong>.</li>
+              <li>Conferma su <strong>Installa</strong> per avere l'icona sul tuo dispositivo!</li>
+            </ol>
+          </div>
+
+          <div id="pwa-guide-firefox" class="hidden rounded-2xl bg-purple-50 border-2 border-purple-200 p-3 space-y-1.5">
+            <div class="font-black text-purple-950">🦊 Su Firefox / Altri browser:</div>
+            <p class="text-xs font-bold text-slate-700">
+              Su telefono o tablet apri il menu <strong>⋮</strong> e tocca <strong>«Installa»</strong> / <strong>«Aggiungi a schermata Home»</strong>. Su PC usa Chrome o Edge per l'installazione diretta come app, oppure clicca <strong>⬇️ Scarica</strong> per salvare il gioco offline!
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="pwa-modal-native-btn" type="button" class="hidden toy-btn toy-btn-green px-4 py-2 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer">
+            📲 Installa Ora!
+          </button>
+          <button id="pwa-modal-ok-btn" type="button" class="toy-btn toy-btn-blue px-5 py-2 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer">
+            👍 Ho capito!
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -6744,10 +6818,135 @@
       }
     });
 
+    // =========================================================
+    // PWA BROWSER INSTALLATION & OFFLINE SERVICE WORKER
+    // =========================================================
+    let deferredInstallPrompt = null;
+    const installAppBtn = document.getElementById('install-app-btn');
+    const installAppLabel = document.getElementById('install-app-label');
+    const gpInstallMenuBtn = document.getElementById('gp-install-menu-btn');
+    const pwaInstallModal = document.getElementById('pwa-install-modal');
+    const pwaModalClose = document.getElementById('pwa-modal-close');
+    const pwaModalOkBtn = document.getElementById('pwa-modal-ok-btn');
+    const pwaModalNativeBtn = document.getElementById('pwa-modal-native-btn');
+
+    function isRunningStandalone() {
+      const mqStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+      const mqFullscreen = window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches;
+      const iosStandalone = Boolean(window.navigator && window.navigator.standalone);
+      return Boolean(mqStandalone || mqFullscreen || iosStandalone);
+    }
+
+    function syncPwaInstallUI() {
+      const installed = isRunningStandalone();
+      if (installAppBtn) {
+        installAppBtn.classList.toggle('hidden', installed);
+        if (installAppLabel) {
+          installAppLabel.textContent = deferredInstallPrompt ? 'Installa App' : 'Installa';
+        }
+      }
+      if (gpInstallMenuBtn) {
+        gpInstallMenuBtn.classList.toggle('hidden', installed);
+      }
+      if (pwaModalNativeBtn) {
+        pwaModalNativeBtn.classList.toggle('hidden', !deferredInstallPrompt);
+      }
+    }
+
+    function openPwaInstallGuide() {
+      if (!pwaInstallModal) return;
+      const ua = (navigator.userAgent || '').toLowerCase();
+      const isIos = /iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isFirefox = /firefox|fxios/.test(ua);
+      const isSafariOnly = /safari/.test(ua) && !/chrome|crios|chromium|edg|opr/.test(ua);
+
+      const iosBox = document.getElementById('pwa-guide-ios');
+      const chrBox = document.getElementById('pwa-guide-chromium');
+      const ffBox = document.getElementById('pwa-guide-firefox');
+
+      if (iosBox) iosBox.classList.toggle('hidden', !(isIos || isSafariOnly));
+      if (ffBox) ffBox.classList.toggle('hidden', !isFirefox);
+      if (chrBox) chrBox.classList.toggle('hidden', Boolean(isIos && !isFirefox));
+
+      syncPwaInstallUI();
+      pwaInstallModal.classList.remove('hidden');
+    }
+
+    function closePwaInstallGuide() {
+      if (pwaInstallModal) pwaInstallModal.classList.add('hidden');
+    }
+
+    function triggerPwaInstall() {
+      playCoinSound();
+      closeGameplayMenu();
+      if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        promptEvent.prompt();
+        if (promptEvent.userChoice && typeof promptEvent.userChoice.then === 'function') {
+          promptEvent.userChoice.then(function (choice) {
+            if (choice && choice.outcome === 'accepted') {
+              playSuccessSound();
+              closePwaInstallGuide();
+            }
+            syncPwaInstallUI();
+          }).catch(function () {
+            syncPwaInstallUI();
+          });
+        } else {
+          syncPwaInstallUI();
+        }
+      } else {
+        openPwaInstallGuide();
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      syncPwaInstallUI();
+    });
+
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null;
+      closePwaInstallGuide();
+      if (installAppBtn) installAppBtn.classList.add('hidden');
+      if (gpInstallMenuBtn) gpInstallMenuBtn.classList.add('hidden');
+      playSuccessSound();
+    });
+
+    if (window.matchMedia) {
+      const standaloneMq = window.matchMedia('(display-mode: standalone)');
+      if (typeof standaloneMq.addEventListener === 'function') {
+        standaloneMq.addEventListener('change', syncPwaInstallUI);
+      }
+    }
+
+    if (installAppBtn) installAppBtn.addEventListener('click', triggerPwaInstall);
+    if (gpInstallMenuBtn) gpInstallMenuBtn.addEventListener('click', triggerPwaInstall);
+    if (pwaModalNativeBtn) pwaModalNativeBtn.addEventListener('click', triggerPwaInstall);
+    if (pwaModalClose) pwaModalClose.addEventListener('click', closePwaInstallGuide);
+    if (pwaModalOkBtn) pwaModalOkBtn.addEventListener('click', closePwaInstallGuide);
+    if (pwaInstallModal) {
+      pwaInstallModal.addEventListener('click', function (e) {
+        if (e.target === pwaInstallModal) closePwaInstallGuide();
+      });
+    }
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closePwaInstallGuide();
+    });
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+      });
+    }
+
     // ---- Init ----
     updateAvatarButtons();
     renderPlayerHUD();
     updateIsoViewToggles();
+    syncPwaInstallUI();
     showScreen('home');
   </script>
 </body>

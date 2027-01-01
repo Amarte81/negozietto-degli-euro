@@ -1,0 +1,42 @@
+{
+  "id": "./index.html",
+  "name": "Il Negozietto degli Euro",
+  "short_name": "Negozietto €",
+  "description": "Gioca al Negozietto 3D, impara euro e centesimi, affronta le missioni e prepara la spesa delle storie!",
+  "lang": "it-IT",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
+  "orientation": "any",
+  "background_color": "#fff8e7",
+  "theme_color": "#38bdf8",
+  "categories": ["education", "games", "kids"],
+  "icons": [
+    {
+      "src": "./assets/icons/favicon-64.png",
+      "sizes": "64x64",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
