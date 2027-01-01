@@ -156,22 +156,23 @@
     }
 
     @keyframes attentionWobble {
-      0%, 100% { transform: rotate(0deg) scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
-      12% { transform: rotate(-3.5deg) scale(1.05); box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.28); }
-      24% { transform: rotate(3.5deg) scale(1.05); box-shadow: 0 0 0 10px rgba(245, 158, 11, 0.08); }
-      36% { transform: rotate(-2.5deg) scale(1.03); }
-      48% { transform: rotate(2.5deg) scale(1.03); }
-      60% { transform: rotate(0deg) scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-4deg) scale(1.06); }
+      30% { transform: rotate(4deg) scale(1.06); }
+      45% { transform: rotate(-3deg) scale(1.04); }
+      60% { transform: rotate(3deg) scale(1.04); }
+      75% { transform: rotate(0deg) scale(1); }
     }
     .btn-attention-wobble {
-      animation: attentionWobble 1.65s ease-in-out infinite;
+      animation: attentionWobble 1.25s ease-in-out infinite !important;
+      transition: none !important;
       transform-origin: center;
-      will-change: transform;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.45);
     }
     @media (prefers-reduced-motion: reduce) {
       .btn-attention-wobble {
-        animation: none;
-        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.55);
+        animation: none !important;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.65);
       }
     }
 
@@ -1186,7 +1187,7 @@
               </button>
             </div>
 
-            <div id="party-warn" class="hidden rounded-xl px-3 py-1.5 text-xs font-bold border border-[var(--warning)] bg-amber-50 text-amber-900 text-center"></div>
+            <div id="party-warn" class="hidden rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black border-2 border-[var(--error)] bg-rose-50 text-rose-700 text-center"></div>
 
             <button id="party-checkout-btn" type="button" disabled
               class="toy-btn toy-btn-blue w-full px-5 py-2.5 sm:py-3 rounded-2xl font-extrabold text-xs sm:text-base disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
@@ -1519,7 +1520,7 @@
 
             <!-- Hidden basket container preserved for JS compatibility + Warn + CTA -->
             <div class="hidden"><div id="st-selected-tray"></div></div>
-            <div id="st-kitchen-warn" class="hidden rounded-xl px-2.5 py-0.5 text-[11px] sm:text-xs font-bold border border-[var(--warning)] bg-amber-50 text-amber-900 text-center"></div>
+            <div id="st-kitchen-warn" class="hidden rounded-xl px-2.5 py-1 text-[11px] sm:text-xs font-black border-2 border-[var(--error)] bg-rose-50 text-rose-700 text-center"></div>
 
             <button id="st-cook-btn" type="button" disabled
               class="toy-btn toy-btn-amber w-full px-4 py-1.5 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-base disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
@@ -3619,10 +3620,11 @@
     function showMissionFeedback(type, icon, text) {
       mFeedbackIconEl.textContent = icon;
       mFeedbackTextEl.textContent = text;
-      mFeedbackBoxEl.className = 'counter-feedback-overlay rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2 border-2 bg-white text-[var(--foreground)] cursor-pointer';
-      if (type === 'success') mFeedbackBoxEl.classList.add('border-[var(--success)]');
-      else if (type === 'warning') mFeedbackBoxEl.classList.add('border-[var(--warning)]');
-      else mFeedbackBoxEl.classList.add('border-[var(--primary)]');
+      mFeedbackBoxEl.className = 'counter-feedback-overlay rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2 border-2 cursor-pointer';
+      if (type === 'success') mFeedbackBoxEl.classList.add('bg-white', 'text-[var(--foreground)]', 'border-[var(--success)]');
+      else if (type === 'error') mFeedbackBoxEl.classList.add('bg-rose-50', 'text-rose-800', 'border-[var(--error)]');
+      else if (type === 'warning') mFeedbackBoxEl.classList.add('bg-white', 'text-[var(--foreground)]', 'border-[var(--warning)]');
+      else mFeedbackBoxEl.classList.add('bg-white', 'text-[var(--foreground)]', 'border-[var(--primary)]');
       mFeedbackBoxEl.classList.remove('hidden');
     }
     function hideMissionFeedback() { mFeedbackBoxEl.classList.add('hidden'); }
@@ -3665,12 +3667,21 @@
       mOverBudgetInfo = overBudgetInfo || null;
       mOnEditItemsFn = onEditItems || null;
 
+      const mCounterSummaryEl = document.getElementById('m-counter-summary');
+      if (mCounterSummaryEl) {
+        mCounterSummaryEl.className = overBudgetInfo
+          ? 'rounded-2xl bg-rose-50 border-2 border-[var(--error)] p-2.5 sm:p-3.5 flex flex-wrap items-center justify-between gap-2'
+          : 'rounded-2xl bg-[var(--background)] border border-[var(--border)] p-2.5 sm:p-3.5 flex flex-wrap items-center justify-between gap-2';
+      }
+      mCounterPromptEl.className = overBudgetInfo
+        ? 'text-xs sm:text-base font-black text-rose-700 leading-snug flex-1 min-w-[180px]'
+        : 'text-xs sm:text-base font-extrabold leading-snug flex-1 min-w-[180px]';
       mCounterPromptEl.textContent = prompt;
       if (targetBadgeText) {
         mCounterTargetBadgeEl.textContent = targetBadgeText;
         mCounterTargetBadgeEl.className = overBudgetInfo
-          ? 'text-sm sm:text-xl font-black tabular-nums px-2.5 py-1 rounded-xl bg-rose-50 border-2 border-[var(--error)] text-[var(--error)] shrink-0'
-          : 'text-base sm:text-2xl font-black tabular-nums px-2.5 py-1 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)] shrink-0';
+          ? 'text-sm sm:text-xl font-black tabular-nums px-2.5 py-1 rounded-xl bg-rose-100 border-2 border-[var(--error)] text-rose-700 shrink-0 whitespace-nowrap'
+          : 'text-base sm:text-2xl font-black tabular-nums px-2.5 py-1 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)] shrink-0 whitespace-nowrap';
         mCounterTargetBadgeEl.classList.remove('hidden');
       } else {
         mCounterTargetBadgeEl.classList.add('hidden');
@@ -3698,9 +3709,9 @@
 
       if (overBudgetInfo) {
         showMissionFeedback(
-          'warning',
-          '💸',
-          `Non ti bastano i soldi! La spesa costa ${formatEuro(overBudgetInfo.totalCents)}, ma hai solo ${formatEuro(overBudgetInfo.budgetCents)} (mancano ${formatEuro(overBudgetInfo.missingCents)}). Premi «🛒 Cambia Articoli»!`
+          'error',
+          '🚨',
+          `Superamento del budget! La spesa costa ${formatEuro(overBudgetInfo.totalCents)}, ma hai solo ${formatEuro(overBudgetInfo.budgetCents)} (mancano ${formatEuro(overBudgetInfo.missingCents)}). Premi «🛒 Cambia Articoli»!`
         );
       }
     }
@@ -5498,10 +5509,11 @@
     }
 
     function showStoryFeedback(type, icon, text) {
-      stFeedbackBoxEl.className = 'counter-feedback-overlay rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold border-2 bg-white flex items-center justify-between gap-2 cursor-pointer';
-      if (type === 'success') stFeedbackBoxEl.classList.add('border-[var(--success)]');
-      else if (type === 'warning') stFeedbackBoxEl.classList.add('border-[var(--warning)]');
-      else stFeedbackBoxEl.classList.add('border-[var(--primary)]');
+      stFeedbackBoxEl.className = 'counter-feedback-overlay rounded-2xl px-3 py-2 text-xs sm:text-sm font-bold border-2 flex items-center justify-between gap-2 cursor-pointer';
+      if (type === 'success') stFeedbackBoxEl.classList.add('bg-white', 'border-[var(--success)]');
+      else if (type === 'error') stFeedbackBoxEl.classList.add('bg-rose-50', 'text-rose-800', 'border-[var(--error)]');
+      else if (type === 'warning') stFeedbackBoxEl.classList.add('bg-white', 'border-[var(--warning)]');
+      else stFeedbackBoxEl.classList.add('bg-white', 'border-[var(--primary)]');
       stFeedbackIconEl.textContent = icon;
       stFeedbackTextEl.textContent = text;
       stFeedbackBoxEl.classList.remove('hidden');
@@ -5618,9 +5630,9 @@
       if (isOverBudget) {
         playTryAgainSound();
         showStoryFeedback(
-          'warning',
-          '💸',
-          `Non ti bastano i soldi! La spesa costa ${formatEuro(storyOrderTotalCents)}, ma il budget massimo è ${formatEuro(ep.budget)} (mancano ${formatEuro(storyOverBudgetCents)}). Premi «🛒 Cambia Articoli»!`
+          'error',
+          '🚨',
+          `Superamento del budget! La spesa costa ${formatEuro(storyOrderTotalCents)}, ma il budget massimo è ${formatEuro(ep.budget)} (mancano ${formatEuro(storyOverBudgetCents)}). Premi «🛒 Cambia Articoli»!`
         );
       }
       speakText(storySpeechScript);
