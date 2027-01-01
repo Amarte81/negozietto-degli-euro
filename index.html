@@ -1191,8 +1191,14 @@
             </div>
 
             <div id="m-counter-summary" class="rounded-2xl bg-[var(--background)] border border-[var(--border)] p-2.5 sm:p-3.5 flex flex-wrap items-center justify-between gap-2">
-              <div id="m-counter-prompt" class="text-xs sm:text-base font-extrabold leading-snug flex-1 min-w-0"></div>
-              <div id="m-counter-target-badge" class="text-base sm:text-2xl font-black tabular-nums px-2.5 py-1 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)] shrink-0"></div>
+              <div id="m-counter-prompt" class="text-xs sm:text-base font-extrabold leading-snug flex-1 min-w-[180px]"></div>
+              <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+                <button id="m-edit-items-btn" type="button"
+                  class="hidden toy-btn toy-btn-amber text-xs font-extrabold px-2.5 py-1 rounded-full cursor-pointer whitespace-nowrap">
+                  🛒 Cambia Articoli
+                </button>
+                <div id="m-counter-target-badge" class="text-base sm:text-2xl font-black tabular-nums px-2.5 py-1 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)] shrink-0 whitespace-nowrap"></div>
+              </div>
             </div>
           </div>
 
@@ -1239,15 +1245,19 @@
             </div>
 
             <!-- Mission Counter Buttons -->
-            <div class="flex items-center justify-between gap-2 shrink-0 pt-0.5">
+            <div class="flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 pt-0.5">
               <button id="m-hint-btn" type="button"
-                class="toy-btn toy-btn-amber px-3.5 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer">
+                class="toy-btn toy-btn-amber px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer whitespace-nowrap shrink-0">
                 💡 Aiuto
               </button>
 
-              <div class="flex items-center gap-2 flex-1 justify-end">
+              <div class="flex items-center gap-1.5 sm:gap-2 flex-1 justify-end min-w-0">
+                <button id="m-change-items-cta-btn" type="button"
+                  class="hidden toy-btn toy-btn-amber flex-1 sm:flex-initial px-3 sm:px-6 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-base cursor-pointer whitespace-nowrap">
+                  🛒 Cambia Articoli
+                </button>
                 <button id="m-check-btn" type="button"
-                  class="toy-btn toy-btn-blue flex-1 sm:flex-initial px-5 sm:px-7 py-2 sm:py-2.5 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer">
+                  class="toy-btn toy-btn-blue flex-1 sm:flex-initial px-3.5 sm:px-7 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-base cursor-pointer whitespace-nowrap">
                   ✅ Conferma!
                 </button>
                 <button id="m-next-btn" type="button"
@@ -1452,15 +1462,15 @@
                     ❓ Istruzioni
                   </button>
                   <button id="st-edit-menu-btn" type="button"
-                    class="toy-btn toy-btn-white text-[11px] font-extrabold px-2 py-1 rounded-full cursor-pointer">
-                    ✏️ Spesa
+                    class="toy-btn toy-btn-amber text-[11px] font-extrabold px-2.5 py-1 rounded-full cursor-pointer">
+                    🛒 Cambia Articoli
                   </button>
                 </div>
               </div>
               <div id="st-bill-summary" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white border border-[var(--border)] p-2 sm:p-2.5"></div>
             </div>
 
-            <div class="rounded-2xl bg-amber-50/90 border border-amber-300 px-2.5 py-1.5 sm:p-2.5 flex items-center justify-between gap-2">
+            <div id="st-counter-prompt-box" class="rounded-2xl bg-amber-50/90 border border-amber-300 px-2.5 py-1.5 sm:p-2.5 flex items-center justify-between gap-2">
               <span id="st-counter-prompt" class="text-[11px] sm:text-sm font-extrabold text-amber-950 leading-tight"></span>
               <span id="st-counter-target-badge" class="text-[11px] sm:text-xs font-extrabold px-2 sm:px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0"></span>
             </div>
@@ -1502,15 +1512,21 @@
               <div id="st-wallet" class="flex-1 min-h-[62px] flex flex-wrap content-center items-center justify-center gap-1.5 sm:gap-2.5 p-2 rounded-2xl bg-[var(--background)] border border-[var(--border)] overflow-hidden"></div>
             </div>
 
-            <div class="flex items-center justify-between gap-2 shrink-0 pt-0.5">
+            <div class="flex items-center justify-between gap-1.5 sm:gap-2 shrink-0 pt-0.5">
               <button id="st-hint-btn" type="button"
-                class="toy-btn toy-btn-amber px-3.5 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer">
+                class="toy-btn toy-btn-amber px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-sm cursor-pointer whitespace-nowrap shrink-0">
                 💡 Aiuto
               </button>
-              <button id="st-check-btn" type="button"
-                class="toy-btn toy-btn-blue flex-1 sm:flex-initial px-6 py-2 sm:py-2.5 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer ml-auto">
-                ✅ Servi il Piatto!
-              </button>
+              <div class="flex items-center gap-1.5 sm:gap-2 flex-1 justify-end min-w-0">
+                <button id="st-change-items-cta-btn" type="button"
+                  class="hidden toy-btn toy-btn-amber flex-1 sm:flex-initial px-3 sm:px-6 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-base cursor-pointer whitespace-nowrap">
+                  🛒 Cambia Articoli
+                </button>
+                <button id="st-check-btn" type="button"
+                  class="toy-btn toy-btn-blue flex-1 sm:flex-initial px-3.5 sm:px-6 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs sm:text-base cursor-pointer whitespace-nowrap">
+                  ✅ Servi il Piatto!
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1989,6 +2005,48 @@
         }
       }
 
+      const denoms = [...counts.keys()].filter(c => counts.get(c) > 0).sort((a, b) => a - b);
+      return { counts, denoms, total };
+    }
+
+    // Builds a compact wallet (<= 7 pieces) whose total value equals EXACTLY budgetCents (used when over budget!)
+    function generateExactBudgetWallet(budgetCents, allowedDenoms) {
+      const allowedSet = new Set(allowedDenoms);
+      const desc = [...allowedSet].sort((a, b) => b - a);
+      const counts = new Map();
+      let rem = Math.max(0, budgetCents);
+      let pieceCount = 0;
+
+      for (const d of desc) {
+        if (rem >= d) {
+          const take = Math.floor(rem / d);
+          counts.set(d, (counts.get(d) || 0) + take);
+          rem -= d * take;
+          pieceCount += take;
+        }
+      }
+
+      // Value-preserving splits so the child sees a realistic mix of bills & coins while staying <= 7 pieces
+      const splits = [
+        { from: 2000, parts: [1000, 1000] },
+        { from: 1000, parts: [500, 500] },
+        { from: 500, parts: [200, 200, 100] },
+        { from: 200, parts: [100, 100] },
+        { from: 100, parts: [50, 50] },
+      ];
+      for (const sp of splits) {
+        const extra = sp.parts.length - 1;
+        if ((counts.get(sp.from) || 0) >= 1 && pieceCount + extra <= 7 && sp.parts.every(p => allowedSet.has(p))) {
+          counts.set(sp.from, counts.get(sp.from) - 1);
+          for (const p of sp.parts) {
+            counts.set(p, (counts.get(p) || 0) + 1);
+          }
+          pieceCount += extra;
+        }
+      }
+
+      let total = 0;
+      counts.forEach((n, c) => { total += c * n; });
       const denoms = [...counts.keys()].filter(c => counts.get(c) > 0).sort((a, b) => a - b);
       return { counts, denoms, total };
     }
@@ -3407,23 +3465,37 @@
       );
     }
 
-    function setupMissionCounter({ prompt, targetBadgeText, targetCents, walletDenoms, walletTitle, checkLabel, nextLabel, hintFn, onSolvedNext }) {
+    let mOverBudgetInfo = null; // { budgetCents, totalCents, missingCents }
+    let mOnEditItemsFn = null;
+    const mEditItemsBtn = document.getElementById('m-edit-items-btn');
+    const mChangeItemsCtaBtn = document.getElementById('m-change-items-cta-btn');
+
+    function setupMissionCounter({ prompt, targetBadgeText, targetCents, walletDenoms, walletTitle, checkLabel, nextLabel, hintFn, onSolvedNext, customWallet, overBudgetInfo, onEditItems }) {
       mTrayCoins = [];
       mSolved = false;
       mTargetCents = targetCents;
       mWalletDenoms = walletDenoms;
       mWalletBaseTitle = walletTitle || 'Le tue Monete e Banconote';
-      mInitialWallet = generateLimitedWallet(targetCents, walletDenoms);
+      mInitialWallet = customWallet || generateLimitedWallet(targetCents, walletDenoms);
       mHintFn = hintFn;
       mOnSolvedNextFn = onSolvedNext;
+      mOverBudgetInfo = overBudgetInfo || null;
+      mOnEditItemsFn = onEditItems || null;
 
       mCounterPromptEl.textContent = prompt;
       if (targetBadgeText) {
         mCounterTargetBadgeEl.textContent = targetBadgeText;
+        mCounterTargetBadgeEl.className = overBudgetInfo
+          ? 'text-sm sm:text-xl font-black tabular-nums px-2.5 py-1 rounded-xl bg-rose-50 border-2 border-[var(--error)] text-[var(--error)] shrink-0'
+          : 'text-base sm:text-2xl font-black tabular-nums px-2.5 py-1 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)] shrink-0';
         mCounterTargetBadgeEl.classList.remove('hidden');
       } else {
         mCounterTargetBadgeEl.classList.add('hidden');
       }
+
+      if (mEditItemsBtn) mEditItemsBtn.classList.toggle('hidden', !onEditItems);
+      if (mChangeItemsCtaBtn) mChangeItemsCtaBtn.classList.toggle('hidden', !(overBudgetInfo && onEditItems));
+
       mCheckBtn.textContent = checkLabel || '✅ Conferma!';
       mNextBtn.textContent = nextLabel || 'Avanti ➡️';
       mCheckBtn.classList.remove('hidden');
@@ -3433,6 +3505,14 @@
       mCounterPanelEl.classList.remove('hidden');
       renderMissionWallet();
       renderMissionTray();
+
+      if (overBudgetInfo) {
+        showMissionFeedback(
+          'warning',
+          '💸',
+          `Non ti bastano i soldi! La spesa costa ${formatEuro(overBudgetInfo.totalCents)}, ma hai solo ${formatEuro(overBudgetInfo.budgetCents)} (mancano ${formatEuro(overBudgetInfo.missingCents)}). Premi «🛒 Cambia Articoli»!`
+        );
+      }
     }
 
     function getMissionTraySum() {
@@ -3444,7 +3524,9 @@
       if (mTrayCoins.length === 0) {
         const ph = document.createElement('span');
         ph.className = 'text-sm text-[var(--muted-foreground)] font-medium text-center';
-        ph.textContent = 'Tocca le monete e le banconote qui sotto per metterle sul bancone 👇';
+        ph.textContent = mOverBudgetInfo
+          ? `💸 Hai solo ${formatEuro(mOverBudgetInfo.budgetCents)} per pagare ${formatEuro(mOverBudgetInfo.totalCents)}: premi «🛒 Cambia Articoli»!`
+          : 'Tocca le monete e le banconote qui sotto per metterle sul bancone 👇';
         mTrayEl.appendChild(ph);
       } else {
         mTrayCoins.forEach((cents, idx) => {
@@ -3469,6 +3551,16 @@
     function checkMissionCounter() {
       if (mSolved) return;
       const sum = getMissionTraySum();
+      if (mOverBudgetInfo) {
+        playTryAgainSound();
+        mTrayEl.classList.remove('shake');
+        void mTrayEl.offsetWidth;
+        mTrayEl.classList.add('shake');
+        const msg = `Non ti bastano i soldi! Sul bancone hai ${formatEuro(sum)} e il tuo budget massimo è ${formatEuro(mOverBudgetInfo.budgetCents)}, ma il conto è ${formatEuro(mOverBudgetInfo.totalCents)} (mancano ${formatEuro(mOverBudgetInfo.missingCents)}). Premi «🛒 Cambia Articoli»!`;
+        showMissionFeedback('warning', '💸', msg);
+        speakText(`Non ti bastano i soldi! Hai al massimo ${euroToWords(mOverBudgetInfo.budgetCents)} e il conto è ${euroToWords(mOverBudgetInfo.totalCents)}: ti mancano ${euroToWords(mOverBudgetInfo.missingCents)}. Premi Cambia Articoli!`, true);
+        return;
+      }
       if (sum === mTargetCents) {
         mSolved = true;
         playSuccessSound();
@@ -3477,6 +3569,8 @@
         showMissionFeedback('success', '🎉', `Perfetto! Somma esatta: ${formatEuro(mTargetCents)}!`);
         speakText(`Perfetto! Hai messo proprio ${euroToWords(mTargetCents)}!`);
         mCheckBtn.classList.add('hidden');
+        if (mEditItemsBtn) mEditItemsBtn.classList.add('hidden');
+        if (mChangeItemsCtaBtn) mChangeItemsCtaBtn.classList.add('hidden');
         mNextBtn.classList.remove('hidden');
       } else {
         resetCombo();
@@ -3591,6 +3685,17 @@
       renderPartyBuilder();
     }
 
+    function returnToPartyBuilder() {
+      if (mSolved) return;
+      playRemoveSound();
+      hideMissionFeedback();
+      mCounterPanelEl.classList.add('hidden');
+      mPartyBuilderEl.classList.remove('hidden');
+      renderPartyBuilder();
+    }
+    if (mEditItemsBtn) mEditItemsBtn.addEventListener('click', () => { if (mOnEditItemsFn) mOnEditItemsFn(); });
+    if (mChangeItemsCtaBtn) mChangeItemsCtaBtn.addEventListener('click', () => { if (mOnEditItemsFn) mOnEditItemsFn(); });
+
     function renderPartyBuilder() {
       const cfg = activePartyRun || PARTY_CONFIG[missionTier];
       const selectedItems = cfg.items.filter(it => partySelected.has(it.id));
@@ -3640,15 +3745,21 @@
 
       const warnEl = document.getElementById('party-warn');
       const checkoutBtn = document.getElementById('party-checkout-btn');
-      if (left < 0) {
-        warnEl.classList.remove('hidden');
-        warnEl.textContent = `⚠️ Hai sforato il budget di ${formatEuro(-left)}! Togli un prodotto o scegline uno più economico.`;
-        checkoutBtn.disabled = true;
-        checkoutBtn.textContent = '🛒 Budget superato';
-      } else if (!allReqsMet) {
-        warnEl.classList.add('hidden');
+      // Do NOT block checkout when over budget once requirements are met! Allow going to counter to see why money isn't enough
+      if (!allReqsMet) {
+        if (left < 0) {
+          warnEl.classList.remove('hidden');
+          warnEl.textContent = `⚠️ Budget superato di ${formatEuro(-left)} (completa la lista per andare alla cassa).`;
+        } else {
+          warnEl.classList.add('hidden');
+        }
         checkoutBtn.disabled = true;
         checkoutBtn.textContent = '🛒 Completa la lista qui sopra';
+      } else if (left < 0) {
+        warnEl.classList.remove('hidden');
+        warnEl.textContent = `⚠️ Budget superato di ${formatEuro(-left)}!`;
+        checkoutBtn.disabled = false;
+        checkoutBtn.textContent = `🛒 Vai alla Cassa! (${formatEuro(spent)})`;
       } else {
         warnEl.classList.add('hidden');
         checkoutBtn.disabled = false;
@@ -3656,7 +3767,7 @@
       }
 
       if (typeof syncPartyIsoShop === 'function') {
-        syncPartyIsoShop(allReqsMet && left >= 0, false);
+        syncPartyIsoShop(allReqsMet, false);
       }
     }
 
@@ -3664,20 +3775,39 @@
       const cfg = activePartyRun || PARTY_CONFIG[missionTier];
       const selectedItems = cfg.items.filter(it => partySelected.has(it.id));
       const total = selectedItems.reduce((a, b) => a + b.price, 0);
+      const overBy = Math.max(0, total - cfg.budget);
+      const isOverBudget = overBy > 0;
       const listText = selectedItems.map(i => `${i.emoji} ${i.name}`).join(' + ');
       mPartyBuilderEl.classList.add('hidden');
-      missionSpeechScript = `Ottima scelta per la festa! Il totale del carrello è ${euroToWords(total)}. Metti sul bancone la somma esatta e premi Paga!`;
+
+      if (isOverBudget) {
+        playTryAgainSound();
+        missionSpeechScript = `Ops! Alla cassa non ti bastano i soldi! Gli articoli scelti costano ${euroToWords(total)}, ma nel tuo budget hai solo ${euroToWords(cfg.budget)}: ti mancano ${euroToWords(overBy)}! Premi Cambia Articoli per scegliere prodotti meno costosi!`;
+      } else {
+        missionSpeechScript = `Ottima scelta per la festa! Il totale del carrello è ${euroToWords(total)}. Metti sul bancone la somma esatta e premi Paga!`;
+      }
       speakText(missionSpeechScript);
 
       setupMissionCounter({
-        prompt: `Paga la tua festa: ${listText}`,
-        targetBadgeText: formatEuro(total),
+        prompt: isOverBudget
+          ? `💸 Non ti bastano i soldi! Conto ${formatEuro(total)}, ma hai solo ${formatEuro(cfg.budget)}:`
+          : `Paga la tua festa: ${listText}`,
+        targetBadgeText: isOverBudget ? `Mancano ${formatEuro(overBy)}` : formatEuro(total),
         targetCents: total,
         walletDenoms: cfg.wallet,
-        walletTitle: 'Il tuo Portafoglio',
-        checkLabel: '✅ Paga la Festa!',
+        walletTitle: isOverBudget ? `Il tuo Budget massimo (${formatEuro(cfg.budget)})` : 'Il tuo Portafoglio',
+        checkLabel: isOverBudget ? '✅ Paga!' : '✅ Paga la Festa!',
         nextLabel: '🏆 Prendi il Trofeo!',
+        customWallet: isOverBudget ? generateExactBudgetWallet(cfg.budget, cfg.wallet) : null,
+        overBudgetInfo: isOverBudget ? { budgetCents: cfg.budget, totalCents: total, missingCents: overBy } : null,
+        onEditItems: returnToPartyBuilder,
         hintFn: () => {
+          if (isOverBudget) {
+            const msg = `La spesa costa ${formatEuro(total)}, ma tutti i tuoi soldi arrivano solo a ${formatEuro(cfg.budget)} (mancano ${formatEuro(overBy)}). Premi «🛒 Cambia Articoli» per sostituire un prodotto!`;
+            showMissionFeedback('warning', '💸', msg);
+            speakText(`Non puoi arrivare a ${euroToWords(total)} perché hai solo ${euroToWords(cfg.budget)}! Premi Cambia Articoli per scegliere un prodotto più economico!`, true);
+            return;
+          }
           const sum = getMissionTraySum();
           if (sum < total) {
             const diff = total - sum;
@@ -5013,10 +5143,15 @@
           : `💰 Budget massimo: ${formatEuro(ep.budget)}. Poi alla cassa ${ep.charName} pagherà con ${formatEuro(ep.paidBill)} e tu preparerai il resto esatto!`;
         startBtn.textContent = picked.length > 0 ? '✅ Torna alla Spesa!' : '✅ Ho capito, iniziamo!';
       } else {
-        taskHeading.textContent = '💶 Fase 2 · Cosa devi fare alla Cassa';
-        taskLead.textContent = ep.payMode === 'pay'
-          ? `Hai completato la spesa! Metti sul bancone monete e banconote per pagare esattamente ${formatEuro(storyTargetCents)}:`
-          : `${ep.charName} paga una spesa da ${formatEuro(storyOrderTotalCents)} con una banconota da ${formatEuro(ep.paidBill)}. Prepara sul bancone il resto esatto!`;
+        const overBy = Math.max(0, storyOrderTotalCents - ep.budget);
+        taskHeading.textContent = overBy > 0
+          ? '💸 Fase 2 · Budget Superato alla Cassa!'
+          : '💶 Fase 2 · Cosa devi fare alla Cassa';
+        taskLead.textContent = overBy > 0
+          ? `Gli articoli nel carrello costano ${formatEuro(storyOrderTotalCents)}, ma il budget massimo della spesa è ${formatEuro(ep.budget)}: ti mancano ${formatEuro(overBy)}!`
+          : (ep.payMode === 'pay'
+            ? `Hai completato la spesa! Metti sul bancone monete e banconote per pagare esattamente ${formatEuro(storyTargetCents)}:`
+            : `${ep.charName} paga una spesa da ${formatEuro(storyOrderTotalCents)} con una banconota da ${formatEuro(ep.paidBill)}. Prepara sul bancone il resto esatto!`);
         recipeTitle.textContent = `🧺 Ingredienti scelti — Totale: ${formatEuro(storyOrderTotalCents)}`;
 
         picked.forEach(it => {
@@ -5029,10 +5164,12 @@
           reqsList.appendChild(li);
         });
 
-        ruleBox.textContent = ep.payMode === 'pay'
-          ? `🎯 Da mettere sul bancone: ${formatEuro(storyTargetCents)} (hai risparmiato ${formatEuro(ep.budget - storyOrderTotalCents)} sul budget di ${formatEuro(ep.budget)}!).`
-          : `🎯 Trucco del conta a salire: parti da ${formatEuro(storyOrderTotalCents)} e aggiungi monete/banconote fino ad arrivare a ${formatEuro(ep.paidBill)} (resto: ${formatEuro(storyTargetCents)}).`;
-        startBtn.textContent = '✅ Torna alla Cassa!';
+        ruleBox.textContent = overBy > 0
+          ? `🛒 Chiudi questa scheda e premi «🛒 Cambia Articoli» per sostituire uno o più prodotti con alternative più economiche!`
+          : (ep.payMode === 'pay'
+            ? `🎯 Da mettere sul bancone: ${formatEuro(storyTargetCents)} (hai risparmiato ${formatEuro(ep.budget - storyOrderTotalCents)} sul budget di ${formatEuro(ep.budget)}!).`
+            : `🎯 Trucco del conta a salire: parti da ${formatEuro(storyOrderTotalCents)} e aggiungi monete/banconote fino ad arrivare a ${formatEuro(ep.paidBill)} (resto: ${formatEuro(storyTargetCents)}).`);
+        startBtn.textContent = overBy > 0 ? '🛒 Torna e Cambia Articoli!' : '✅ Torna alla Cassa!';
       }
 
       modal.classList.remove('hidden');
@@ -5049,6 +5186,7 @@
       storySelectedIds = new Set();
       storyTrayCoins = [];
       storySolved = false;
+      storyOverBudgetCents = 0;
       storySkitIndex = 0;
 
       const isPranzo = ep.meal === 'pranzo';
@@ -5158,7 +5296,7 @@
         stMenuGridEl.appendChild(btn);
       });
 
-      // Warning & checkout button
+      // Warning & checkout button (do NOT block checkout when over budget once shopping list categories are met!)
       if (overBudget) {
         stKitchenWarnEl.textContent = `⚠️ Budget superato di ${formatEuro(-left)}!`;
         stKitchenWarnEl.classList.remove('hidden');
@@ -5166,7 +5304,7 @@
         stKitchenWarnEl.classList.add('hidden');
       }
 
-      stCookBtn.disabled = !(allReqsMet && !overBudget && picked.length > 0);
+      stCookBtn.disabled = !(allReqsMet && picked.length > 0);
     }
 
     function showStoryFeedback(type, icon, text) {
@@ -5183,17 +5321,46 @@
       stFeedbackBoxEl.classList.add('hidden');
     }
 
+    let storyOverBudgetCents = 0;
+
     function openStoryCounter() {
       const ep = activeStoryEpisode;
       if (!ep) return;
       const picked = ep.menu.filter(item => storySelectedIds.has(item.id));
       storyOrderTotalCents = picked.reduce((sum, it) => sum + it.price, 0);
+      storyOverBudgetCents = Math.max(0, storyOrderTotalCents - ep.budget);
+      const isOverBudget = storyOverBudgetCents > 0;
       storyTrayCoins = [];
       storySolved = false;
 
       stOrderDishesEl.textContent = `${ep.recipeName} — ${picked.map(it => `${it.emoji} ${it.name}`).join(' + ')}`;
 
-      if (ep.payMode === 'pay') {
+      const promptBox = document.getElementById('st-counter-prompt-box');
+      const changeCtaBtn = document.getElementById('st-change-items-cta-btn');
+      if (changeCtaBtn) changeCtaBtn.classList.toggle('hidden', !isOverBudget);
+
+      if (isOverBudget) {
+        storyTargetCents = storyOrderTotalCents;
+        stBillSummaryEl.innerHTML = `
+          <div>
+            <div class="text-xs font-bold text-[var(--muted-foreground)]">Totale della Spesa</div>
+            <div class="text-2xl font-black tabular-nums text-[var(--error)]">${formatEuro(storyOrderTotalCents)}</div>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-right">
+            <div class="text-[var(--muted-foreground)]">Budget massimo: <span class="font-black text-slate-900">${formatEuro(ep.budget)}</span></div>
+            <div class="text-[var(--error)] font-black">Mancano: ${formatEuro(storyOverBudgetCents)}!</div>
+          </div>
+        `;
+        if (promptBox) promptBox.className = 'rounded-2xl bg-rose-50 border-2 border-[var(--error)] px-2.5 py-1.5 sm:p-2.5 flex items-center justify-between gap-2';
+        stCounterPromptEl.className = 'text-[11px] sm:text-sm font-extrabold text-rose-950 leading-tight';
+        stCounterPromptEl.textContent = `💸 Non ti bastano i soldi! Conto ${formatEuro(storyOrderTotalCents)}, budget ${formatEuro(ep.budget)}:`;
+        stCounterTargetBadgeEl.className = 'text-[11px] sm:text-xs font-extrabold px-2 sm:px-2.5 py-0.5 rounded-full bg-[var(--error)] text-white shrink-0';
+        stCounterTargetBadgeEl.textContent = `Mancano ${formatEuro(storyOverBudgetCents)}`;
+        stCounterTargetBadgeEl.classList.remove('hidden');
+        stCheckBtn.textContent = ep.payMode === 'pay' ? '✅ Paga!' : '✅ Conferma!';
+        storyInitialWallet = generateExactBudgetWallet(ep.budget, ep.wallet);
+        storySpeechScript = `Ops! Alla cassa non ti bastano i soldi! La spesa costa ${euroToWords(storyOrderTotalCents)}, ma il budget massimo è ${euroToWords(ep.budget)}: ti mancano ${euroToWords(storyOverBudgetCents)}! Premi il pulsante Cambia Articoli per sostituire un prodotto con uno più economico!`;
+      } else if (ep.payMode === 'pay') {
         storyTargetCents = storyOrderTotalCents;
         stBillSummaryEl.innerHTML = `
           <div>
@@ -5204,10 +5371,14 @@
             Budget: ${formatEuro(ep.budget)} · Risparmiati: <span class="text-[var(--success)] font-black">${formatEuro(ep.budget - storyOrderTotalCents)}</span>
           </div>
         `;
+        if (promptBox) promptBox.className = 'rounded-2xl bg-amber-50/90 border border-amber-300 px-2.5 py-1.5 sm:p-2.5 flex items-center justify-between gap-2';
+        stCounterPromptEl.className = 'text-[11px] sm:text-sm font-extrabold text-amber-950 leading-tight';
         stCounterPromptEl.textContent = 'Paga il conto esatto della spesa:';
+        stCounterTargetBadgeEl.className = 'text-[11px] sm:text-xs font-extrabold px-2 sm:px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0';
         stCounterTargetBadgeEl.textContent = `Da pagare: ${formatEuro(storyTargetCents)}`;
         stCounterTargetBadgeEl.classList.remove('hidden');
         stCheckBtn.textContent = '✅ Paga e Vai a Tavola!';
+        storyInitialWallet = generateLimitedWallet(storyTargetCents, ep.wallet);
         storySpeechScript = `Lista della spesa completata! Il totale è ${euroToWords(storyOrderTotalCents)}. Metti sul bancone esattamente ${euroToWords(storyTargetCents)} e premi Paga e Vai a Tavola!`;
       } else {
         storyTargetCents = ep.paidBill - storyOrderTotalCents;
@@ -5232,20 +5403,31 @@
         `;
         document.getElementById('st-paid-bill-slot').appendChild(paidBillBtn);
 
+        if (promptBox) promptBox.className = 'rounded-2xl bg-amber-50/90 border border-amber-300 px-2.5 py-1.5 sm:p-2.5 flex items-center justify-between gap-2';
+        stCounterPromptEl.className = 'text-[11px] sm:text-sm font-extrabold text-amber-950 leading-tight';
         stCounterPromptEl.textContent = `Prepara il resto esatto per ${ep.charName}:`;
+        stCounterTargetBadgeEl.className = 'text-[11px] sm:text-xs font-extrabold px-2 sm:px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0';
         stCounterTargetBadgeEl.textContent = `Da ${formatEuro(storyOrderTotalCents)} a ${formatEuro(ep.paidBill)}`;
         stCounterTargetBadgeEl.classList.remove('hidden');
         stCheckBtn.textContent = '✅ Dai il Resto e Vai a Tavola!';
+        storyInitialWallet = generateLimitedWallet(storyTargetCents, ep.wallet);
         storySpeechScript = `La spesa costa ${euroToWords(storyOrderTotalCents)} e ${ep.charName} paga con ${euroToWords(ep.paidBill)}. Conta a salire da ${euroToWords(storyOrderTotalCents)} fino a ${euroToWords(ep.paidBill)} per dare il resto esatto!`;
       }
 
-      storyInitialWallet = generateLimitedWallet(storyTargetCents, ep.wallet);
       hideStoryFeedback();
       stDialogueCardEl.classList.add('hidden');
       stKitchenPanelEl.classList.add('hidden');
       stCounterPanelEl.classList.remove('hidden');
       renderStoryWallet();
       renderStoryTray();
+      if (isOverBudget) {
+        playTryAgainSound();
+        showStoryFeedback(
+          'warning',
+          '💸',
+          `Non ti bastano i soldi! La spesa costa ${formatEuro(storyOrderTotalCents)}, ma il budget massimo è ${formatEuro(ep.budget)} (mancano ${formatEuro(storyOverBudgetCents)}). Premi «🛒 Cambia Articoli»!`
+        );
+      }
       speakText(storySpeechScript);
     }
 
@@ -5255,9 +5437,14 @@
 
     function renderStoryWallet() {
       if (!storyInitialWallet) return;
-      const baseTitle = activeStoryEpisode && activeStoryEpisode.payMode === 'change'
-        ? 'Cassa del Supermercato (prepara il resto)'
-        : 'Il tuo Portafoglio (paga la spesa)';
+      let baseTitle;
+      if (storyOverBudgetCents > 0 && activeStoryEpisode) {
+        baseTitle = `Il tuo Budget massimo (${formatEuro(activeStoryEpisode.budget)})`;
+      } else if (activeStoryEpisode && activeStoryEpisode.payMode === 'change') {
+        baseTitle = 'Cassa del Supermercato (prepara il resto)';
+      } else {
+        baseTitle = 'Il tuo Portafoglio (paga la spesa)';
+      }
       renderLimitedWalletUI(
         stWalletEl,
         stWalletTitleEl,
@@ -5280,7 +5467,9 @@
       if (storyTrayCoins.length === 0) {
         const ph = document.createElement('span');
         ph.className = 'text-sm text-[var(--muted-foreground)] font-medium text-center';
-        ph.textContent = 'Tocca le monete e le banconote qui sotto per metterle sul bancone 👇';
+        ph.textContent = (storyOverBudgetCents > 0 && activeStoryEpisode)
+          ? `💸 Hai solo ${formatEuro(activeStoryEpisode.budget)} per pagare ${formatEuro(storyOrderTotalCents)}: premi «🛒 Cambia Articoli»!`
+          : 'Tocca le monete e le banconote qui sotto per metterle sul bancone 👇';
         stTrayEl.appendChild(ph);
       } else {
         storyTrayCoins.forEach((cents, idx) => {
@@ -5305,6 +5494,15 @@
     function showStoryHint() {
       const ep = activeStoryEpisode;
       if (!ep || storySolved) return;
+      if (storyOverBudgetCents > 0) {
+        showStoryFeedback(
+          'warning',
+          '💸',
+          `La spesa costa ${formatEuro(storyOrderTotalCents)}, ma il budget massimo è ${formatEuro(ep.budget)} (mancano ${formatEuro(storyOverBudgetCents)}). Premi «🛒 Cambia Articoli»!`
+        );
+        speakText(`Non ti bastano i soldi! Hai al massimo ${euroToWords(ep.budget)} per una spesa da ${euroToWords(storyOrderTotalCents)}. Premi Cambia Articoli per sostituire un prodotto!`, true);
+        return;
+      }
       const sum = getStoryTraySum();
       if (sum < storyTargetCents) {
         const diff = storyTargetCents - sum;
@@ -5332,7 +5530,21 @@
 
     function checkStoryCounter() {
       if (storySolved || !activeStoryEpisode) return;
+      const ep = activeStoryEpisode;
       const sum = getStoryTraySum();
+      if (storyOverBudgetCents > 0) {
+        playTryAgainSound();
+        stTrayEl.classList.remove('shake');
+        void stTrayEl.offsetWidth;
+        stTrayEl.classList.add('shake');
+        showStoryFeedback(
+          'warning',
+          '💸',
+          `Non ti bastano i soldi! Sul bancone hai ${formatEuro(sum)} e il tuo budget massimo è ${formatEuro(ep.budget)}, ma il conto è ${formatEuro(storyOrderTotalCents)} (mancano ${formatEuro(storyOverBudgetCents)}). Premi «🛒 Cambia Articoli»!`
+        );
+        speakText(`Non ti bastano i soldi! Il conto è ${euroToWords(storyOrderTotalCents)}, ma il budget massimo è ${euroToWords(ep.budget)}: mancano ${euroToWords(storyOverBudgetCents)}. Premi Cambia Articoli!`, true);
+        return;
+      }
       if (sum === storyTargetCents) {
         storySolved = true;
         playSuccessSound();
@@ -5713,9 +5925,11 @@
       playCoinSound();
       openStoryCounter();
     });
-    document.getElementById('st-edit-menu-btn').addEventListener('click', () => {
+    function returnToStoryKitchen() {
       if (storySolved) return;
       playRemoveSound();
+      storyOverBudgetCents = 0;
+      hideStoryFeedback();
       stCounterPanelEl.classList.add('hidden');
       stDialogueCardEl.classList.remove('hidden');
       stKitchenPanelEl.classList.remove('hidden');
@@ -5724,7 +5938,10 @@
       }
       renderStoryKitchen();
       syncGameplayPillBar();
-    });
+    }
+    document.getElementById('st-edit-menu-btn').addEventListener('click', returnToStoryKitchen);
+    const stChangeItemsCtaBtn = document.getElementById('st-change-items-cta-btn');
+    if (stChangeItemsCtaBtn) stChangeItemsCtaBtn.addEventListener('click', returnToStoryKitchen);
     document.getElementById('st-clear-btn').addEventListener('click', () => {
       if (storySolved || storyTrayCoins.length === 0) return;
       storyTrayCoins = [];
